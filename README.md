@@ -1,0 +1,27 @@
+# eAcads — Math, English, History & Science Practice
+
+Math practice quiz game: Addition, Subtraction, Multiplication, Division, and Percentage cards,
+Beginner / Intermediate / Expert levels, optional timer, numpad answering, and a Records page
+(scores saved in the browser's localStorage).
+
+## Files
+- `index.html` — the whole app (HTML/CSS/JS in one file, no build step, no dependencies)
+
+## Deploy to GitHub + Vercel (about 2 minutes)
+
+### Option A: GitHub repository, then Vercel import (recommended)
+1. Go to github.com and create a new repository (e.g. `mathmaster`), public or private.
+2. Upload `index.html` (and this README) to the repo root
+   (on the repo page: **Add file → Upload files**, then drag the files in and commit).
+3. Go to vercel.com, sign in, click **Add New → Project**, and import your new repository.
+4. Leave the settings as-is (Framework Preset: **Other**, no build command) and click **Deploy**.
+5. Vercel gives you a live URL like `mathmaster.vercel.app`. Done!
+
+### Option B: Deploy without GitHub
+1. Go to vercel.com/new while logged in.
+2. Drag this folder (with `index.html` inside) onto the page and click Deploy.
+
+## Notes
+- No build step and no environment variables are needed — Vercel serves `index.html` directly.
+- Game records are stored per-browser (localStorage) on the Vercel domain, so they start fresh there.
+- To update the site later: edit `index.html`, commit/push to GitHub, and Vercel redeploys automatically.
