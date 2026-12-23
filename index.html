@@ -1053,7 +1053,7 @@
       <button type="button" class="back-btn" id="ranksBackBtn">← Home</button>
       <div>
         <h2>Leaderboard</h2>
-        <p id="ranksSubtitle">Ranked by overall average across all subjects. Ties go to the player with more correct answers in timed Math games.</p>
+        <p id="ranksSubtitle">Ranked by total points, then stars. The leaderboard resets to zero every 90 days.</p>
       </div>
     </div>
 
@@ -1075,8 +1075,7 @@
     </div>
 
     <div class="records-footer-row">
-      <div class="save-note" id="rankSaveNote">Online rankings: names and scores are shared, and everyone who opens this page can see them. Delete All clears this device only.</div>
-      <button type="button" class="clear-btn hidden" id="clearRecordsBtn">Delete All</button>
+      <div class="save-note" id="rankSaveNote">Online rankings: names and scores are shared, and everyone who opens this page can see them.</div>
     </div>
   </div>
 </div>
@@ -1372,6 +1371,27 @@
     raw = Math.max(0, Math.min(100, raw));
     if (raw >= 50) return Math.min(100, 75 + Math.floor((raw - 50) / 2));
     return Math.max(60, 75 - Math.ceil((50 - raw) / 2));
+  }
+
+  // ---------- Seasons (the leaderboard resets to zero every 90 days) ----------
+  var SEASON_LENGTH_MS = 90 * 24 * 60 * 60 * 1000;
+  var SEASON_EPOCH_MS = Date.UTC(2026, 11, 23); // season 1 starts 2026-12-23
+  function seasonStartMs(now) {
+    now = now || Date.now();
+    return SEASON_EPOCH_MS + Math.floor((now - SEASON_EPOCH_MS) / SEASON_LENGTH_MS) * SEASON_LENGTH_MS;
+  }
+  function checkSeasonRollover() {
+    var cur = String(seasonStartMs());
+    var prev = null;
+    try { prev = localStorage.getItem("mathmaster_season_start"); } catch (e) {}
+    if (prev !== cur) {
+      try {
+        localStorage.removeItem("mathmaster_records");
+        localStorage.removeItem("mathmaster_english_progress");
+        localStorage.removeItem("mathmaster_english_stories");
+        localStorage.setItem("mathmaster_season_start", cur);
+      } catch (e) {}
+    }
   }
 
   // ---------- Level progression (per player name) ----------
@@ -2261,7 +2281,7 @@
     var el = document.getElementById("rankSaveNote");
     if (!el) return;
     el.textContent = ranksOnline
-      ? "Online rankings: names and scores are shared, and everyone who opens this page can see them. Delete All clears this device only."
+      ? "Online rankings: names and scores are shared, and everyone who opens this page can see them."
       : "Rankings on this device only right now. Online rankings connect automatically when available.";
   }
   function buildOnlineSnapshot() {
@@ -2298,10 +2318,13 @@
     var curKey = curName.trim().toLowerCase();
     var guestP = null;
     if (curKey) {
-      var meP = ensureP(curName, curKey);
       var dev = all.device || {};
-      for (var did in dev) { if (dev[did] && dev[did].done) meP.eng[did] = Math.max(meP.eng[did] || 0, dev[did].best || 0); }
-    } else if (Object.keys(all.device || {}).length) {
+      var devHasDone = Object.keys(dev).some(function (dk) { return dev[dk] && dev[dk].done; });
+      if (devHasDone) {
+        var meP = ensureP(curName, curKey);
+        for (var did in dev) { if (dev[did] && dev[did].done) meP.eng[did] = Math.max(meP.eng[did] || 0, dev[did].best || 0); }
+      }
+    } else if (Object.keys(all.device || {}).some(function (dk) { return all.device[dk] && all.device[dk].done; })) {
       guestP = ensureP("Guest Player", "__device");
       for (var did2 in all.device) { if (all.device[did2] && all.device[did2].done) guestP.eng[did2] = all.device[did2].best || 0; }
     }
@@ -2407,11 +2430,6 @@
     var podiumEl = document.getElementById("topPodium");
     var emptyEl = document.getElementById("ranksEmpty");
 
-    var clearBtn = document.getElementById("clearRecordsBtn");
-    var hasEngData = false;
-    try { var engAllTmp = loadEngAll(); hasEngData = Object.keys(engAllTmp.byName).length > 0 || Object.keys(engAllTmp.device).length > 0; } catch (e) {}
-    if (!hasEngData) { try { hasEngData = Object.keys(JSON.parse(localStorage.getItem("mathmaster_english_stories") || "{}")).length > 0; } catch (e) {} }
-    if (records.length || hasEngData) clearBtn.classList.remove("hidden"); else clearBtn.classList.add("hidden");
     highlightRecordId = null; // (reserved — NEW highlight returns with the Your Records section)
 
     // Aggregate every saved game per player (names compared case-insensitively).
@@ -2494,7 +2512,7 @@
     }
     players.sort(function (a, b) {
       var ao = a.overall === null ? -1 : a.overall, bo = b.overall === null ? -1 : b.overall;
-      return (bo - ao) || (b.correct - a.correct) || (b.sessions - a.sessions) || a.name.localeCompare(b.name);
+      return ((b.score || 0) - (a.score || 0)) || ((b.stars || 0) - (a.stars || 0)) || (bo - ao) || (b.correct - a.correct) || (b.sessions - a.sessions) || a.name.localeCompare(b.name);
     });
 
     if (onlinePlayers && onlinePlayers.length) {
@@ -2537,8 +2555,8 @@
             '<span class="pod-add' + (phB ? " corner" : "") + '"><span>+</span></span>' +
           "</button>" +
           '<div class="pod-name">' + escapeHtml(pp.name || "") + "</div>" +
-          '<div class="pod-score">' + pp.avg + "</div>" +
-          '<div class="pod-score-l">Overall Average</div>' +
+          '<div class="pod-score">' + pp.score + "</div>" +
+          '<div class="pod-score-l">Points</div>' +
           '<div class="pod-stars">⭐ ' + pp.stars + "</div>" +
           '<div class="pod-stats">' +
             '<div><div class="pod-sv">' + pp.sessions + '</div><div class="pod-sl">Games</div></div>' +
@@ -2572,46 +2590,17 @@
       var rrBg = RR_COLORS[(rank - 4) % RR_COLORS.length];
       var rrSuf = (rank % 100 >= 11 && rank % 100 <= 13) ? "TH" : (rank % 10 === 1 ? "ST" : rank % 10 === 2 ? "ND" : rank % 10 === 3 ? "RD" : "TH");
       html += '<div class="rank-row2' + (isMe ? " you" : "") + '" style="background:' + rrBg + '">' +
-        '<div class="rr-avg"><span class="rr-num">' + pl.avg + '</span><span class="rr-lab">AVG</span></div>' +
+        '<div class="rr-avg"><span class="rr-num">' + pl.score + '</span><span class="rr-lab">PTS</span></div>' +
         '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>" +
         '<div class="rr-main">' +
           '<div class="rr-name">' + escapeHtml(pl.name || "") + (isMe ? '<span class="you-badge">YOU</span>' : "") + "</div>" +
-          '<div class="rr-meta">' + pl.sessions + (pl.sessions === 1 ? " game" : " games") + (pl.total > 0 ? (" • " + pl.correct + "/" + pl.total + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + " • " + pl.score + " pts</span></div>" +
+          '<div class="rr-meta">' + pl.sessions + (pl.sessions === 1 ? " game" : " games") + (pl.total > 0 ? (" • " + pl.correct + "/" + pl.total + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
         "</div>" +
         '<div class="rr-tip"><span class="rr-rank">' + rank + '</span><span class="rr-suf">' + rrSuf + "</span></div>" +
       "</div>";
     }
     listEl.innerHTML = html || '<div class="pod-more-note">More players will join the rankings as games are played.</div>';
   }
-
-  // Clear all records — two-tap confirm (no native dialog)
-  var clearArmed = false, clearTimer = null;
-  var clearBtnEl = document.getElementById("clearRecordsBtn");
-  clearBtnEl.addEventListener("click", function () {
-    if (!clearArmed) {
-      clearArmed = true;
-      clearBtnEl.classList.add("confirm");
-      clearBtnEl.textContent = "Are you sure? Tap again to delete everything";
-      soundClick();
-      clearTimer = setTimeout(function () {
-        clearArmed = false;
-        clearBtnEl.classList.remove("confirm");
-        clearBtnEl.textContent = "🗑 Delete All";
-      }, 3500);
-      return;
-    }
-    clearTimeout(clearTimer);
-    clearArmed = false;
-    clearBtnEl.classList.remove("confirm");
-    clearBtnEl.textContent = "🗑 Delete All";
-    saveRecords([]);
-    try { localStorage.removeItem(ENG_PROGRESS_KEY); } catch (e) {}
-    try { localStorage.removeItem("mathmaster_english_stories"); } catch (e) {}
-    renderRanks();
-    refreshHomeStats();
-    refreshSubjectAverages();
-    soundClick();
-  });
 
   // Podium photo upload — tap a podium avatar box (+ button) to add/change that player's photo (saved on this device).
   var podPhotoInputEl = document.getElementById("podPhotoInput");
@@ -3381,6 +3370,7 @@
   document.getElementById("engBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); showEnglish(); });
 
+  checkSeasonRollover();
   refreshHomeStats();
   refreshSubjectAverages();
   connectOnlineRanks();

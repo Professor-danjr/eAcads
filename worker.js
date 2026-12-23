@@ -7,6 +7,22 @@ var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river"];
 var MAX_PLAYERS = 5000;
 var MAX_SYNC_PLAYERS = 200;
 var MAX_RETURN = 500;
+var SEASON_LENGTH_MS = 90 * 24 * 60 * 60 * 1000;
+var SEASON_EPOCH_MS = Date.UTC(2026, 11, 23); // season 1 starts 2026-12-23
+function seasonStartMs(now) {
+  now = now || Date.now();
+  return SEASON_EPOCH_MS + Math.floor((now - SEASON_EPOCH_MS) / SEASON_LENGTH_MS) * SEASON_LENGTH_MS;
+}
+async function ensureSeason(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)").run();
+  var cur = String(seasonStartMs());
+  var res = await env.DB.prepare("SELECT value FROM meta WHERE key = ?").bind("season_start").all();
+  var stored = res.results && res.results[0] ? String(res.results[0].value) : null;
+  if (stored !== cur) {
+    await env.DB.prepare("DELETE FROM players").run();
+    await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("season_start", cur).run();
+  }
+}
 
 var CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -52,6 +68,7 @@ function parseJsonObj(text) {
 
 async function loadPlayers(env) {
   if (!env || !env.DB) throw new Error("DB binding missing: bind your D1 database as variable name DB");
+  await ensureSeason(env);
   var res = await env.DB.prepare("SELECT * FROM players").all();
   return res.results || [];
 }
@@ -81,9 +98,10 @@ function computeRankings(rows) {
   }
   arr.sort(function (a, b) {
     var ao = a.overall === null ? -1 : a.overall, bo = b.overall === null ? -1 : b.overall;
-    return (bo - ao) || (b.correct - a.correct) || (b.sessions - a.sessions) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    return ((b.score || 0) - (a.score || 0)) || ((b.stars || 0) - (a.stars || 0)) || (bo - ao) || (b.correct - a.correct) || (b.sessions - a.sessions) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   });
-  return { total: arr.length, players: arr.slice(0, MAX_RETURN) };
+  var ss = seasonStartMs();
+  return { total: arr.length, players: arr.slice(0, MAX_RETURN), seasonStart: ss, nextReset: ss + SEASON_LENGTH_MS };
 }
 
 async function syncPlayers(env, snap) {
@@ -107,6 +125,10 @@ async function syncPlayers(env, snap) {
       score: clampNum(p.score, 0, 1000000000),
       best: clampNum(p.best, 0, 100)
     };
+    var engSrc = p.eng && typeof p.eng === "object" ? p.eng : {};
+    var storiesSrc = p.stories && typeof p.stories === "object" ? p.stories : {};
+    var hasAny = inc.sessions > 0 || inc.timed_correct > 0 || inc.timed_total > 0 || inc.stars > 0 || inc.score > 0 || Object.keys(engSrc).length > 0 || Object.keys(storiesSrc).length > 0;
+    if (!hasAny) continue;
     var old = byKey[key];
     if (!old) {
       if (count >= MAX_PLAYERS) continue;
