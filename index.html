@@ -695,10 +695,26 @@
     .rr-suf { font-size: 10px; margin-top: 7px; }
     .record-name { font-size: 15.5px; }
     .record-score .rs-num { font-size: 19px; }
-    .records-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .records-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
     .mixed-cta { width: 100%; text-align: center; }
     .results-grid { grid-template-columns: repeat(3, 1fr); }
+    .result-box { padding: 9px 6px; }
     .result-box .v { font-size: 16px; }
+    /* Compact leaderboard header on phones so the podium lineup shows right away */
+    .records-head { margin-top: 10px; gap: 8px 10px; }
+    .records-head p { font-size: 12.5px; }
+    .season-countdown { padding: 9px 12px 8px; margin-bottom: 10px; }
+    .season-countdown-label { font-size: 10px; letter-spacing: .12em; }
+    .season-units { margin-top: 6px; gap: 6px; }
+    .season-unit { padding: 5px 2px 4px; border-radius: 10px; }
+    .season-num { font-size: 19px; }
+    .season-lab { font-size: 8.5px; margin-top: 2px; }
+    .season-countdown-note { font-size: 11.5px; margin-top: 6px; }
+    .podium { margin: 6px 0 12px; }
+    .pod-banner { height: 196px; }
+    .pw-1 .pod-banner { height: 226px; }
+    .pod-avatar { margin-top: 26px; }
+    .pw-1 .pod-avatar { margin-top: 30px; }
   }
   /* Small phones: still TWO cards per row (compact type), never one-per-row */
   @media (max-width: 400px) {
@@ -1076,7 +1092,7 @@
       <button type="button" class="back-btn" id="ranksBackBtn">← Home</button>
       <div>
         <h2>Leaderboard</h2>
-        <p id="ranksSubtitle">Ranked by total points, then stars. The leaderboard resets to zero every 90 days.</p>
+        <p id="ranksSubtitle">Ranked by points, then stars. Resets every 90 days.</p>
       </div>
     </div>
 
@@ -1457,7 +1473,7 @@
     document.getElementById("seasonMinutes").textContent = seasonPad2(Math.floor(diff / 60000) % 60);
     document.getElementById("seasonSeconds").textContent = seasonPad2(Math.floor(diff / 1000) % 60);
     var noteEl = document.getElementById("seasonResetNote");
-    if (noteEl) noteEl.textContent = "Next reset: " + new Date(nextReset).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) + " — the leaderboard returns to zero until the next game is played.";
+    if (noteEl) noteEl.textContent = "Next reset: " + new Date(nextReset).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
   }
   function startSeasonCountdown() {
     updateSeasonCountdown();
