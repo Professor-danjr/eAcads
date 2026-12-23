@@ -9,6 +9,7 @@ var MAX_SYNC_PLAYERS = 200;
 var MAX_RETURN = 500;
 var MAX_PHOTO_LEN = 24000;
 var photoColumnEnsured = false;
+var adjColumnEnsured = false;
 function validPhoto(v) {
   if (typeof v !== "string" || v.length > MAX_PHOTO_LEN) return "";
   if (v.indexOf("data:image/jpeg;base64,") !== 0) return "";
@@ -50,6 +51,21 @@ function depEdGradeSv(raw) {
   return Math.max(60, 75 - Math.ceil((50 - raw) / 2));
 }
 
+function clampAdj(v) {
+  var n = Number(v);
+  if (!isFinite(n) || n < 0) return 0;
+  n = Math.round(n * 10) / 10;
+  return n > 1000000000 ? 1000000000 : n;
+}
+
+// Grade from bonus-adjusted correct answers (falls back to plain correct for
+// players synced before adjCorrect existed).
+function mathGradeAdjSv(adjCorrect, correct, total) {
+  if (!(total > 0)) return null;
+  var eff = adjCorrect > 0 ? adjCorrect : (correct || 0);
+  return depEdGradeSv(Math.round(Math.min(total, eff) / total * 100));
+}
+
 function clampNum(v, lo, hi) {
   var n = typeof v === "number" && isFinite(v) ? Math.floor(v) : 0;
   return Math.max(lo, Math.min(hi, n));
@@ -84,6 +100,14 @@ async function loadPlayers(env) {
       if (/duplicate/i.test(String((e && e.message) || e))) photoColumnEnsured = true;
     }
   }
+  if (!adjColumnEnsured) {
+    try {
+      await env.DB.prepare("ALTER TABLE players ADD COLUMN adj_correct REAL NOT NULL DEFAULT 0").run();
+      adjColumnEnsured = true;
+    } catch (e) {
+      if (/duplicate/i.test(String((e && e.message) || e))) adjColumnEnsured = true;
+    }
+  }
   var res = await env.DB.prepare("SELECT * FROM players").all();
   return res.results || [];
 }
@@ -94,7 +118,7 @@ function computeRankings(rows) {
     var r = rows[i];
     var eng = parseJsonObj(r.eng);
     var stories = parseJsonObj(r.stories);
-    var mathGrade = (r.timed_total || 0) > 0 ? depEdGradeSv(Math.round((r.timed_correct || 0) / r.timed_total * 100)) : null;
+    var mathGrade = mathGradeAdjSv(r.adj_correct, r.timed_correct, r.timed_total);
     var vals = [];
     for (var e1 in eng) vals.push(eng[e1]);
     for (var e2 in stories) vals.push(stories[e2]);
@@ -105,7 +129,7 @@ function computeRankings(rows) {
     var overall = parts.length ? Math.round(parts.reduce(function (a, b) { return a + b; }, 0) / parts.length) : null;
     arr.push({
       name: r.name, key: r.key,
-      sessions: r.sessions || 0, total: r.timed_total || 0, correct: r.timed_correct || 0,
+      sessions: r.sessions || 0, total: r.timed_total || 0, correct: r.timed_correct || 0, adjCorrect: r.adj_correct || 0,
       stars: r.stars || 0, score: r.score || 0, best: r.best || 0,
       mathGrade: mathGrade, engScore: engScore, overall: overall,
       photo: validPhoto(r.photo),
@@ -137,6 +161,7 @@ async function syncPlayers(env, snap) {
       sessions: clampNum(p.sessions, 0, 1000000000),
       timed_correct: clampNum(p.timedCorrect, 0, 1000000000),
       timed_total: clampNum(p.timedTotal, 0, 1000000000),
+      adj_correct: clampAdj(p.adjCorrect),
       stars: clampNum(p.stars, 0, 1000000000),
       score: clampNum(p.score, 0, 1000000000),
       best: clampNum(p.best, 0, 100)
@@ -150,7 +175,7 @@ async function syncPlayers(env, snap) {
     if (!old) {
       if (count >= MAX_PLAYERS) continue;
       old = byKey[key] = {
-        key: key, name: name, sessions: 0, timed_correct: 0, timed_total: 0,
+        key: key, name: name, sessions: 0, timed_correct: 0, timed_total: 0, adj_correct: 0,
         stars: 0, score: 0, best: 0, eng: "{}", stories: "{}", photo: "", updated: 0
       };
       count++;
@@ -162,6 +187,7 @@ async function syncPlayers(env, snap) {
       old.sessions = inc.sessions;
       old.timed_correct = inc.timed_correct;
       old.timed_total = inc.timed_total;
+      if (inc.adj_correct > 0) old.adj_correct = inc.adj_correct;
       old.stars = inc.stars;
       old.score = inc.score;
       old.best = inc.best;
@@ -173,9 +199,9 @@ async function syncPlayers(env, snap) {
     if (incPhoto) old.photo = incPhoto;
     old.updated = now;
     await env.DB.prepare(
-      "INSERT INTO players (key,name,sessions,timed_correct,timed_total,stars,score,best,eng,stories,photo,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) " +
-      "ON CONFLICT(key) DO UPDATE SET name=excluded.name, sessions=excluded.sessions, timed_correct=excluded.timed_correct, timed_total=excluded.timed_total, stars=excluded.stars, score=excluded.score, best=excluded.best, eng=excluded.eng, stories=excluded.stories, photo=excluded.photo, updated=excluded.updated"
-    ).bind(old.key, old.name, old.sessions, old.timed_correct, old.timed_total, old.stars, old.score, old.best, old.eng, old.stories, old.photo || "", old.updated).run();
+      "INSERT INTO players (key,name,sessions,timed_correct,timed_total,adj_correct,stars,score,best,eng,stories,photo,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) " +
+      "ON CONFLICT(key) DO UPDATE SET name=excluded.name, sessions=excluded.sessions, timed_correct=excluded.timed_correct, timed_total=excluded.timed_total, adj_correct=excluded.adj_correct, stars=excluded.stars, score=excluded.score, best=excluded.best, eng=excluded.eng, stories=excluded.stories, photo=excluded.photo, updated=excluded.updated"
+    ).bind(old.key, old.name, old.sessions, old.timed_correct, old.timed_total, old.adj_correct || 0, old.stars, old.score, old.best, old.eng, old.stories, old.photo || "", old.updated).run();
   }
 }
 

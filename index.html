@@ -399,6 +399,8 @@
   .time-input:focus { border-color: #7c3aed; }
   .custom-total { font-weight: 900; color: #6d28d9; font-size: 15px; }
   .custom-error { color: #b91c1c; font-size: 13px; font-weight: 700; margin-top: 8px; }
+  .timer-points-note { margin-top: 10px; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; line-height: 1.45; border: 1px solid #fde68a; background: #fffbeb; color: #92400e; }
+  .timer-points-note.timed { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
   .numpad { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; justify-content: center; margin-top: 12px; }
   .num-btn {
     height: 46px; border-radius: 14px; border: 2px solid #e2e8f0; background: #f8fafc;
@@ -1201,16 +1203,17 @@
       <div id="customCountErrorEl" class="custom-error hidden">Enter a number from 1 to 100.</div>
 
       <div class="field-label">Timer</div>
-      <p class="field-hint">Set a time: 5 to 60 minutes, custom, or choose no timer if you want to relax.</p>
+      <p class="field-hint">Set a time: 5 to 60 minutes, custom, or choose no timer if you want to relax. Points only count in timed games — No Timer earns 0 points.</p>
       <div class="opt-row" id="timerRow">
-        <button type="button" class="opt-pill selected" data-timer="0">∞ No Timer</button>
-        <button type="button" class="opt-pill" data-timer="300">5 minutes</button>
+        <button type="button" class="opt-pill" data-timer="0">∞ No Timer</button>
+        <button type="button" class="opt-pill selected" data-timer="300">5 minutes</button>
         <button type="button" class="opt-pill" data-timer="600">10 minutes</button>
         <button type="button" class="opt-pill" data-timer="900">15 minutes</button>
         <button type="button" class="opt-pill" data-timer="1800">30 minutes</button>
         <button type="button" class="opt-pill" data-timer="3600">60 minutes</button>
         <button type="button" class="opt-pill" data-timer="custom">Custom</button>
       </div>
+      <div class="timer-points-note timed" id="timerPointsNote">✓ Timed game — every correct answer earns points! Faster answers earn more.</div>
       <div id="customTimeRow" class="custom-time-row hidden">
         <input id="customMin" class="time-input" type="number" min="0" max="120" step="1" value="5" inputmode="numeric" aria-label="Minutes">
         <span style="font-weight:900;color:#475569">min</span>
@@ -1218,7 +1221,7 @@
         <span style="font-weight:900;color:#475569">sec</span>
         <span id="customTotalEl" class="custom-total"></span>
       </div>
-      <div id="customErrorEl" class="custom-error hidden">Enter a time from 0:10 to 120:00.</div>
+      <div id="customErrorEl" class="custom-error hidden">Enter a time from 5:00 to 120:00.</div>
 
       <div class="modal-actions">
         <button type="button" class="btn-back" id="settingsBackBtn">← Back</button>
@@ -1369,7 +1372,7 @@
   var customCountErrorEl = document.getElementById("customCountErrorEl");
 
   // ---------- State ----------
-  var setup = { op: "addition", name: "", level: "beginner", count: 10, timerSec: 0 };
+  var setup = { op: "addition", name: "", level: "beginner", count: 10, timerSec: 300 };
   var session = null; // active quiz session
   var highlightRecordId = null; // id of the record just saved — highlighted once on the Records page
   var soundOn = true;
@@ -1422,6 +1425,29 @@
     raw = Math.max(0, Math.min(100, raw));
     if (raw >= 50) return Math.min(100, 75 + Math.floor((raw - 50) / 2));
     return Math.max(60, 75 - Math.ceil((50 - raw) / 2));
+  }
+
+  // Grade bonus: correct answers count a little extra toward the grade in
+  // bigger / faster timed games (volume up to +5%, speed up to +10%), capped
+  // at the game's total. Wrong answers earn no bonus, so the grade still
+  // depends on getting answers right. 10-question games are unchanged.
+  function gradeAdjCorrect(r) {
+    var total = r.total || 0, correct = r.correct || 0;
+    if (!total || !correct) return 0;
+    var vol = Math.min(0.05, Math.max(0, total - 10) * 0.005);
+    var speed = 0;
+    if (!r.timedOut && r.durationSec > 0) {
+      var paceTotal = Math.max(1, (PACE_SEC_PER_Q[r.level] || 12) * total);
+      var ratio = r.durationSec / paceTotal;
+      if (ratio < 0.5) speed = 0.10;
+      else if (ratio < 1) speed = 0.2 * (1 - ratio);
+    }
+    return Math.min(total, correct * (1 + vol + speed));
+  }
+  function mathGradeAdj(adjCorrect, correct, total) {
+    if (!total) return null;
+    var eff = (adjCorrect > 0 ? adjCorrect : correct) || 0;
+    return depEdGrade(Math.round(Math.min(total, eff) / total * 100));
   }
 
   // ---------- Seasons (the leaderboard resets to zero every 90 days) ----------
@@ -1862,7 +1888,7 @@
     quizStep.classList.toggle("hidden", which !== "quiz");
     stepDots.classList.toggle("hidden", which === "quiz"); // progress bar already shows position; saves vertical space
     if (which === "name") setStepDots(1);
-    if (which === "settings") setStepDots(2);
+    if (which === "settings") { setStepDots(2); refreshTimerPointsNote(); }
     if (which === "quiz") setStepDots(3);
   }
 
@@ -2013,13 +2039,13 @@
       refreshStartEnabled();
     }
   });
-  // Custom time: minutes+seconds the user sets themselves (10s .. 120:00)
+  // Custom time: minutes+seconds the user sets themselves (5:00 .. 120:00 — 5 minutes is the minimum)
   function customTotalSeconds() {
     var m = parseInt(customMin.value, 10), s = parseInt(customSec.value, 10);
     if (isNaN(m) || isNaN(s)) return null;
     if (m < 0 || m > 120 || s < 0 || s > 59) return null;
     var total = m * 60 + s;
-    return (total >= 10 && total <= 7200) ? total : null;
+    return (total >= 300 && total <= 7200) ? total : null;
   }
   function refreshCustom() {
     var total = customTotalSeconds();
@@ -2036,6 +2062,20 @@
   }
   customMin.addEventListener("input", refreshCustom);
   customSec.addEventListener("input", refreshCustom);
+  // Points note under the timer pills: warns clearly when No Timer is picked, encourages when timed.
+  function refreshTimerPointsNote() {
+    var note = document.getElementById("timerPointsNote");
+    if (!note) return;
+    var sel = document.querySelector("#timerRow .opt-pill.selected");
+    var isNoTimer = !sel || sel.getAttribute("data-timer") === "0";
+    if (isNoTimer) {
+      note.classList.remove("timed");
+      note.textContent = "∞ No Timer earns 0 points, and it does not count toward your average. You can still earn stars — pick a timer to earn points!";
+    } else {
+      note.classList.add("timed");
+      note.textContent = "✓ Timed game — every correct answer earns points! Faster answers earn more.";
+    }
+  }
   wireOptionRow("timerRow", "data-timer", function (v) {
     if (v === "custom") {
       customTimeRow.classList.remove("hidden");
@@ -2046,6 +2086,7 @@
       setup.timerSec = parseInt(v, 10);
       refreshStartEnabled();
     }
+    refreshTimerPointsNote();
   });
 
   function startQuiz() {
@@ -2328,14 +2369,14 @@
   function mathSubjectScore() {
     var key = savedName().toLowerCase();
     if (!key) return null;
-    var recs = loadRecords(), total = 0, correct = 0;
+    var recs = loadRecords(), total = 0, correct = 0, adjCorrect = 0;
     for (var i = 0; i < recs.length; i++) {
       var r = recs[i];
       if ((r.name || "").trim().toLowerCase() !== key) continue;
-      if ((r.timeLimitSec || 0) > 0) { total += r.total || 0; correct += r.correct || 0; }
+      if ((r.timeLimitSec || 0) > 0) { total += r.total || 0; correct += r.correct || 0; adjCorrect += gradeAdjCorrect(r); }
     }
     if (!total) return null;
-    return depEdGrade(Math.round(correct / total * 100));
+    return mathGradeAdj(adjCorrect, correct, total);
   }
   function englishSubjectScore() {
     return englishScoreFor(savedName().trim().toLowerCase());
@@ -2383,7 +2424,7 @@
       var k = key || (name || "").trim().toLowerCase();
       if (!k) return null;
       var p = byKey[k];
-      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, stars: 0, score: 0, best: 0, eng: {}, stories: {} }; order.push(k); }
+      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, eng: {}, stories: {} }; order.push(k); }
       if (name) p.name = name;
       return p;
     }
@@ -2394,7 +2435,7 @@
       if (!p) continue;
       p.name = r.name;
       p.sessions++;
-      if ((r.timeLimitSec || 0) > 0) { p.timedTotal += r.total || 0; p.timedCorrect += r.correct || 0; }
+      if ((r.timeLimitSec || 0) > 0) { p.timedTotal += r.total || 0; p.timedCorrect += r.correct || 0; p.adjCorrect += gradeAdjCorrect(r); }
       p.stars += r.stars || 0;
       p.score += r.score || 0;
       if ((r.pct || 0) > p.best) p.best = r.pct;
@@ -2440,7 +2481,7 @@
       if (phx && phx.length <= photoBudget) { px.photo = phx; photoBudget -= phx.length; }
     }
     attachPhotoX(curKey || "__device");
-    return { players: order.map(function (k) { return byKey[k]; }) };
+    return { players: order.map(function (k) { var pp = byKey[k]; pp.adjCorrect = Math.round((pp.adjCorrect || 0) * 10) / 10; return pp; }) };
   }
   function applyOnlinePlayers(payload) {
     if (!payload || !payload.players) return;
@@ -2565,11 +2606,11 @@
       var key = (r.name || "").trim().toLowerCase();
       if (!key) continue;
       var p = byKey[key];
-      if (!p) { p = byKey[key] = { name: r.name, key: key, sessions: 0, total: 0, correct: 0, stars: 0, score: 0, best: 0 }; players.push(p); }
+      if (!p) { p = byKey[key] = { name: r.name, key: key, sessions: 0, total: 0, correct: 0, adjCorrect: 0, stars: 0, score: 0, best: 0 }; players.push(p); }
       p.name = r.name;
       p.sessions++;
       totalQAll += r.total || 0;
-      if ((r.timeLimitSec || 0) > 0) { p.total += r.total || 0; p.correct += r.correct || 0; }
+      if ((r.timeLimitSec || 0) > 0) { p.total += r.total || 0; p.correct += r.correct || 0; p.adjCorrect += gradeAdjCorrect(r); }
       p.stars += r.stars || 0;
       p.score += r.score || 0;
       if ((r.pct || 0) > p.best) p.best = r.pct;
@@ -2578,7 +2619,7 @@
     // Math component = DepEd grade from timed games; English component = mean best over completed lessons.
     // Subjects with no data are left out of that player's average; no data at all -> overall null (displays 60, ranks last).
     players.forEach(function (pl) {
-      pl.mathGrade = pl.total > 0 ? depEdGrade(Math.round(pl.correct / pl.total * 100)) : null;
+      pl.mathGrade = pl.total > 0 ? mathGradeAdj(pl.adjCorrect, pl.correct, pl.total) : null;
       var engP = englishScoreFor(pl.key);
       pl.engScore = engP ? engP.score : null;
       var parts = [];
@@ -2611,7 +2652,7 @@
       function normOp(op) {
         return {
           name: op.name || "?", key: op.key || String(op.name || "").toLowerCase(),
-          sessions: op.sessions || 0, total: op.total || 0, correct: op.correct || 0,
+          sessions: op.sessions || 0, total: op.total || 0, correct: op.correct || 0, adjCorrect: op.adjCorrect || 0,
           stars: op.stars || 0, score: op.score || 0, best: op.best || 0,
           mathGrade: ("mathGrade" in op ? op.mathGrade : null),
           engScore: ("engScore" in op ? op.engScore : null),
