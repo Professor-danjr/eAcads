@@ -3,7 +3,7 @@
 // Routes: GET /rankings -> {total, players:[...]} ; POST /sync {players:[...]} -> same rankings JSON.
 
 var ENG_IDS = ["pos", "sva", "articles", "plurals", "compare", "sentences", "greetings", "polite-requests", "conversations", "formal-speaking"];
-var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river"];
+var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river", "lost-kitten", "wooden-boat"];
 var MAX_PLAYERS = 5000;
 var MAX_SYNC_PLAYERS = 200;
 var MAX_RETURN = 500;
