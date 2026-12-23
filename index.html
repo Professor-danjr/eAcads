@@ -202,7 +202,7 @@
   .pet-name { font-size: 19px; font-weight: 900; }
   .pet-mood { color: #64748b; font-weight: 700; font-size: 13.5px; margin: 2px 0 10px; }
   .pet-meter { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12.5px; font-weight: 800; color: #475569; }
-  .pet-meter .pm-lab { width: 92px; flex: none; }
+  .pet-meter .pm-lab { width: 114px; flex: none; white-space: nowrap; }
   .pet-meter .pm-track { flex: 1; height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; display: block; }
   .pet-meter .pm-fill { display: block; height: 100%; width: 100%; border-radius: 999px; transform-origin: left center; }
   .pet-meter .pm-val { width: 38px; text-align: right; flex: none; }
@@ -239,7 +239,7 @@
   @media (max-width: 640px) {
     .pet-body { flex-direction: column; text-align: center; }
     .pet-info { width: 100%; }
-    .pet-meter .pm-lab { width: 84px; text-align: left; }
+    .pet-meter .pm-lab { width: 108px; text-align: left; white-space: nowrap; }
     .pet-svgwrap { width: 150px; height: 143px; }
     .pet-shop { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .pet-shop-icon { font-size: 25px; }
