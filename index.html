@@ -606,6 +606,10 @@
   .back-btn:hover { transform: translateX(-3px); }
   .records-head h2 { margin: 0; font-size: clamp(24px, 4vw, 32px); font-weight: 900; letter-spacing: -.02em; }
   .records-head p { margin: 3px 0 0; color: #64748b; font-size: 14px; }
+  /* Leaderboard title on the left, Share My Score on the right — same row as the title */
+  .ranks-head-main { flex: 1 1 0; min-width: 0; }
+  .ranks-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
+  .share-score-btn { width: auto; margin-top: 0; margin-left: auto; padding: 10px 18px; font-size: 14.5px; white-space: nowrap; flex: 0 0 auto; }
   .record-list { display: flex; flex-direction: column; gap: 12px; }
   .record-card {
     background: rgba(255,255,255,.94); border: 1px solid #e2e8f0; border-radius: 20px;
@@ -863,6 +867,9 @@
     /* Compact leaderboard header on phones so the podium lineup shows right away */
     .records-head { margin-top: 10px; gap: 8px 10px; }
     .records-head p { font-size: 12.5px; }
+    /* Phones: title row gets the full width below the back button so Leaderboard + Share fit on one line */
+    .ranks-head-main { flex: 1 1 100%; }
+    .share-score-btn { padding: 8px 14px; font-size: 13.5px; }
     .season-countdown { padding: 9px 12px 8px; margin-bottom: 10px; }
     .season-countdown-label { font-size: 10px; letter-spacing: .12em; }
     .season-units { margin-top: 6px; gap: 6px; }
@@ -962,6 +969,8 @@
   @media (max-height: 560px) and (max-width: 640px) {
     .numpad { grid-template-columns: repeat(3, 52px); gap: 6px; }
   }
+  /* Readable white text on colored buttons (kept in sync with the generator stylesheet) */
+  .big-action-btn, .listen-btn, .pet-buy-btn, .btn-next, .btn-green, .sound-pill, .timer-chip, .subject-card, .op-card { color: #fff !important; }
 </style>
 </head>
 <body>
@@ -1324,10 +1333,12 @@
   <div id="ranksView" class="hidden">
     <div class="records-head">
       <button type="button" class="back-btn" id="ranksBackBtn">← Home</button>
-      <div>
-        <h2>Leaderboard</h2>
+      <div class="ranks-head-main">
+        <div class="ranks-title-row">
+          <h2>Leaderboard</h2>
+          <button type="button" class="big-action-btn share-score-btn" id="shareScoreBtn" hidden>📤 Share My Score</button>
+        </div>
         <p id="ranksSubtitle">Ranked by points, then stars. Resets every 90 days.</p>
-        <div style="margin-top:10px"><button type="button" class="big-action-btn" id="shareScoreBtn" style="margin-top:0" hidden>📤 Share My Score</button></div>
       </div>
     </div>
 
