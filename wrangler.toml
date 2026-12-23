@@ -1,0 +1,8 @@
+name = "eacads-ph"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "eacads"
+database_id = "b2d81253-19a8-40f7-bb5a-8895ff4ae64d"
