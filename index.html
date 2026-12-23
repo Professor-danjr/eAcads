@@ -679,11 +679,21 @@
   .pw-1 .pod-banner { min-height: 306px; background: #ea580c; }
   .pw-2 .pod-banner { background: #2563eb; }
   .pw-3 .pod-banner { background: #4f46e5; }
+  /* #1 podium gets a slow drift of glowing stars behind its content */
+  .pod-star-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .pw-1 .pod-banner > *:not(.pod-star-field):not(.pod-you) { position: relative; z-index: 1; }
+  .pod-star { position: absolute; line-height: 1; text-shadow: 0 0 7px rgba(255,231,150,.95), 0 0 16px rgba(255,199,64,.55); animation: podStarFloat var(--sd, 6s) ease-in-out var(--sdel, 0s) infinite alternate; will-change: transform, opacity; }
+  @keyframes podStarFloat {
+    0% { opacity: .35; transform: translate(0, 0) scale(.72) rotate(0deg); }
+    50% { opacity: 1; transform: translate(calc(var(--sdx, 6px) * .5), calc(var(--sdy, -8px) * .5)) scale(1.18) rotate(16deg); }
+    100% { opacity: .6; transform: translate(var(--sdx, 6px), var(--sdy, -8px)) scale(.92) rotate(-12deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .pod-star { animation: none; opacity: .75; } }
   .pod-avatar { flex: none; margin-top: 42px; width: 62px; height: 62px; border-radius: 16px; border: 3px solid rgba(255,255,255,.85); display: grid; place-items: center; font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
   .pw-1 .pod-avatar { margin-top: 48px; width: 70px; height: 70px; font-size: 32px; }
   .pod-name { flex: none; margin-top: 10px; width: 100%; padding: 0 10px; text-align: center; font-weight: 900; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
   .pw-1 .pod-name { font-size: 16px; }
-  .pod-score { flex: none; margin-top: 10px; font-size: 32px; font-weight: 900; line-height: 1; text-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .pod-score { flex: none; width: 100%; box-sizing: border-box; padding: 0 10px; text-align: center; white-space: nowrap; margin-top: 10px; font-size: 32px; font-weight: 900; line-height: 1; text-shadow: 0 2px 8px rgba(0,0,0,.25); }
   .pw-1 .pod-score { font-size: 38px; }
   .pod-score-l { flex: none; margin-top: 3px; font-size: 10px; font-weight: 800; opacity: .85; white-space: nowrap; }
   .pod-stars { flex: none; margin-top: 7px; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 900; }
@@ -712,7 +722,7 @@
   .rank-row2 { display: flex; align-items: stretch; gap: 14px; border-radius: 16px; color: #fff; overflow: hidden; box-shadow: 0 10px 22px rgba(15,23,42,.18); }
   .rank-row2.you { box-shadow: 0 0 0 3px #a855f7, 0 12px 24px rgba(15,23,42,.22); }
   .rr-avg { display: flex; align-items: center; gap: 4px; padding-left: 18px; flex: 0 0 auto; }
-  .rr-num { font-size: 32px; font-weight: 900; line-height: 1; text-shadow: 0 2px 8px rgba(0,0,0,.30); }
+  .rr-num { display: inline-block; max-width: 112px; font-size: 32px; font-weight: 900; line-height: 1; text-shadow: 0 2px 8px rgba(0,0,0,.30); }
   .rr-lab { writing-mode: vertical-rl; font-size: 9px; font-weight: 800; letter-spacing: .18em; opacity: .75; }
   .rr-avatar { align-self: center; width: 48px; height: 48px; border-radius: 13px; flex: 0 0 auto; display: grid; place-items: center; font-size: 21px; font-weight: 900; color: #fff; border: 2px solid rgba(255,255,255,.65); overflow: hidden; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
   .rr-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -849,7 +859,7 @@
     .pod-add > span { width: 22px; height: 22px; font-size: 16px; }
     .rank-row2 { gap: 10px; border-radius: 14px; }
     .rr-avg { padding-left: 12px; }
-    .rr-num { font-size: 24px; }
+    .rr-num { font-size: 24px; max-width: 84px; }
     .rr-avatar { width: 40px; height: 40px; font-size: 18px; border-radius: 11px; }
     .rr-main { padding: 9px 0; }
     .rr-name { font-size: 15px; }
@@ -3346,6 +3356,22 @@
     });
   }
 
+  // Shrink Points numbers (podium + rank rows) just enough to fit their container once they reach 5+ digits.
+  function fitPointsText() {
+    var els = document.querySelectorAll(".pod-score, .rr-num");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      el.style.fontSize = "";
+      if (!el.clientWidth) continue;
+      var guard = 0;
+      while (el.scrollWidth > el.clientWidth && guard++ < 30) {
+        var fsPx = parseFloat(window.getComputedStyle(el).fontSize);
+        if (!fsPx || fsPx <= 11) break;
+        el.style.fontSize = Math.max(11, fsPx - 2) + "px";
+      }
+    }
+  }
+
   var shareStatsData = null;
   function renderRanks() {
     var records = loadRecords();
@@ -3495,9 +3521,21 @@
       var avatarHtmlX = pIsMe
         ? '<button type="button" class="pod-avatar pod-avatar-btn' + (phB ? " has-photo" : "") + '" data-pname="' + encodeURIComponent(pp.name || "") + '" title="' + (phB ? "Change photo" : "Add photo") + '" aria-label="' + (phB ? "Change photo" : "Add photo") + '" style="background:' + avatarColor(pp.name || "") + '">' + avatarInnerX + '<span class="pod-add' + (phB ? " corner" : "") + '"><span>+</span></span></button>'
         : '<div class="pod-avatar pod-avatar-static" aria-label="' + escapeHtml(pp.name || "") + '" style="background:' + avatarColor(pp.name || "") + ';cursor:default">' + avatarInnerX + "</div>";
+      var starFieldX = "";
+      if (prank === 1) {
+        var starCfg = [[7,5,13,"#fff"],[24,2,10,"#fde68a"],[52,3,9,"#fff"],[76,4,14,"#fde68a"],[91,8,11,"#fff"],[4,20,10,"#fde68a"],[94,24,12,"#fff"],[10,38,9,"#fff"],[90,42,10,"#fde68a"],[5,58,12,"#fde68a"],[93,62,11,"#fff"],[14,74,10,"#fff"],[86,78,13,"#fde68a"],[28,88,9,"#fde68a"],[66,90,11,"#fff"],[46,95,10,"#fde68a"],[36,16,8,"#fff"],[64,20,9,"#fde68a"]];
+        starFieldX = '<div class="pod-star-field" aria-hidden="true">';
+        for (var si = 0; si < starCfg.length; si++) {
+          var sc = starCfg[si];
+          var sdx = ((si * 37) % 17) - 8;
+          var sdy = -(((si * 29) % 13) + 4);
+          starFieldX += '<span class="pod-star" style="left:' + sc[0] + "%;top:" + sc[1] + "%;font-size:" + sc[2] + "px;color:" + sc[3] + ";--sdx:" + sdx + "px;--sdy:" + sdy + "px;--sd:" + (5 + ((si * 7) % 5)) + "s;--sdel:-" + ((si * 3) % 7) + 's">★</span>';
+        }
+        starFieldX += "</div>";
+      }
       return '<div class="pod-wrap pw-' + prank + '">' +
         '<div class="pod-num">' + prank + "</div>" +
-        '<div class="pod-banner">' + (pIsMe ? '<div class="pod-you you-badge">YOU</div>' : "") +
+        '<div class="pod-banner">' + starFieldX + (pIsMe ? '<div class="pod-you you-badge">YOU</div>' : "") +
           avatarHtmlX +
           '<div class="pod-name">' + escapeHtml(pp.name || "") + "</div>" +
           '<div class="pod-score">' + pp.score + "</div>" +
@@ -3547,6 +3585,7 @@
     listEl.innerHTML = html || '<div class="pod-more-card"><div class="pod-more-icon" aria-hidden="true">🏅</div><div class="pod-more-title">Play a game to climb the leaderboard!</div><div class="pod-more-sub">Finish a quiz and your score will show up here.</div><button type="button" class="btn-next pod-more-btn" id="podMorePlayBtn">Play a Game</button></div>';
     var moreBtnX = document.getElementById("podMorePlayBtn");
     if (moreBtnX) moreBtnX.addEventListener("click", function () { soundClick(); showSubjects(); });
+    fitPointsText();
   }
 
   // ---------- Shareable score card ----------
@@ -3621,6 +3660,8 @@
     x.fillText("Play free at " + sharePlayUrl(), 70, 602);
     return c;
   }
+  var fitResizeT = null;
+  window.addEventListener("resize", function () { clearTimeout(fitResizeT); fitResizeT = setTimeout(fitPointsText, 120); });
   document.getElementById("shareScoreBtn").addEventListener("click", function () {
     soundClick();
     if (!shareStatsData) return;
