@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>eAcads — Math, English, History &amp; Science Practice</title>
-<meta name="description" content="Master Addition, Subtraction, Multiplication, Division, Percentage, PEMDAS, Missing Numbers, and Problem Solving with timed quizzes, English lessons and stories, a leaderboard, and your own virtual kitten.">
+<meta name="description" content="Master Addition, Subtraction, Multiplication, Division, Percentages, PEMDAS, Missing Numbers and Problem Solving with timed quizzes, English lessons and stories, rankings, and a kitten you can feed and dress.">
 <link rel="icon" href="https://user.uploads.dev/file/cdd70aba395ef7ad12d2aa071e9fb9ba.png">
 <style>
   * { box-sizing: border-box; }
@@ -139,19 +139,56 @@
   .pet-spark.s2 { animation-delay: 1.1s; }
   @keyframes petTwinkle { 0%, 100% { transform: scale(0.7); opacity: 0.55; } 50% { transform: scale(1.15); opacity: 1; } }
   .pet-happy-eyes { opacity: 0; transition: opacity 0.15s ease; }
-  .pet-purr .pet-happy-eyes, .pet-eat .pet-happy-eyes { opacity: 1; }
-  .pet-purr .pet-eye, .pet-eat .pet-eye { opacity: 0; }
+  .pet-purr .pet-happy-eyes, .pet-eat .pet-happy-eyes, .pet-fisheat .pet-happy-eyes { opacity: 1; }
+  .pet-purr .pet-eye, .pet-eat .pet-eye, .pet-fisheat .pet-eye { opacity: 0; }
   .pet-bounce svg { animation: petBounce .55s ease; }
   .pet-purr svg { animation: petPurrWiggle .45s ease-in-out 3; }
   @keyframes petPurrWiggle { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(1.5deg); } }
-  .pet-eat .pet-head-g { animation: petNom .5s ease-in-out 3; }
-  @keyframes petNom { 0%, 100% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(5px) rotate(3deg); } 70% { transform: translateY(1px) rotate(1deg); } }
-  .pet-bathe svg { animation: petBathWiggle .45s ease-in-out 4; }
-  @keyframes petBathWiggle { 0%, 100% { transform: rotate(0deg) scale(1, 1); } 25% { transform: rotate(-3deg) scale(1.03, 0.97); } 75% { transform: rotate(3deg) scale(0.98, 1.02); } }
-  .pet-playact svg { animation: petPlayHop .6s ease-in-out 2; }
-  @keyframes petPlayHop { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-12px) rotate(-4deg); } 60% { transform: translateX(6px) translateY(-4px) rotate(3deg); } }
+  .pet-eat .pet-head-g { animation: petNom .45s ease-in-out 4; }
+  @keyframes petNom { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 40% { transform: translateY(9px) rotate(5deg) scale(1.045); } 70% { transform: translateY(2px) rotate(2deg) scale(1.015); } }
+  .pet-fisheat .pet-head-g { animation: petChomp .35s ease-in-out 5; }
+  @keyframes petChomp { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 45% { transform: translateY(7px) rotate(6deg) scale(1.035); } }
+  .pet-bathe svg { animation: petBathWiggle .4s ease-in-out 5; }
+  @keyframes petBathWiggle { 0%, 100% { transform: rotate(0deg) scale(1, 1); } 25% { transform: rotate(-5deg) scale(1.05, 0.95); } 75% { transform: rotate(5deg) scale(0.96, 1.04); } }
+  .pet-playact svg { animation: petPlayHop .55s ease-in-out 3; }
+  @keyframes petPlayHop { 0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); } 30% { transform: translateX(-14px) translateY(-14px) rotate(-6deg); } 55% { transform: translateX(10px) translateY(-5px) rotate(4deg); } 80% { transform: translateX(-6px) translateY(-10px) rotate(-3deg); } }
+  /* Action props (v95): the bowl / fish / splash / yarn stars in each care scene */
+  .pet-prop { position: absolute; pointer-events: none; line-height: 1; z-index: 3; font-size: 30px; }
+  .pet-prop.snack { left: 4%; top: 60%; animation: petPropSnack 1.8s ease-in-out forwards; }
+  @keyframes petPropSnack { 0% { transform: translate(0, 12px) rotate(-6deg) scale(0.7); opacity: 0; } 15% { opacity: 1; } 45% { transform: translate(52px, -8px) rotate(4deg) scale(1.05); } 62% { transform: translate(58px, 0) rotate(-3deg); } 82% { transform: translate(54px, -5px); opacity: 1; } 100% { transform: translate(56px, 2px) scale(0.85); opacity: 0; } }
+  .pet-prop.fish { right: 2%; top: 32%; animation: petPropFish 1.75s ease-in-out forwards; }
+  @keyframes petPropFish { 0% { transform: translate(0, -6px) rotate(10deg) scale(0.8); opacity: 0; } 15% { opacity: 1; } 40% { transform: translate(-54px, 14px) rotate(-8deg) scale(1.05); } 65% { transform: translate(-78px, 26px) rotate(12deg); } 85% { opacity: 1; } 100% { transform: translate(-84px, 32px) scale(0.7) rotate(-4deg); opacity: 0; } }
+  .pet-prop.splash { left: 38%; top: 42%; font-size: 26px; animation: petPropSplash 1.9s ease-out forwards; }
+  @keyframes petPropSplash { 0% { transform: translateY(8px) scale(0.6); opacity: 0; } 20% { opacity: 1; } 55% { transform: translateY(-22px) scale(1.15) rotate(6deg); } 100% { transform: translateY(-44px) scale(1) rotate(-4deg); opacity: 0; } }
+  .pet-prop.yarn { left: 34%; top: 76%; animation: petPropYarn 1.65s ease-in-out forwards; }
+  @keyframes petPropYarn { 0% { transform: translateX(-48px) translateY(0) rotate(0deg); opacity: 0; } 12% { opacity: 1; } 32% { transform: translateX(-20px) translateY(-18px) rotate(50deg); } 55% { transform: translateX(12px) translateY(0) rotate(110deg); } 78% { transform: translateX(40px) translateY(-16px) rotate(170deg); } 100% { transform: translateX(56px) translateY(0) rotate(220deg); opacity: 1; } }
   .pet-dress svg { animation: petDressHop .55s ease 1; }
   @keyframes petDressHop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px) rotate(-3deg); } 70% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+  /* 2.5D drag & drop scenes (v98): depth shadows, layered props,
+     kibble pour, biting fish, shampoo foam + shower, rolling yarn. */
+  .pet-ground { transform-box: fill-box; transform-origin: center; }
+  .pet-playact .pet-ground { animation: petGroundShrink .55s ease-in-out 3; }
+  .pet-dress .pet-ground { animation: petGroundShrink .55s ease 1; }
+  @keyframes petGroundShrink { 0%, 100% { transform: scaleX(1); opacity: .12; } 40% { transform: scaleX(.72); opacity: .07; } }
+  .pet-bathe .pet-ground { animation: petGroundSquash .4s ease-in-out 5; }
+  @keyframes petGroundSquash { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.08); } }
+  .pet-svgwrap.pet-target { outline: 3px dashed #a78bfa; outline-offset: 5px; border-radius: 20px; }
+  .pet-svgwrap.pet-target svg { filter: saturate(1.15); }
+  .pet-excited .pet-tail { animation-duration: .8s !important; }
+  .pet-excited svg { animation-duration: 1.1s !important; }
+  .pet-drag-ghost { position: fixed; left: 0; top: 0; z-index: 999; pointer-events: none; font-size: 44px; line-height: 1; filter: drop-shadow(0 12px 9px rgba(15,23,42,.35)); will-change: transform; }
+  .pet-kibble { position: absolute; z-index: 4; pointer-events: none; border-radius: 45%; box-shadow: inset -1px -2px 2px rgba(0,0,0,.35); animation: petKibbleFall .65s cubic-bezier(.5,0,.8,.45) forwards; }
+  @keyframes petKibbleFall { 0% { transform: translate(0, -12px) rotate(0deg) scale(.8); opacity: 0; } 14% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translate(var(--dx, 0px), 112px) rotate(170deg) scale(1); opacity: 0; } }
+  .pet-prop.snackdrop { left: 34%; top: 70%; font-size: 34px; animation: petBowlDrop 1.9s ease-in-out forwards; }
+  @keyframes petBowlDrop { 0% { transform: translateY(-26px) scale(.7); opacity: 0; } 18% { opacity: 1; } 34% { transform: translateY(0) scale(1.06); } 46% { transform: translateY(-4px) scale(.97) rotate(-3deg); } 58% { transform: translateY(0) rotate(2deg); } 72% { transform: rotate(-2deg); } 86% { transform: rotate(1deg); opacity: 1; } 100% { transform: rotate(0); opacity: 0; } }
+  .pet-prop.fishbite { left: 36%; top: 42%; font-size: 40px; animation: petFishBite 1.9s ease-in-out forwards; }
+  @keyframes petFishBite { 0% { transform: translateY(-14px) scale(.6) rotate(-14deg); opacity: 0; } 14% { transform: translateY(0) scale(1.02) rotate(6deg); opacity: 1; } 30% { transform: rotate(-9deg) scaleX(.94); } 44% { transform: rotate(10deg) scale(.84); } 58% { transform: rotate(-7deg) scale(.64); } 72% { transform: rotate(8deg) scale(.46); } 86% { transform: rotate(-4deg) scale(.3); opacity: 1; } 100% { transform: translateY(6px) scale(.18) rotate(0deg); opacity: 0; } }
+  .pet-prop.yarnbig { left: 36%; top: 72%; font-size: 42px; filter: drop-shadow(0 8px 6px rgba(15,23,42,.3)); animation: petYarnRoll 1.75s ease-in-out forwards; }
+  @keyframes petYarnRoll { 0% { transform: translateX(-52px) translateY(-6px) scale(.82) rotate(0deg); opacity: 0; } 12% { opacity: 1; } 30% { transform: translateX(-22px) translateY(-20px) scale(.92) rotate(60deg); } 48% { transform: translateX(6px) translateY(0) scale(1) rotate(130deg); } 66% { transform: translateX(34px) translateY(-18px) scale(1.1) rotate(200deg); } 84% { transform: translateX(52px) translateY(0) scale(1.14) rotate(260deg); opacity: 1; } 100% { transform: translateX(58px) translateY(-4px) scale(1.14) rotate(285deg); opacity: 0; } }
+  .pet-foamdot { position: absolute; z-index: 4; pointer-events: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff 20%, #e0f2fe 72%); box-shadow: inset -2px -3px 4px rgba(56,189,248,.28), 0 2px 3px rgba(15,23,42,.14); animation: petFoamPop 2s ease forwards; }
+  @keyframes petFoamPop { 0% { transform: scale(0); opacity: 0; } 22% { opacity: 1; } 45% { transform: scale(1.18); } 62% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translateY(12px) scale(.9); opacity: 0; } }
+  .pet-drop { position: absolute; z-index: 3; pointer-events: none; width: 5px; height: 17px; border-radius: 999px; background: linear-gradient(rgba(186,230,253,.9), rgba(56,189,248,.9)); animation: petDropFall .55s linear forwards; }
+  @keyframes petDropFall { 0% { transform: translateY(-8px); opacity: 0; } 18% { opacity: .9; } 100% { transform: translateY(116px); opacity: 0; } }
   .pet-fx { position: absolute; pointer-events: none; line-height: 1; z-index: 2; animation: petFxFloat 1.15s ease-out forwards; }
   @keyframes petFxFloat { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 18% { opacity: 1; } 100% { transform: translateY(-46px) scale(1.05) rotate(8deg); opacity: 0; } }
   .pet-fx.bubble { animation-name: petBubbleRise; }
@@ -159,7 +196,7 @@
   .pet-coins.pulse { animation: petCoinPulse .5s ease; }
   @keyframes petCoinPulse { 40% { transform: scale(1.14); } }
   @media (prefers-reduced-motion: reduce) {
-    .pet-svgwrap svg, .pet-svgwrap .pet-all, .pet-svgwrap .pet-head-g, .pet-svgwrap .pet-tail, .pet-svgwrap .pet-eye, .pet-svgwrap .pet-ear-l, .pet-svgwrap .pet-ear-r, .pet-svgwrap .pet-spark, .pet-coins.pulse { animation: none !important; }
+    .pet-svgwrap svg, .pet-svgwrap .pet-all, .pet-svgwrap .pet-head-g, .pet-svgwrap .pet-tail, .pet-svgwrap .pet-eye, .pet-svgwrap .pet-ear-l, .pet-svgwrap .pet-ear-r, .pet-svgwrap .pet-spark, .pet-coins.pulse, .pet-prop { animation: none !important; }
   }
   .pet-info { flex: 1; min-width: 0; }
   .pet-name { font-size: 19px; font-weight: 900; }
@@ -170,17 +207,32 @@
   .pet-meter .pm-fill { display: block; height: 100%; width: 100%; border-radius: 999px; transform-origin: left center; }
   .pet-meter .pm-val { width: 38px; text-align: right; flex: none; }
   .pet-msg { min-height: 18px; font-size: 13px; font-weight: 800; color: #7c3aed; margin-top: 8px; }
-  .pet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  .pet-action-btn { border: 2px solid #e2e8f0; background: #fff; border-radius: 999px; padding: 10px 14px; font-weight: 900; font-size: 13.5px; cursor: pointer; font-family: inherit; color: #1e293b; }
-  .pet-action-btn:hover { border-color: #c4b5fd; background: #f5f3ff; }
+  /* Draggable item tray (v100): cards under Mochi, sideways scroll */
+  .pet-tray-wrap { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+  .pet-tray { flex: 1; min-width: 0; position: relative; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .pet-tray::-webkit-scrollbar { display: none; }
+  .pet-item-card { flex: 0 0 132px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; border: 2px solid #e2e8f0; border-radius: 18px; padding: 12px 8px 10px; cursor: grab; font-family: inherit; color: #1e293b; touch-action: none; user-select: none; -webkit-user-select: none; opacity: .5; transform: scale(.9); transition: opacity .25s ease, transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease; }
+  .pet-item-card.active { opacity: 1; transform: scale(1); border-color: #a78bfa; background: #f5f3ff; box-shadow: 0 6px 16px rgba(124,58,237,.18); }
+  .pet-item-card:hover { border-color: #c4b5fd; background: #f5f3ff; }
+  .pet-item-card:active { cursor: grabbing; }
+  .pet-item-icon { font-size: 36px; line-height: 1.15; pointer-events: none; }
+  .pet-item-name { font-weight: 900; font-size: 13.5px; pointer-events: none; }
+  .pet-item-cost { font-size: 11.5px; font-weight: 800; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; padding: 2px 9px; margin-top: 3px; pointer-events: none; }
+  .pet-item-cost.free { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+  .pet-tray-arrow { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #e2e8f0; background: #fff; color: #6d28d9; font-size: 19px; font-weight: 900; line-height: 1; cursor: pointer; font-family: inherit; box-shadow: 0 2px 6px rgba(15,23,42,.10); }
+  .pet-tray-arrow:hover { border-color: #c4b5fd; background: #f5f3ff; }
   .pet-shop-title { font-weight: 900; margin: 18px 0 8px; font-size: 15px; }
-  .pet-shop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .pet-shop-item { border: 1px solid #e2e8f0; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; background: #f8fafc; }
-  .pet-shop-icon { font-size: 26px; flex: none; }
-  .pet-shop-info { flex: 1; min-width: 0; }
-  .pet-shop-name { font-weight: 900; font-size: 13.5px; }
-  .pet-shop-cost { color: #92400e; font-weight: 800; font-size: 12px; }
-  .pet-buy-btn { border: none; background: #7c3aed; color: #fff; font-weight: 900; border-radius: 999px; padding: 8px 12px; font-size: 12.5px; cursor: pointer; font-family: inherit; flex: none; }
+  .pet-shop-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: none; border: none; padding: 2px 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .pet-shop-chev { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #ede9fe; color: #6d28d9; font-size: 13px; transition: transform .25s ease; }
+  .pet-shop-toggle.open .pet-shop-chev { transform: rotate(180deg); }
+  .pet-shop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pet-shop[hidden] { display: none; }
+  .pet-shop-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; background: #f8fafc; min-width: 0; }
+  .pet-shop-icon { font-size: 30px; flex: none; line-height: 1.15; }
+  .pet-shop-info { flex: 1; min-width: 0; line-height: 1.3; }
+  .pet-shop-name { font-weight: 900; font-size: 12.5px; }
+  .pet-shop-cost { color: #92400e; font-weight: 800; font-size: 11px; }
+  .pet-buy-btn { border: none; background: #7c3aed; color: #fff; font-weight: 900; border-radius: 999px; padding: 7px 4px; font-size: 12px; cursor: pointer; font-family: inherit; width: 100%; margin-top: 5px; flex: none; }
   .pet-buy-btn.equipped { background: #059669; }
   .pet-note { font-size: 12.5px; color: #64748b; line-height: 1.5; margin: 14px 0 0; }
   .coin-toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 300; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-weight: 900; font-size: 14.5px; border-radius: 999px; padding: 10px 18px; box-shadow: 0 10px 24px rgba(15,23,42,.18); white-space: nowrap; }
@@ -189,7 +241,11 @@
     .pet-info { width: 100%; }
     .pet-meter .pm-lab { width: 84px; text-align: left; }
     .pet-svgwrap { width: 150px; height: 143px; }
-    .pet-shop { grid-template-columns: 1fr; }
+    .pet-shop { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .pet-shop-icon { font-size: 25px; }
+    .pet-shop-name { font-size: 11.5px; }
+    .pet-shop-cost { font-size: 10px; }
+    .pet-buy-btn { font-size: 11px; padding: 6px 2px; }
   }
   .lesson-shell { max-width: 760px; margin: 16px auto 34px; background: #fff; border-radius: 26px; box-shadow: 0 16px 40px rgba(15,23,42,.14); padding: 28px 28px 30px; }
   .lec-kicker { display: inline-block; background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; font-size: 11px; font-weight: 900; padding: 4px 12px; border-radius: 999px; }
@@ -978,15 +1034,19 @@
         <div class="pet-coins" id="petCoins">🐾 0</div>
       </div>
       <div class="pet-body" id="petBody"></div>
-      <div class="pet-actions">
-        <button type="button" class="pet-action-btn" id="petSnackBtn">🥣 Snack • 8 🐾</button>
-        <button type="button" class="pet-action-btn" id="petFishBtn">🐟 Fish Meal • 20 🐾</button>
-        <button type="button" class="pet-action-btn" id="petBathBtn">🛁 Bath • 12 🐾</button>
-        <button type="button" class="pet-action-btn" id="petPlayBtn">🧶 Play</button>
+      <div class="pet-tray-wrap">
+        <button type="button" class="pet-tray-arrow" id="petTrayPrev" aria-label="Scroll items left">‹</button>
+        <div class="pet-tray" id="petTray">
+          <button type="button" class="pet-item-card" id="petSnackBtn"><span class="pet-item-icon">🥣</span><span class="pet-item-name">Snack</span><span class="pet-item-cost">8 🐾</span></button>
+          <button type="button" class="pet-item-card" id="petFishBtn"><span class="pet-item-icon">🐟</span><span class="pet-item-name">Fish Meal</span><span class="pet-item-cost">20 🐾</span></button>
+          <button type="button" class="pet-item-card" id="petBathBtn"><span class="pet-item-icon">🛁</span><span class="pet-item-name">Bath</span><span class="pet-item-cost">12 🐾</span></button>
+          <button type="button" class="pet-item-card" id="petPlayBtn"><span class="pet-item-icon">🧶</span><span class="pet-item-name">Play</span><span class="pet-item-cost free">Free</span></button>
+        </div>
+        <button type="button" class="pet-tray-arrow" id="petTrayNext" aria-label="Scroll items right">›</button>
       </div>
-      <div class="pet-shop-title">Kitten Shop 🛍️</div>
-      <div class="pet-shop" id="petShop"></div>
-      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and up to 5 🐾 per English lesson or story. Save your coins to feed, bathe, and dress your kitten! Tip: tap Mochi to pet her — she loves it! 💛</p>
+      <div class="pet-shop-title"><button type="button" class="pet-shop-toggle" id="petShopToggle" aria-expanded="false" aria-controls="petShop"><span>Kitten Shop 🛍️</span><span class="pet-shop-chev" aria-hidden="true">▾</span></button></div>
+      <div class="pet-shop" id="petShop" hidden></div>
+      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and up to 5 🐾 per English lesson or story. Save your coins to feed, bathe, and dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛</p>
     </div>
   </div>
 
@@ -2545,13 +2605,22 @@
   var PET_SHOP = [
     { id: "bow", name: "Pink Bow", icon: "🎀", cost: 30, slot: "head" },
     { id: "hat", name: "Party Hat", icon: "🎉", cost: 45, slot: "head" },
+    { id: "cap", name: "Baseball Cap", icon: "🧢", cost: 60, slot: "head" },
+    { id: "gradcap", name: "Grad Cap", icon: "🎓", cost: 95, slot: "head" },
+    { id: "sunhat", name: "Flower Sun Hat", icon: "👒", cost: 120, slot: "head" },
     { id: "crown", name: "Gold Crown", icon: "👑", cost: 150, slot: "head" },
     { id: "sweater", name: "Cozy Sweater", icon: "🧶", cost: 70, slot: "outfit" },
-    { id: "sunglasses", name: "Cool Shades", icon: "🕶️", cost: 90, slot: "glasses" }
+    { id: "cape", name: "Hero Cape", icon: "🦸", cost: 85, slot: "outfit" },
+    { id: "dino", name: "Dino Onesie", icon: "🦖", cost: 100, slot: "outfit" },
+    { id: "kimono", name: "Sakura Kimono", icon: "🌸", cost: 130, slot: "outfit" },
+    { id: "sunglasses", name: "Cool Shades", icon: "🕶️", cost: 90, slot: "shades" },
+    { id: "heartshades", name: "Heart Shades", icon: "💗", cost: 75, slot: "shades" },
+    { id: "starshades", name: "Star Shades", icon: "⭐", cost: 110, slot: "shades" },
+    { id: "roundshades", name: "Round Shades", icon: "😎", cost: 140, slot: "shades" }
   ];
   var petMsgText = "";
   function defaultPet() {
-    return { name: "Mochi", coins: 0, fullness: 60, dirt: 70, happiness: 50, items: [], head: "", glasses: false, outfit: "", lastTs: Date.now(), lastPetTs: 0 };
+    return { name: "Mochi", coins: 0, fullness: 60, dirt: 70, happiness: 50, items: [], head: "", shades: "", outfit: "", lastTs: Date.now(), lastPetTs: 0 };
   }
   function loadPetAll() { try { var v = JSON.parse(localStorage.getItem(PET_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
   function savePetAll(all) { try { localStorage.setItem(PET_KEY, JSON.stringify(all)); } catch (e) {} }
@@ -2567,6 +2636,11 @@
       pet.happiness = Math.max(10, Math.min(100, pet.happiness - mins * 0.25));
     }
     if (!Array.isArray(pet.items)) pet.items = [];
+    // Shades used to be a boolean (pet.glasses); migrate to a string id so
+    // several shade designs can share the slot. true -> the classic pair.
+    if (pet.glasses === true && !pet.shades) pet.shades = "sunglasses";
+    if (typeof pet.shades !== "string") pet.shades = pet.shades === true ? "sunglasses" : "";
+    delete pet.glasses;
     return pet;
   }
   function savePet(pet) {
@@ -2599,14 +2673,45 @@
     if (pet.head === "bow") headGear = '<g transform="translate(134,34) rotate(18)"><path d="M0 0 L-14 -8 L-14 8 Z" fill="#ec4899"/><path d="M0 0 L14 -8 L14 8 Z" fill="#ec4899"/><circle r="4.5" fill="#be185d"/></g>';
     if (pet.head === "hat") headGear = '<g transform="translate(78,26) rotate(-12)"><path d="M0 0 L14 -26 L28 0 Z" fill="#8b5cf6"/><circle cx="14" cy="-28" r="6" fill="#facc15"/><path d="M4 -8 L24 -8" stroke="#facc15" stroke-width="4"/></g>';
     if (pet.head === "crown") headGear = '<g transform="translate(84,18)"><path d="M0 22 L0 2 L10 12 L16 0 L22 12 L32 2 L32 22 Z" fill="#facc15" stroke="#d97706" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#ef4444"/></g>';
-    var glasses = pet.glasses ? '<g><rect x="62" y="70" width="30" height="20" rx="7" fill="#1f2937"/><rect x="108" y="70" width="30" height="20" rx="7" fill="#1f2937"/><rect x="92" y="76" width="16" height="4" fill="#1f2937"/><path d="M62 74 L48 66" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/><path d="M138 74 L152 66" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/></g>' : "";
-    var sweater = pet.outfit === "sweater" ? '<path d="M58 126 Q100 106 142 126 L146 156 Q100 174 54 156 Z" fill="#7c3aed"/><path d="M84 120 Q100 130 116 120 L116 130 Q100 140 84 130 Z" fill="#5b21b6"/><rect x="60" y="144" width="80" height="6" fill="#facc15" opacity="0.85"/>' : "";
+    if (pet.head === "cap") headGear = '<g transform="rotate(-5 100 42)"><path d="M58 56 Q100 42 142 56 Q100 72 58 56 Z" fill="#1e40af"/><path d="M66 54 Q64 18 100 18 Q136 18 134 54 Q100 42 66 54 Z" fill="#2563eb"/><path d="M100 19 L100 46 M100 19 Q84 28 80 50 M100 19 Q116 28 120 50" stroke="#1e40af" stroke-width="2" fill="none" opacity="0.7"/><circle cx="100" cy="18" r="5" fill="#1e40af"/><circle cx="100" cy="35" r="5" fill="#ffffff" opacity="0.9"/></g>';
+    if (pet.head === "gradcap") headGear = '<g><path d="M80 36 Q100 46 120 36 L120 45 Q100 55 80 45 Z" fill="#374151"/><polygon points="100,10 144,28 100,46 56,28" fill="#1f2937" stroke="#111827" stroke-width="2"/><path d="M100 28 L138 41 L138 49" stroke="#f59e0b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="138" cy="53" r="5" fill="#f59e0b"/><path d="M134 57 L133 64 M138 58 L138 65 M142 57 L143 64" stroke="#d97706" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="28" r="4" fill="#f59e0b"/></g>';
+    if (pet.head === "sunhat") headGear = '<g><path d="M72 50 Q74 20 100 20 Q126 20 128 50 Q100 40 72 50 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><path d="M44 52 Q100 30 156 52 Q100 74 44 52 Z" fill="#fde68a" stroke="#d97706" stroke-width="2"/><path d="M72 47 Q100 37 128 47 L128 54 Q100 64 72 54 Z" fill="#ec4899"/><g fill="#f9a8d4"><circle cx="122" cy="42" r="4"/><circle cx="128" cy="46" r="4"/><circle cx="126" cy="52" r="4"/><circle cx="120" cy="52" r="4"/><circle cx="118" cy="46" r="4"/></g><circle cx="123" cy="47" r="3.2" fill="#facc15"/></g>';
+    var shadesId = pet.shades || "";
+    var glasses = "";
+    if (shadesId === "sunglasses") glasses = '<g><rect x="62" y="70" width="30" height="20" rx="7" fill="#1f2937"/><rect x="108" y="70" width="30" height="20" rx="7" fill="#1f2937"/><rect x="92" y="76" width="16" height="4" fill="#1f2937"/><path d="M62 74 L48 66" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/><path d="M138 74 L152 66" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/></g>';
+    if (shadesId === "heartshades") glasses = '<g><path d="M84 97 C84 97 64 83 64 69 C64 60 71 55 78 55 C82 55 84 58 84 61 C84 58 86 55 90 55 C97 55 104 60 104 69 C104 83 84 97 84 97 Z" fill="#ec4899" stroke="#be185d" stroke-width="2"/><path d="M116 97 C116 97 96 83 96 69 C96 60 103 55 110 55 C114 55 116 58 116 61 C116 58 118 55 122 55 C129 55 136 60 136 69 C136 83 116 97 116 97 Z" fill="#ec4899" stroke="#be185d" stroke-width="2"/><path d="M104 68 Q100 64 96 68" stroke="#be185d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M66 64 L50 56 M134 64 L150 56" stroke="#be185d" stroke-width="3" stroke-linecap="round"/><circle cx="76" cy="66" r="2.6" fill="#ffffff" opacity="0.85"/><circle cx="108" cy="66" r="2.6" fill="#ffffff" opacity="0.85"/></g>';
+    if (shadesId === "starshades") glasses = '<g><polygon points="84,61 88.4,71.9 100.2,72.7 91,79.7 94,91.7 84,85.5 74,91.7 77,79.7 67.8,72.7 79.6,71.9" fill="#facc15" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/><polygon points="116,61 120.4,71.9 132.2,72.7 123,79.7 126,91.7 116,85.5 106,91.7 109,79.7 99.8,72.7 111.6,71.9" fill="#facc15" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/><path d="M97 74 Q100 71 103 74" stroke="#d97706" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M68 73 L55 67 M132 73 L145 67" stroke="#d97706" stroke-width="3" stroke-linecap="round"/></g>';
+    if (shadesId === "roundshades") glasses = '<g><circle cx="84" cy="79" r="16" fill="#f59e0b" fill-opacity="0.85" stroke="#92400e" stroke-width="3"/><circle cx="116" cy="79" r="16" fill="#f59e0b" fill-opacity="0.85" stroke="#92400e" stroke-width="3"/><path d="M69 78 L56 71 M131 78 L144 71" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><path d="M76 86 Q80 90 86 90" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.65"/><path d="M108 86 Q112 90 118 90" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.65"/></g>';
+    var outfitUnder = "";
+    var outfitOver = "";
+    if (pet.outfit === "cape") {
+      outfitUnder = '<path d="M70 110 Q158 102 180 144 Q190 170 164 183 Q130 192 102 180 Q142 160 130 132 Q114 114 70 110 Z" fill="#7c3aed"/>';
+      outfitOver = '<path d="M74 114 Q100 100 126 114 L119 131 Q100 119 81 131 Z" fill="#6d28d9"/><circle cx="100" cy="122" r="4.5" fill="#facc15" stroke="#d97706" stroke-width="1.5"/><circle cx="100" cy="143" r="8" fill="#facc15" stroke="#d97706" stroke-width="2"/><path d="M100 137 L102 141.5 L107 142 L103 145 L104.5 150 L100 147 L95.5 150 L97 145 L93 142 L98 141.5 Z" fill="#b45309"/>';
+    } else if (pet.outfit === "dino") {
+      outfitOver = '<path d="M54 118 Q100 102 146 118 L150 162 Q100 181 50 162 Z" fill="#4ade80"/>' +
+        '<ellipse cx="100" cy="153" rx="23" ry="21" fill="#fef9c3"/>' +
+        '<path d="M100 120 L100 138" stroke="#166534" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/>' +
+        '<path d="M142 118 L154 128 L143 134 Z" fill="#16a34a"/><path d="M147 138 L158 148 L146 152 Z" fill="#16a34a"/><path d="M144 158 L154 166 L142 168 Z" fill="#16a34a"/>' +
+        '<rect x="88" y="150" width="24" height="14" rx="3" fill="#22c55e" stroke="#166534" stroke-width="2"/>' +
+        '<rect x="56" y="158" width="14" height="8" rx="3" fill="#bbf7d0"/><rect x="130" y="158" width="14" height="8" rx="3" fill="#bbf7d0"/>';
+    } else if (pet.outfit === "kimono") {
+      outfitOver = '<path d="M56 118 Q100 102 144 118 L150 162 Q100 180 50 162 Z" fill="#f9a8d4"/>' +
+        '<ellipse cx="54" cy="140" rx="9" ry="16" fill="#f472b6" transform="rotate(14 54 140)"/><ellipse cx="146" cy="140" rx="9" ry="16" fill="#f472b6" transform="rotate(-14 146 140)"/>' +
+        '<path d="M82 114 L100 138 L118 114" stroke="#be185d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M88 118 L100 134 L112 118" stroke="#fff1f2" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<g fill="#ffffff"><circle cx="72" cy="132" r="2.6"/><circle cx="77" cy="130" r="2.6"/><circle cx="74" cy="136" r="2.6"/><circle cx="126" cy="136" r="2.6"/><circle cx="131" cy="134" r="2.6"/><circle cx="128" cy="140" r="2.6"/><circle cx="70" cy="168" r="2.4"/><circle cx="75" cy="166" r="2.4"/><circle cx="72" cy="172" r="2.4"/></g>' +
+        '<g fill="#be185d"><circle cx="74" cy="133" r="1.3"/><circle cx="128" cy="137" r="1.3"/><circle cx="72" cy="169" r="1.2"/></g>' +
+        '<rect x="60" y="146" width="80" height="13" rx="5" fill="#be185d"/><rect x="94" y="144" width="12" height="17" rx="3" fill="#9d174d"/><circle cx="100" cy="152" r="3" fill="#fbcfe8"/>';
+    } else if (pet.outfit === "sweater") {
+      outfitOver = '<path d="M58 126 Q100 106 142 126 L146 156 Q100 174 54 156 Z" fill="#7c3aed"/><path d="M84 120 Q100 130 116 120 L116 130 Q100 140 84 130 Z" fill="#5b21b6"/><rect x="60" y="144" width="80" height="6" fill="#facc15" opacity="0.85"/>';
+    }
     return '<svg class="pet-svg pet-mood-' + moodId + '" viewBox="0 0 200 190" role="img" aria-label="Your kitten ' + pet.name + '">' +
+      '<ellipse class="pet-ground" cx="100" cy="182" rx="54" ry="7" fill="#0f172a" opacity="0.12"/>' +
       '<g class="pet-all">' +
+      outfitUnder +
       '<g class="pet-tail"><path d="M146 150 Q182 142 176 108" stroke="' + furDark + '" stroke-width="13" fill="none" stroke-linecap="round"/></g>' +
       '<ellipse cx="100" cy="142" rx="50" ry="40" fill="' + fur + '"/>' +
       '<ellipse cx="100" cy="150" rx="28" ry="26" fill="' + cream + '"/>' +
-      sweater +
+      outfitOver +
       '<g class="pet-head-g">' +
       '<g class="pet-ear-l"><path d="M58 34 L70 8 L88 26 Z" fill="' + fur + '"/><path d="M65 30 L72 16 L82 27 Z" fill="' + pink + '"/></g>' +
       '<g class="pet-ear-r"><path d="M142 34 L130 8 L112 26 Z" fill="' + fur + '"/><path d="M135 30 L128 16 L118 27 Z" fill="' + pink + '"/></g>' +
@@ -2625,13 +2730,21 @@
   function petMeter(label, icon, val, color) {
     return '<div class="pet-meter"><span class="pm-lab">' + icon + ' ' + label + '</span><span class="pm-track"><span class="pm-fill" style="background:' + color + ';transform:scaleX(' + (val / 100) + ')"></span></span><span class="pm-val">' + val + '%</span></div>';
   }
+  var petShopOpen = false;
+  function setPetShopOpen(open) {
+    petShopOpen = !!open;
+    var shop = document.getElementById("petShop");
+    var btn = document.getElementById("petShopToggle");
+    if (shop) shop.hidden = !petShopOpen;
+    if (btn) { btn.setAttribute("aria-expanded", petShopOpen ? "true" : "false"); btn.classList.toggle("open", petShopOpen); }
+  }
   function renderPetShop(pet) {
     var shop = document.getElementById("petShop");
     if (!shop) return;
     var html = "";
     PET_SHOP.forEach(function (item) {
       var owned = pet.items.indexOf(item.id) >= 0;
-      var equipped = item.slot === "glasses" ? !!pet.glasses : pet[item.slot] === item.id;
+      var equipped = pet[item.slot] === item.id;
       var btnLabel = equipped ? "Wearing ✓" : owned ? "Wear" : item.cost + " 🐾";
       html += '<div class="pet-shop-item"><span class="pet-shop-icon">' + item.icon + '</span><span class="pet-shop-info"><span class="pet-shop-name">' + item.name + '</span><br><span class="pet-shop-cost">' + (owned ? (equipped ? "Wearing now" : "In your bag") : item.cost + " Paw Coins") + '</span></span><button type="button" class="pet-buy-btn' + (equipped ? " equipped" : "") + '" data-petitem="' + item.id + '">' + btnLabel + '</button></div>';
     });
@@ -2665,9 +2778,10 @@
   // Action poses + floating effects (v94, inspired by Vault Pet motions
   // and pixelpets reactions): each care action gets its own little scene.
   var PET_ANIM = {
-    eat: { cls: "pet-eat", ms: 1600, icons: ["💛", "✨"], n: 5 },
-    bath: { cls: "pet-bathe", ms: 1900, icons: ["🫧"], n: 8, bubble: true },
-    play: { cls: "pet-playact", ms: 1300, icons: ["🧶", "💛"], n: 5 },
+    eat: { cls: "pet-eat", ms: 1900, icons: ["💛", "✨"], n: 6, prop: "🥣", propCls: "snackdrop" },
+    fish: { cls: "pet-fisheat", ms: 1900, icons: ["💛", "✨"], n: 6, prop: "🐟", propCls: "fishbite" },
+    bath: { cls: "pet-bathe", ms: 2100, icons: ["🫧"], n: 12, bubble: true, prop: "💦", propCls: "splash" },
+    play: { cls: "pet-playact", ms: 1750, icons: ["💛"], n: 4, prop: "🧶", propCls: "yarnbig" },
     dress: { cls: "pet-dress", ms: 700, icons: ["✨", "💛"], n: 7 },
     purr: { cls: "pet-purr", ms: 1400, icons: ["💛"], n: 6 }
   };
@@ -2696,12 +2810,59 @@
       w.appendChild(s);
       (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1800); })(s);
     }
+    if (cfg.prop) {
+      var p = document.createElement("span");
+      p.className = "pet-prop " + cfg.propCls;
+      p.textContent = cfg.prop;
+      w.appendChild(p);
+      (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2400); })(p);
+    }
+    if (kind === "eat") {
+      var kibbleColors = ["#92400e", "#b45309", "#78350f", "#d97706"];
+      for (var k = 0; k < 16; k++) {
+        var kb = document.createElement("span");
+        kb.className = "pet-kibble";
+        var ks = 6 + Math.random() * 6;
+        kb.style.width = ks + "px";
+        kb.style.height = ks * 0.82 + "px";
+        kb.style.background = kibbleColors[k % kibbleColors.length];
+        kb.style.left = (40 + Math.random() * 18) + "%";
+        kb.style.top = "4%";
+        kb.style.setProperty("--dx", (Math.random() * 30 - 15).toFixed(0) + "px");
+        kb.style.animationDelay = (0.25 + k * 0.07) + "s";
+        w.appendChild(kb);
+        (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2400); })(kb);
+      }
+    }
+    if (kind === "bath") {
+      for (var f = 0; f < 8; f++) {
+        var fd = document.createElement("span");
+        fd.className = "pet-foamdot";
+        var fs = 14 + Math.random() * 13;
+        fd.style.width = fs + "px";
+        fd.style.height = fs + "px";
+        fd.style.left = (30 + Math.random() * 36) + "%";
+        fd.style.top = (0 + Math.random() * 8) + "%";
+        fd.style.animationDelay = (f * 0.12) + "s";
+        w.appendChild(fd);
+        (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2600); })(fd);
+      }
+      for (var d = 0; d < 12; d++) {
+        var dr = document.createElement("span");
+        dr.className = "pet-drop";
+        dr.style.left = (10 + Math.random() * 80) + "%";
+        dr.style.top = "0%";
+        dr.style.animationDelay = (d * 0.09) + "s";
+        w.appendChild(dr);
+        (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2200); })(dr);
+      }
+    }
   }
   function petActAnim(kind) {
     var w = document.getElementById("petSvgWrap");
     if (!w) return;
     var cfg = PET_ANIM[kind];
-    ["pet-eat", "pet-bathe", "pet-playact", "pet-dress", "pet-purr", "pet-bounce"].forEach(function (c) { w.classList.remove(c); });
+    ["pet-eat", "pet-fisheat", "pet-bathe", "pet-playact", "pet-dress", "pet-purr", "pet-bounce"].forEach(function (c) { w.classList.remove(c); });
     if (!cfg) { petBounce(); return; }
     void w.offsetWidth;
     w.classList.add(cfg.cls);
@@ -2729,6 +2890,66 @@
     renderPet();
     petActAnim("purr");
   }
+  // Drag & drop (v98): drag a care item onto Mochi, or just tap its button.
+  // The ghost tilts in pseudo-3D (perspective + rotateX/rotateY from drag
+  // velocity) and Mochi gets excited + a dashed target ring while dragging.
+  var PET_DRAG_ICONS = { snack: "🥣", fish: "🐟", bath: "🛁", play: "🧶" };
+  function attachPetDrag(btn, kind) {
+    if (!btn) return;
+    var drag = null;
+    btn.addEventListener("pointerdown", function (e) {
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, active: false, over: false, ghost: null };
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    btn.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.active) {
+        if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10) return;
+        drag.active = true;
+        var g = document.createElement("span");
+        g.className = "pet-drag-ghost";
+        g.textContent = PET_DRAG_ICONS[kind];
+        document.body.appendChild(g);
+        drag.ghost = g;
+        var wrap0 = document.getElementById("petSvgWrap");
+        if (wrap0) wrap0.classList.add("pet-excited");
+      }
+      var velX = e.clientX - drag.lx;
+      drag.lx = e.clientX;
+      var tiltY = Math.max(-30, Math.min(30, velX * 1.4));
+      drag.ghost.style.transform = "perspective(420px) translate(" + (e.clientX - 22) + "px," + (e.clientY - 26) + "px) rotateX(12deg) rotateY(" + tiltY.toFixed(0) + "deg) rotateZ(" + (tiltY * 0.35).toFixed(0) + "deg) scale(1.14)";
+      var wrap = document.getElementById("petSvgWrap");
+      if (wrap) {
+        var r = wrap.getBoundingClientRect();
+        drag.over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        wrap.classList.toggle("pet-target", drag.over);
+      }
+    });
+    function endDrag(e, fire) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var wasActive = drag.active, over = drag.over;
+      if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+      var wrap = document.getElementById("petSvgWrap");
+      if (wrap) { wrap.classList.remove("pet-target"); wrap.classList.remove("pet-excited"); }
+      drag = null;
+      if (wasActive && fire) {
+        if (over) {
+          soundClick();
+          dragJustEnded = false;
+          petAction(kind);
+          dragJustEnded = true;
+          setTimeout(function () { dragJustEnded = false; }, 500);
+        } else {
+          dragJustEnded = true;
+          setTimeout(function () { dragJustEnded = false; }, 500);
+          petMsgText = "Bring it to Mochi! Drop it on her 🐾";
+          renderPet();
+        }
+      }
+    }
+    btn.addEventListener("pointerup", function (e) { endDrag(e, true); });
+    btn.addEventListener("pointercancel", function (e) { endDrag(e, false); });
+  }
   var coinToastTimer = null;
   function showCoinToast(msg) {
     var t = document.getElementById("coinToast");
@@ -2748,7 +2969,9 @@
     showCoinToast("🐾 +" + n + " Paw Coins earned!");
     return n;
   }
+  var dragJustEnded = false;
   function petAction(kind) {
+    if (dragJustEnded) { dragJustEnded = false; return; }
     var pet = loadPet();
     if (kind === "play") {
       pet.happiness = Math.min(100, pet.happiness + 18);
@@ -2769,7 +2992,7 @@
     }
     savePet(pet);
     renderPet();
-    petActAnim(kind === "bath" ? "bath" : kind === "play" ? "play" : "eat");
+    petActAnim(kind === "bath" ? "bath" : kind === "play" ? "play" : kind === "fish" ? "fish" : "eat");
   }
   function petShopAction(id) {
     var pet = loadPet();
@@ -2777,7 +3000,7 @@
     PET_SHOP.forEach(function (s) { if (s.id === id) item = s; });
     if (!item) return;
     var owned = pet.items.indexOf(id) >= 0;
-    var equipped = item.slot === "glasses" ? !!pet.glasses : pet[item.slot] === id;
+    var equipped = pet[item.slot] === id;
     if (!owned) {
       if (pet.coins < item.cost) {
         petMsgText = "You need " + item.cost + " 🐾 for the " + item.name + ". Keep saving!";
@@ -2791,8 +3014,7 @@
     } else {
       petMsgText = equipped ? "You took off the " + item.name + "." : "Looking good in your " + item.name + "! ✨";
     }
-    if (item.slot === "glasses") pet.glasses = !equipped;
-    else pet[item.slot] = equipped ? "" : id;
+    pet[item.slot] = equipped ? "" : id;
     savePet(pet);
     renderPet();
     if (!equipped) petActAnim("dress");
@@ -4090,6 +4312,46 @@
   document.getElementById("petFishBtn").addEventListener("click", function () { soundClick(); petAction("fish"); });
   document.getElementById("petBathBtn").addEventListener("click", function () { soundClick(); petAction("bath"); });
   document.getElementById("petPlayBtn").addEventListener("click", function () { soundClick(); petAction("play"); });
+  document.getElementById("petShopToggle").addEventListener("click", function () { soundClick(); setPetShopOpen(!petShopOpen); });
+  [["petSnackBtn", "snack"], ["petFishBtn", "fish"], ["petBathBtn", "bath"], ["petPlayBtn", "play"]].forEach(function (pair) { attachPetDrag(document.getElementById(pair[0]), pair[1]); });
+  function scrollPetTray(dir) {
+    var tray = document.getElementById("petTray");
+    if (!tray) return;
+    tray.scrollBy({ left: dir * 142, behavior: petReducedMotion() ? "auto" : "smooth" });
+  }
+  // Center-lock: side padding lets the first/last card reach the center;
+  // the card nearest the tray center is .active (bright), others dim.
+  function fitPetTray() {
+    var tray = document.getElementById("petTray");
+    if (!tray) return;
+    var pad = Math.max(2, tray.clientWidth / 2 - 66);
+    tray.style.paddingLeft = pad + "px";
+    tray.style.paddingRight = pad + "px";
+    updatePetTrayActive();
+  }
+  var petTrayRaf = null;
+  function updatePetTrayActive() {
+    var tray = document.getElementById("petTray");
+    if (!tray) return;
+    var tr = tray.getBoundingClientRect();
+    var centerX = tr.left + tr.width / 2;
+    var best = null, bestDist = Infinity;
+    tray.querySelectorAll(".pet-item-card").forEach(function (c) {
+      var r = c.getBoundingClientRect();
+      var d = Math.abs(r.left + r.width / 2 - centerX);
+      if (d < bestDist) { bestDist = d; best = c; }
+    });
+    tray.querySelectorAll(".pet-item-card").forEach(function (c) { c.classList.toggle("active", c === best); });
+  }
+  function queuePetTrayActive() {
+    if (petTrayRaf) return;
+    petTrayRaf = requestAnimationFrame(function () { petTrayRaf = null; updatePetTrayActive(); });
+  }
+  document.getElementById("petTray").addEventListener("scroll", queuePetTrayActive, { passive: true });
+  window.addEventListener("resize", fitPetTray);
+  fitPetTray();
+  document.getElementById("petTrayPrev").addEventListener("click", function () { soundClick(); scrollPetTray(-1); });
+  document.getElementById("petTrayNext").addEventListener("click", function () { soundClick(); scrollPetTray(1); });
   var petBodyEl = document.getElementById("petBody");
   petBodyEl.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#petSvgWrap")) { soundClick(); petTheKitten(); } });
   petBodyEl.addEventListener("keydown", function (e) {
