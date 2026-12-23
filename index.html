@@ -679,16 +679,9 @@
   .pw-1 .pod-banner { min-height: 306px; background: #ea580c; }
   .pw-2 .pod-banner { background: #2563eb; }
   .pw-3 .pod-banner { background: #4f46e5; }
-  /* #1 podium gets a slow drift of glowing stars behind its content */
-  .pod-star-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-  .pw-1 .pod-banner > *:not(.pod-star-field):not(.pod-you) { position: relative; z-index: 1; }
-  .pod-star { position: absolute; line-height: 1; text-shadow: 0 0 7px rgba(255,231,150,.95), 0 0 16px rgba(255,199,64,.55); animation: podStarFloat var(--sd, 6s) ease-in-out var(--sdel, 0s) infinite alternate; will-change: transform, opacity; }
-  @keyframes podStarFloat {
-    0% { opacity: .35; transform: translate(0, 0) scale(.72) rotate(0deg); }
-    50% { opacity: 1; transform: translate(calc(var(--sdx, 6px) * .5), calc(var(--sdy, -8px) * .5)) scale(1.18) rotate(16deg); }
-    100% { opacity: .6; transform: translate(var(--sdx, 6px), var(--sdy, -8px)) scale(.92) rotate(-12deg); }
-  }
-  @media (prefers-reduced-motion: reduce) { .pod-star { animation: none; opacity: .75; } }
+  /* #1 podium: continuous canvas starfield behind its content (no reset jump) */
+  .pod-star-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .pw-1 .pod-banner > *:not(.pod-star-canvas):not(.pod-you) { position: relative; z-index: 1; }
   .pod-avatar { flex: none; margin-top: 42px; width: 62px; height: 62px; border-radius: 16px; border: 3px solid rgba(255,255,255,.85); display: grid; place-items: center; font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
   .pw-1 .pod-avatar { margin-top: 48px; width: 70px; height: 70px; font-size: 32px; }
   .pod-name { flex: none; margin-top: 10px; width: 100%; padding: 0 10px; text-align: center; font-weight: 900; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
@@ -3356,6 +3349,105 @@
     });
   }
 
+  // Continuous starfield for the #1 podium: stars drift upward forever and wrap
+  // seamlessly at the edges (particles.js out_mode "out" + sine twinkle), so there
+  // is never a visible reset jump like the old CSS alternate loop.
+  var podStarRaf = null, podStarLastTs = 0, podStarParts = null, podStarSprites = {};
+  function makePodStarSprite(color) {
+    var c = document.createElement("canvas");
+    c.width = c.height = 64;
+    var x = c.getContext("2d");
+    x.translate(32, 32);
+    x.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rr = i % 2 === 0 ? 22 : 9.5;
+      var aa = -Math.PI / 2 + i * Math.PI / 5;
+      if (i === 0) x.moveTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
+      else x.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr);
+    }
+    x.closePath();
+    x.shadowColor = color;
+    x.shadowBlur = 12;
+    x.fillStyle = color;
+    x.fill();
+    x.fill();
+    return c;
+  }
+  function stopPodStarLoop() {
+    if (podStarRaf !== null) { cancelAnimationFrame(podStarRaf); podStarRaf = null; }
+  }
+  function drawPodStars(ctx, w, h, dt, tSec) {
+    ctx.clearRect(0, 0, w, h);
+    if (!podStarSprites.w) podStarSprites.w = makePodStarSprite("#ffffff");
+    if (!podStarSprites.g) podStarSprites.g = makePodStarSprite("#fde68a");
+    for (var i = 0; i < podStarParts.length; i++) {
+      var p = podStarParts[i];
+      p.y -= (p.sp * dt) / h;
+      p.rot += p.rotSp * dt;
+      if (p.y < -0.05) p.y += 1.1;
+      else if (p.y > 1.05) p.y -= 1.1;
+      var px = p.x * w + Math.sin(tSec * p.swFr + p.swPh) * p.swAmp;
+      var py = p.y * h;
+      var tw = (Math.sin(tSec * p.twFr + p.twPh) + 1) / 2;
+      var edge = Math.max(0, Math.min(1, Math.min(py, h - py) / 16));
+      var alpha = Math.max(0, Math.min(1, (0.38 + 0.62 * tw) * edge));
+      if (alpha <= 0.01) continue;
+      var size = p.r * 2 * (0.8 + 0.4 * tw);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(px, py);
+      ctx.rotate(p.rot);
+      ctx.drawImage(p.gold ? podStarSprites.g : podStarSprites.w, -size, -size, size * 2, size * 2);
+      ctx.restore();
+    }
+  }
+  function podStarFrame(ts) {
+    podStarRaf = null;
+    var cv = document.querySelector(".pw-1 .pod-star-canvas");
+    var rv = document.getElementById("ranksView");
+    if (!cv || !rv || rv.classList.contains("hidden")) return;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    var dt = Math.min(0.05, Math.max(0, (ts - podStarLastTs) / 1000));
+    podStarLastTs = ts;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawPodStars(ctx, w, h, dt, ts / 1000);
+    podStarRaf = requestAnimationFrame(podStarFrame);
+  }
+  function initPodStarCanvas() {
+    var cv = document.querySelector(".pw-1 .pod-star-canvas");
+    if (!cv) { stopPodStarLoop(); return; }
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!podStarParts) {
+      podStarParts = [];
+      for (var i = 0; i < 26; i++) {
+        podStarParts.push({
+          x: Math.random(), y: Math.random(),
+          r: 3 + Math.random() * 3.6,
+          sp: 10 + Math.random() * 15,
+          swPh: Math.random() * 6.283, swAmp: 1.5 + Math.random() * 3, swFr: 0.3 + Math.random() * 0.5,
+          twPh: Math.random() * 6.283, twFr: 0.8 + Math.random() * 1.1,
+          rot: Math.random() * 6.283, rotSp: (Math.random() - 0.5) * 0.7,
+          gold: Math.random() < 0.45
+        });
+      }
+    }
+    drawPodStars(ctx, w, h, 0, 0);
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { stopPodStarLoop(); return; }
+    if (podStarRaf === null) {
+      podStarLastTs = performance.now();
+      podStarRaf = requestAnimationFrame(podStarFrame);
+    }
+  }
+
   // Shrink Points numbers (podium + rank rows) just enough to fit their container once they reach 5+ digits.
   function fitPointsText() {
     var els = document.querySelectorAll(".pod-score, .rr-num");
@@ -3521,18 +3613,7 @@
       var avatarHtmlX = pIsMe
         ? '<button type="button" class="pod-avatar pod-avatar-btn' + (phB ? " has-photo" : "") + '" data-pname="' + encodeURIComponent(pp.name || "") + '" title="' + (phB ? "Change photo" : "Add photo") + '" aria-label="' + (phB ? "Change photo" : "Add photo") + '" style="background:' + avatarColor(pp.name || "") + '">' + avatarInnerX + '<span class="pod-add' + (phB ? " corner" : "") + '"><span>+</span></span></button>'
         : '<div class="pod-avatar pod-avatar-static" aria-label="' + escapeHtml(pp.name || "") + '" style="background:' + avatarColor(pp.name || "") + ';cursor:default">' + avatarInnerX + "</div>";
-      var starFieldX = "";
-      if (prank === 1) {
-        var starCfg = [[7,5,13,"#fff"],[24,2,10,"#fde68a"],[52,3,9,"#fff"],[76,4,14,"#fde68a"],[91,8,11,"#fff"],[4,20,10,"#fde68a"],[94,24,12,"#fff"],[10,38,9,"#fff"],[90,42,10,"#fde68a"],[5,58,12,"#fde68a"],[93,62,11,"#fff"],[14,74,10,"#fff"],[86,78,13,"#fde68a"],[28,88,9,"#fde68a"],[66,90,11,"#fff"],[46,95,10,"#fde68a"],[36,16,8,"#fff"],[64,20,9,"#fde68a"]];
-        starFieldX = '<div class="pod-star-field" aria-hidden="true">';
-        for (var si = 0; si < starCfg.length; si++) {
-          var sc = starCfg[si];
-          var sdx = ((si * 37) % 17) - 8;
-          var sdy = -(((si * 29) % 13) + 4);
-          starFieldX += '<span class="pod-star" style="left:' + sc[0] + "%;top:" + sc[1] + "%;font-size:" + sc[2] + "px;color:" + sc[3] + ";--sdx:" + sdx + "px;--sdy:" + sdy + "px;--sd:" + (5 + ((si * 7) % 5)) + "s;--sdel:-" + ((si * 3) % 7) + 's">★</span>';
-        }
-        starFieldX += "</div>";
-      }
+      var starFieldX = prank === 1 ? '<canvas class="pod-star-canvas" aria-hidden="true"></canvas>' : "";
       return '<div class="pod-wrap pw-' + prank + '">' +
         '<div class="pod-num">' + prank + "</div>" +
         '<div class="pod-banner">' + starFieldX + (pIsMe ? '<div class="pod-you you-badge">YOU</div>' : "") +
@@ -3586,6 +3667,7 @@
     var moreBtnX = document.getElementById("podMorePlayBtn");
     if (moreBtnX) moreBtnX.addEventListener("click", function () { soundClick(); showSubjects(); });
     fitPointsText();
+    initPodStarCanvas();
   }
 
   // ---------- Shareable score card ----------
@@ -3661,7 +3743,7 @@
     return c;
   }
   var fitResizeT = null;
-  window.addEventListener("resize", function () { clearTimeout(fitResizeT); fitResizeT = setTimeout(fitPointsText, 120); });
+  window.addEventListener("resize", function () { clearTimeout(fitResizeT); fitResizeT = setTimeout(function () { fitPointsText(); initPodStarCanvas(); }, 120); });
   document.getElementById("shareScoreBtn").addEventListener("click", function () {
     soundClick();
     if (!shareStatsData) return;
