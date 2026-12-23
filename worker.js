@@ -4,12 +4,14 @@
 
 var ENG_IDS = ["pos", "sva", "articles", "plurals", "compare", "sentences", "greetings", "polite-requests", "conversations", "formal-speaking"];
 var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river", "lost-kitten", "wooden-boat"];
+var HIST_IDS = ["geography", "ancient", "magellan", "spanish-era", "propaganda", "revolution", "independence", "heroes"];
 var MAX_PLAYERS = 5000;
 var MAX_SYNC_PLAYERS = 200;
 var MAX_RETURN = 500;
 var MAX_PHOTO_LEN = 24000;
 var photoColumnEnsured = false;
 var adjColumnEnsured = false;
+var histColumnEnsured = false;
 function validPhoto(v) {
   if (typeof v !== "string" || v.length > MAX_PHOTO_LEN) return "";
   if (v.indexOf("data:image/jpeg;base64,") !== 0) return "";
@@ -108,10 +110,19 @@ async function loadPlayers(env) {
       if (/duplicate/i.test(String((e && e.message) || e))) adjColumnEnsured = true;
     }
   }
+  if (!histColumnEnsured) {
+    try {
+      await env.DB.prepare("ALTER TABLE players ADD COLUMN hist TEXT").run();
+      histColumnEnsured = true;
+    } catch (e) {
+      if (/duplicate/i.test(String((e && e.message) || e))) histColumnEnsured = true;
+    }
+  }
   var res = await env.DB.prepare("SELECT * FROM players").all();
   return res.results || [];
 }
 
+function lessonStarsForSv(pct) { return pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0; }
 function computeRankings(rows) {
   var arr = [];
   for (var i = 0; i < rows.length; i++) {
@@ -119,19 +130,24 @@ function computeRankings(rows) {
     var eng = parseJsonObj(r.eng);
     var stories = parseJsonObj(r.stories);
     var mathGrade = mathGradeAdjSv(r.adj_correct, r.timed_correct, r.timed_total);
-    var vals = [];
-    for (var e1 in eng) vals.push(eng[e1]);
-    for (var e2 in stories) vals.push(stories[e2]);
+    var vals = [], engPoints = 0, engStars = 0;
+    for (var e1 in eng) { vals.push(eng[e1]); engPoints += eng[e1]; engStars += lessonStarsForSv(eng[e1]); }
+    for (var e2 in stories) { vals.push(stories[e2]); engPoints += stories[e2]; engStars += lessonStarsForSv(stories[e2]); }
     var engScore = vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) : null;
+    var hist = parseJsonObj(r.hist);
+    var hVals = [], histPoints = 0, histStars = 0;
+    for (var e3 in hist) { hVals.push(hist[e3]); histPoints += hist[e3]; histStars += lessonStarsForSv(hist[e3]); }
+    var histScore = hVals.length ? Math.round(hVals.reduce(function (a, b) { return a + b; }, 0) / hVals.length) : null;
     var parts = [];
     if (mathGrade !== null) parts.push(mathGrade);
     if (engScore !== null) parts.push(engScore);
+    if (histScore !== null) parts.push(histScore);
     var overall = parts.length ? Math.round(parts.reduce(function (a, b) { return a + b; }, 0) / parts.length) : null;
     arr.push({
       name: r.name, key: r.key,
       sessions: r.sessions || 0, total: r.timed_total || 0, correct: r.timed_correct || 0, adjCorrect: r.adj_correct || 0,
-      stars: r.stars || 0, score: r.score || 0, best: r.best || 0,
-      mathGrade: mathGrade, engScore: engScore, overall: overall,
+      stars: (r.stars || 0) + engStars + histStars, score: Math.round((r.score || 0) + engPoints + histPoints), best: r.best || 0,
+      mathGrade: mathGrade, engScore: engScore, histScore: histScore, overall: overall,
       photo: validPhoto(r.photo),
       avg: overall === null ? 60 : overall
     });
@@ -169,19 +185,21 @@ async function syncPlayers(env, snap) {
     var engSrc = p.eng && typeof p.eng === "object" ? p.eng : {};
     var incPhoto = validPhoto(p.photo);
     var storiesSrc = p.stories && typeof p.stories === "object" ? p.stories : {};
-    var hasAny = inc.sessions > 0 || inc.timed_correct > 0 || inc.timed_total > 0 || inc.stars > 0 || inc.score > 0 || Object.keys(engSrc).length > 0 || Object.keys(storiesSrc).length > 0;
+    var histSrc = p.hist && typeof p.hist === "object" ? p.hist : {};
+    var hasAny = inc.sessions > 0 || inc.timed_correct > 0 || inc.timed_total > 0 || inc.stars > 0 || inc.score > 0 || Object.keys(engSrc).length > 0 || Object.keys(storiesSrc).length > 0 || Object.keys(histSrc).length > 0;
     if (!hasAny) continue;
     var old = byKey[key];
     if (!old) {
       if (count >= MAX_PLAYERS) continue;
       old = byKey[key] = {
         key: key, name: name, sessions: 0, timed_correct: 0, timed_total: 0, adj_correct: 0,
-        stars: 0, score: 0, best: 0, eng: "{}", stories: "{}", photo: "", updated: 0
+        stars: 0, score: 0, best: 0, eng: "{}", stories: "{}", hist: "{}", photo: "", updated: 0
       };
       count++;
     }
     var eng = parseJsonObj(old.eng);
     var stories = parseJsonObj(old.stories);
+    var hist = parseJsonObj(old.hist);
     if (inc.sessions >= (old.sessions || 0)) {
       old.name = name;
       old.sessions = inc.sessions;
@@ -194,14 +212,16 @@ async function syncPlayers(env, snap) {
     }
     mergeItems(eng, p.eng, ENG_IDS);
     mergeItems(stories, p.stories, STORY_IDS);
+    mergeItems(hist, p.hist, HIST_IDS);
     old.eng = JSON.stringify(eng);
     old.stories = JSON.stringify(stories);
+    old.hist = JSON.stringify(hist);
     if (incPhoto) old.photo = incPhoto;
     old.updated = now;
     await env.DB.prepare(
-      "INSERT INTO players (key,name,sessions,timed_correct,timed_total,adj_correct,stars,score,best,eng,stories,photo,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) " +
-      "ON CONFLICT(key) DO UPDATE SET name=excluded.name, sessions=excluded.sessions, timed_correct=excluded.timed_correct, timed_total=excluded.timed_total, adj_correct=excluded.adj_correct, stars=excluded.stars, score=excluded.score, best=excluded.best, eng=excluded.eng, stories=excluded.stories, photo=excluded.photo, updated=excluded.updated"
-    ).bind(old.key, old.name, old.sessions, old.timed_correct, old.timed_total, old.adj_correct || 0, old.stars, old.score, old.best, old.eng, old.stories, old.photo || "", old.updated).run();
+      "INSERT INTO players (key,name,sessions,timed_correct,timed_total,adj_correct,stars,score,best,eng,stories,hist,photo,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) " +
+      "ON CONFLICT(key) DO UPDATE SET name=excluded.name, sessions=excluded.sessions, timed_correct=excluded.timed_correct, timed_total=excluded.timed_total, adj_correct=excluded.adj_correct, stars=excluded.stars, score=excluded.score, best=excluded.best, eng=excluded.eng, stories=excluded.stories, hist=excluded.hist, photo=excluded.photo, updated=excluded.updated"
+    ).bind(old.key, old.name, old.sessions, old.timed_correct, old.timed_total, old.adj_correct || 0, old.stars, old.score, old.best, old.eng, old.stories, old.hist || "{}", old.photo || "", old.updated).run();
   }
 }
 

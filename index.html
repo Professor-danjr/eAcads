@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>eAcads — Math, English, History &amp; Science Practice</title>
-<meta name="description" content="Master Addition, Subtraction, Multiplication, Division, Percentages, PEMDAS, Missing Numbers and Problem Solving with timed quizzes, English lessons and stories, rankings, and a kitten you can feed and dress.">
+<meta name="description" content="Master Addition, Subtraction, Multiplication, Division, Percentage, PEMDAS, Missing Number, and Problem Solving with timed quizzes, English lessons and short stories, Philippine history lessons, rankings, and a kitten you can feed and dress up.">
 <link rel="icon" href="https://user.uploads.dev/file/cdd70aba395ef7ad12d2aa071e9fb9ba.png">
 <style>
   * { box-sizing: border-box; }
@@ -1017,13 +1017,14 @@
         <div class="subject-avg" id="subjectEnglishAvg"></div>
         <div class="subject-go"><span>Enter</span></div>
       </button>
-      <div class="subject-card subj-history">
-        <span class="subject-tag">Coming Soon</span>
+      <button type="button" class="subject-card subj-history" id="subjectHistoryBtn">
+        <span class="subject-tag">Now Available</span>
         <div class="subject-symbol">🏛️</div>
         <h3 class="subject-title">Philippines History</h3>
-        <p class="subject-desc">Fun facts and quizzes about Philippine history are on the way.</p>
-        <span class="subject-soon">Coming Soon</span>
-      </div>
+        <p class="subject-desc">Stories of heroes, ancient times, and how the Philippines became a nation.</p>
+        <div class="subject-avg" id="subjectHistoryAvg"></div>
+        <div class="subject-go"><span>Enter</span></div>
+      </button>
       <div class="subject-card subj-science">
         <span class="subject-tag">Coming Soon</span>
         <div class="subject-symbol">🔬</div>
@@ -1051,7 +1052,7 @@
       </div>
       <div class="pet-shop-title"><button type="button" class="pet-shop-toggle" id="petShopToggle" aria-expanded="false" aria-controls="petShop"><span>Kitten Shop 🛍️</span><span class="pet-shop-chev" aria-hidden="true">▾</span></button></div>
       <div class="pet-shop" id="petShop" hidden></div>
-      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and up to 5 🐾 per English lesson or story. Save your coins to feed, bathe, and dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛</p>
+      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and 1 🐾 for every correct answer in English lessons, Short Stories, and History lessons (retakes earn a little less). Save your coins to feed, bathe, and dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛</p>
     </div>
   </div>
 
@@ -1276,6 +1277,31 @@
       <div class="pill-stat">Read → Answer → Learn</div>
     </div>
     <div class="subject-cards" id="storyCards"></div>
+  </div>
+
+  <!-- ======= HISTORY VIEW (Philippines History lessons) ======= -->
+  <div id="historyView" class="hidden">
+    <div class="subjects-back-row">
+      <button type="button" class="back-btn" id="histBackBtn">← Subjects</button>
+    </div>
+    <div class="hero">
+      <span class="hero-eyebrow">Philippines History for Kids &amp; Students</span>
+      <h1>Explore <span class="grad">Philippine History</span><br>One Lesson at a Time</h1>
+      <div class="hero-symbols">
+        <div class="mini-sym" style="background:#dc2626">🏛️</div>
+        <div class="mini-sym" style="background:#2563eb">⛵</div>
+        <div class="mini-sym" style="background:#d97706">🗺️</div>
+        <div class="mini-sym" style="background:#059669">🇵🇭</div>
+      </div>
+    </div>
+    <div class="section-head">
+      <div>
+        <h2>Choose Your Lesson</h2>
+        <p>Read the lecture first, study the key dates and heroes, then take the Quick Check practice.</p>
+      </div>
+      <div class="pill-stat">Learn → Practice → Master</div>
+    </div>
+    <div class="subject-cards" id="historyCards"></div>
   </div>
 
   <!-- ======= LESSON VIEW (lecture + practice) ======= -->
@@ -1668,6 +1694,7 @@
         localStorage.removeItem("mathmaster_records");
         localStorage.removeItem("mathmaster_english_progress");
         localStorage.removeItem("mathmaster_english_stories");
+        localStorage.removeItem("mathmaster_history_progress");
         localStorage.setItem("mathmaster_season_start", cur);
       } catch (e) {}
     }
@@ -2495,6 +2522,7 @@
     subjectsView.classList.add("hidden");
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
     lessonView.classList.add("hidden");
     homeView.classList.remove("hidden");
     refreshHomeStats();
@@ -2505,6 +2533,7 @@
     homeView.classList.add("hidden");
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
     lessonView.classList.add("hidden");
     subjectsView.classList.remove("hidden");
     refreshHomeStats();
@@ -2523,6 +2552,7 @@
     subjectsView.classList.add("hidden");
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
     lessonView.classList.add("hidden");
     ranksView.classList.remove("hidden");
     updateSeasonCountdown();
@@ -2595,10 +2625,13 @@
   function refreshSubjectAverages() {
     var mathAvg = mathSubjectScore();
     var eng = englishSubjectScore();
+    var hist = historySubjectScore();
     var mEl = document.getElementById("subjectMathAvg");
     if (mEl) mEl.textContent = mathAvg === null ? "" : "DepEd grade: " + mathAvg;
     var eEl = document.getElementById("subjectEnglishAvg");
     if (eEl) eEl.textContent = eng ? "Average: " + eng.score + "% • " + eng.doneCount + "/" + eng.totalLessons + " finished" : "";
+    var hEl = document.getElementById("subjectHistoryAvg");
+    if (hEl) hEl.textContent = hist ? "Average: " + hist.score + "% • " + hist.doneCount + "/" + hist.totalLessons + " finished" : "";
   }
 
   // ---------- My Kitten pet + Paw Coins ----------
@@ -3074,7 +3107,7 @@
       var k = key || (name || "").trim().toLowerCase();
       if (!k) return null;
       var p = byKey[k];
-      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, eng: {}, stories: {} }; order.push(k); }
+      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, eng: {}, stories: {}, hist: {} }; order.push(k); }
       if (name) p.name = name;
       return p;
     }
@@ -3118,6 +3151,24 @@
     if (storyKeys.length) {
       var sp = curKey ? ensureP(curName, curKey) : (guestP || ensureP("Guest Player", "__device"));
       for (var j = 0; j < storyKeys.length; j++) sp.stories[storyKeys[j]] = sProg[storyKeys[j]].best || 0;
+    }
+    var hAll = loadHistAll();
+    for (var hb in (hAll.byName || {})) {
+      if (!Object.prototype.hasOwnProperty.call(hAll.byName, hb)) continue;
+      var hProg = hAll.byName[hb];
+      var hp = ensureP(hb === "__device" ? "Guest Player" : hb, hb);
+      if (!hp) continue;
+      for (var hid in hProg) { if (hProg[hid] && hProg[hid].done) hp.hist[hid] = hProg[hid].best || 0; }
+    }
+    if (curKey) {
+      var hDev = hAll.device || {};
+      if (Object.keys(hDev).some(function (dk) { return hDev[dk] && hDev[dk].done; })) {
+        var hMe = ensureP(curName, curKey);
+        for (var hd in hDev) { if (hDev[hd] && hDev[hd].done) hMe.hist[hd] = Math.max(hMe.hist[hd] || 0, hDev[hd].best || 0); }
+      }
+    } else if (Object.keys(hAll.device || {}).some(function (dk) { return hAll.device[dk] && hAll.device[dk].done; })) {
+      var hGuest = guestP || ensureP("Guest Player", "__device");
+      for (var hd2 in hAll.device) { if (hAll.device[hd2] && hAll.device[hd2].done) hGuest.hist[hd2] = hAll.device[hd2].best || 0; }
     }
     // Attach this device's profile photo for YOURSELF only, so it shows in the online
     // rankings. (Another player's photo is only ever sent from their own device/name.)
@@ -3272,18 +3323,30 @@
       pl.mathGrade = pl.total > 0 ? mathGradeAdj(pl.adjCorrect, pl.correct, pl.total) : null;
       var engP = englishScoreFor(pl.key);
       pl.engScore = engP ? engP.score : null;
+      var histP = historyScoreFor(pl.key);
+      pl.histScore = histP ? histP.score : null;
       var parts = [];
       if (pl.mathGrade !== null) parts.push(pl.mathGrade);
       if (engP) parts.push(engP.score);
+      if (histP) parts.push(histP.score);
       pl.overall = parts.length ? Math.round(parts.reduce(function (a2, b2) { return a2 + b2; }, 0) / parts.length) : null;
       pl.avg = pl.overall === null ? 60 : pl.overall;
+      // Lesson-type work (English lessons + Short Stories + History) also earns
+      // Leaderboard points and stars from each credited best score.
+      pl.score += (engP ? engP.points || 0 : 0) + (histP ? histP.points || 0 : 0);
+      pl.stars += (engP ? engP.stars || 0 : 0) + (histP ? histP.stars || 0 : 0);
     });
     // The current player joins the rankings with English progress alone (no Math games yet).
     var curKey2 = savedName().trim().toLowerCase();
     if (curKey2 && !byKey[curKey2]) {
       var myEng2 = englishScoreFor(curKey2);
-      if (myEng2) {
-        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, stars: 0, score: 0, best: 0, mathGrade: null, engScore: myEng2.score, overall: myEng2.score, avg: myEng2.score });
+      var myHist2 = historyScoreFor(curKey2);
+      if (myEng2 || myHist2) {
+        var myParts = [];
+        if (myEng2) myParts.push(myEng2.score);
+        if (myHist2) myParts.push(myHist2.score);
+        var myOverall = Math.round(myParts.reduce(function (a3, b3) { return a3 + b3; }, 0) / myParts.length);
+        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, overall: myOverall, avg: myOverall });
       }
     }
     // No saved name yet, but English was finished on this device (lessons/stories done before the
@@ -3291,8 +3354,13 @@
     // Leaderboard reflects the English work instead of showing nothing added.
     if (!curKey2 && !byKey["__device"]) {
       var guestEng = englishScoreFor("");
-      if (guestEng) {
-        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, stars: 0, score: 0, best: 0, mathGrade: null, engScore: guestEng.score, overall: guestEng.score, avg: guestEng.score });
+      var guestHist = historyScoreFor("");
+      if (guestEng || guestHist) {
+        var guestParts = [];
+        if (guestEng) guestParts.push(guestEng.score);
+        if (guestHist) guestParts.push(guestHist.score);
+        var guestOverall = Math.round(guestParts.reduce(function (a4, b4) { return a4 + b4; }, 0) / guestParts.length);
+        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, overall: guestOverall, avg: guestOverall });
       }
     }
     // Merge shared-server (online) players with the device-local list by player key.
@@ -3306,6 +3374,7 @@
           stars: op.stars || 0, score: op.score || 0, best: op.best || 0,
           mathGrade: ("mathGrade" in op ? op.mathGrade : null),
           engScore: ("engScore" in op ? op.engScore : null),
+          histScore: ("histScore" in op ? op.histScore : null),
           overall: ("overall" in op ? op.overall : null),
           avg: ("avg" in op ? op.avg : 60),
           photo: validLocalPhoto(op.photo)
@@ -3408,7 +3477,7 @@
         '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>" +
         '<div class="rr-main">' +
           '<div class="rr-name">' + escapeHtml(pl.name || "") + (isMe ? '<span class="you-badge">YOU</span>' : "") + "</div>" +
-          '<div class="rr-meta">' + pl.sessions + (pl.sessions === 1 ? " game" : " games") + (pl.total > 0 ? (" • " + pl.correct + "/" + pl.total + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
+          '<div class="rr-meta">' + pl.sessions + (pl.sessions === 1 ? " game" : " games") + (pl.total > 0 ? (" • " + pl.correct + "/" + pl.total + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
         "</div>" +
         '<div class="rr-tip"><span class="rr-rank">' + rank + '</span><span class="rr-suf">' + rrSuf + "</span></div>" +
       "</div>";
@@ -3584,10 +3653,10 @@
     var isCurrent = !nameKey || nameKey === curKey;
     if (nameKey && nameKey === curKey) prog = mergeEngProg(all.device, prog);
     else if (!nameKey) prog = all.device || {};
-    var sum = 0, n = 0;
+    var sum = 0, n = 0, pts = 0, sts = 0;
     for (var i = 0; i < ENG_LESSONS.length; i++) {
       var pr = prog[ENG_LESSONS[i].id];
-      if (pr && pr.done) { sum += pr.best || 0; n++; }
+      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.best || 0; sts += lessonStarsFor(pr.best || 0); }
     }
     var totalItems = ENG_LESSONS.length;
     if (isCurrent && typeof ENG_STORIES !== "undefined" && ENG_STORIES) {
@@ -3595,12 +3664,13 @@
       var sProg = loadStoryProgress();
       for (var j = 0; j < ENG_STORIES.length; j++) {
         var sp = sProg[ENG_STORIES[j].id];
-        if (sp && sp.done) { sum += sp.best || 0; n++; }
+        if (sp && sp.done) { sum += sp.best || 0; n++; pts += sp.best || 0; sts += lessonStarsFor(sp.best || 0); }
       }
     }
     if (!n) return null;
-    return { score: Math.round(sum / n), doneCount: n, totalLessons: totalItems };
+    return { score: Math.round(sum / n), doneCount: n, totalLessons: totalItems, points: pts, stars: sts };
   }
+  function lessonStarsFor(pct) { return pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0; }
   function starsTextEng(pct) { var n = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0; return "★".repeat(n) + "☆".repeat(3 - n); }
 
   var ENG_LESSONS = [
@@ -3806,14 +3876,278 @@
 
   var englishView = document.getElementById("englishView");
   var storiesView = document.getElementById("storiesView");
+  var historyView = document.getElementById("historyView");
   var lessonView = document.getElementById("lessonView");
   var lesCur = null, lesIdx = 0, lesScore = 0;
+
+  // ---------- Philippines History: professor-style lessons (Learn -> Practice -> Master) ----------
+  // Progress lives in its own by-name store (mathmaster_history_progress), mirroring English,
+  // so History joins the landing average and the Leaderboard overall like Math and English.
+  var HIST_PROGRESS_KEY = "mathmaster_history_progress";
+  function loadHistAll() {
+    try {
+      var v = JSON.parse(localStorage.getItem(HIST_PROGRESS_KEY) || "{}");
+      if (!v || typeof v !== "object") return { byName: {}, device: {} };
+      if (!v.byName || typeof v.byName !== "object") v.byName = {};
+      if (!v.device || typeof v.device !== "object") v.device = {};
+      return v;
+    } catch (e) { return { byName: {}, device: {} }; }
+  }
+  function saveHistAll(all) { try { localStorage.setItem(HIST_PROGRESS_KEY, JSON.stringify(all)); } catch (e) {} }
+  function loadHistProgress() {
+    var all = loadHistAll(), k = engNameKey();
+    var mine = all.byName[k] || {};
+    if (k !== "__device") return mergeEngProg(all.device, mine);
+    return mine;
+  }
+  function saveHistProgress(p) {
+    var all = loadHistAll(), k = engNameKey();
+    if (k === "__device") all.device = p; else all.byName[k] = p;
+    saveHistAll(all);
+  }
+  // One player's History average: mean of best scores over completed lessons (null if none).
+  // The device bucket (lessons done before any name was saved) counts only toward the current player.
+  function historyScoreFor(nameKey) {
+    if (typeof HIST_LESSONS === "undefined" || !HIST_LESSONS) return null;
+    var all = loadHistAll();
+    var prog = all.byName[nameKey] || {};
+    var curKey = savedName().trim().toLowerCase();
+    if (nameKey && nameKey === curKey) prog = mergeEngProg(all.device, prog);
+    else if (!nameKey) prog = all.device || {};
+    var sum = 0, n = 0, pts = 0, sts = 0;
+    for (var i = 0; i < HIST_LESSONS.length; i++) {
+      var pr = prog[HIST_LESSONS[i].id];
+      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.best || 0; sts += lessonStarsFor(pr.best || 0); }
+    }
+    if (!n) return null;
+    return { score: Math.round(sum / n), doneCount: n, totalLessons: HIST_LESSONS.length, points: pts, stars: sts };
+  }
+  function historySubjectScore() {
+    return historyScoreFor(savedName().trim().toLowerCase());
+  }
+
+  var HIST_LESSONS = [
+    {
+      id: "geography", tag: "Beginner Lesson", symbol: "🗺️", title: "Where Is the Philippines?",
+      desc: "Islands, seas, and mountains: get to know our country's home.",
+      grad: "#0284c7",
+      intro: "Welcome to Philippine History! Before we travel through time, we first explore <strong>where</strong> our story happens. The Philippines is an <strong>archipelago</strong> — a group of islands — in Southeast Asia.",
+      sections: [
+        { h: "An archipelago of 7,641 islands", b: `<p>The Philippines is made up of <strong>7,641 islands</strong> — one of the largest island groups in the world. The three biggest island groups are <strong>Luzon</strong> (north), the <strong>Visayas</strong> (middle), and <strong>Mindanao</strong> (south).</p><div class="example-box">✅ Luzon — the largest island &nbsp;•&nbsp; Visayas — islands like Cebu, Bohol, Panay &nbsp;•&nbsp; Mindanao — the second largest island</div><p>Our capital city is <strong>Manila</strong>, located on the island of Luzon.</p>` },
+        { h: "Waters all around", b: `<p>Because we are islands, the sea has always been part of Filipino life. To the <strong>east</strong> is the <strong>Philippine Sea</strong> (part of the Pacific Ocean). To the <strong>west</strong> is the South China Sea — Filipinos also call our part of it the <strong>West Philippine Sea</strong>.</p><div class="tip-box">⚠️ <strong>Watch out:</strong> "Archipelago" means a group or chain of islands. The Philippines is one of the world's biggest archipelagos.</div>` },
+        { h: "Mountains and volcanoes", b: `<p>Our islands were formed by volcanoes and movements of the earth, so we have many mountains. The highest peak is <strong>Mount Apo</strong> in Mindanao, at 2,954 meters above sea level.</p><div class="example-box">✅ Highest mountain: <strong>Mount Apo</strong> &nbsp;•&nbsp; Famous volcano: <strong>Mayon Volcano</strong> in Albay, known for its perfect cone shape</div>` }
+      ],
+      summary: "<strong>Remember:</strong> the Philippines is an archipelago of <strong>7,641 islands</strong> in three groups — <strong>Luzon, Visayas, Mindanao</strong>. Capital: <strong>Manila</strong>. Highest mountain: <strong>Mount Apo</strong>.",
+      practice: [
+        { q: "How many islands make up the Philippines?", opts: ["99 islands", "1,000 islands", "7,641 islands", "77 islands"], ans: 2, why: "The Philippines has <strong>7,641 islands</strong>." },
+        { q: "Which is the largest island group?", opts: ["Visayas", "Luzon", "Mindanao", "Palawan"], ans: 1, why: "<strong>Luzon</strong> is the largest island and island group." },
+        { q: "What is the capital of the Philippines?", opts: ["Quezon City", "Davao City", "Cebu City", "Manila"], ans: 3, why: "The capital city is <strong>Manila</strong>." },
+        { q: "What is the highest mountain in the Philippines?", opts: ["Mount Mayon", "Mount Apo", "Mount Kanlaon", "Mount Pulag"], ans: 1, why: "<strong>Mount Apo</strong> (2,954 m) in Mindanao is the highest." },
+        { q: "What sea is east of the Philippines?", opts: ["Philippine Sea", "Java Sea", "Celebes Sea only", "Indian Ocean"], ans: 0, why: "The <strong>Philippine Sea</strong> (Pacific side) lies east of the country." }
+      ]
+    },
+    {
+      id: "ancient", tag: "Beginner Lesson", symbol: "🛖", title: "Ancient Philippines",
+      desc: "How the first Filipinos lived, traded, and wrote before colonizers came.",
+      grad: "#b45309",
+      intro: "Long before colonizers arrived, Filipinos already had their own rich cultures, kingdoms, and ways of life. Let's travel back more than <strong>4,000 years</strong> to meet the first Filipinos.",
+      sections: [
+        { h: "The first Filipinos arrive", b: `<p>About <strong>4,000 years ago</strong>, seafaring people called the <strong>Austronesians</strong> sailed to the Philippines in big outrigger boats. They became the ancestors of most Filipinos today.</p><div class="example-box">✅ They brought farming, pottery, weaving, and boat-building skills.</div>` },
+        { h: "Barangays led by datus", b: `<p>Ancient Filipinos lived in communities called <strong>barangays</strong>, led by a chief called a <strong>datu</strong>. Big barangays grew into kingdoms, like the kingdoms of <strong>Tondo</strong> and <strong>Cebu</strong>.</p><div class="tip-box">⚠️ <strong>Watch out:</strong> A barangay was not just a place — it was a community of families who helped one another, led by their datu.</div>` },
+        { h: "Trading with neighbors", b: `<p>Ancient Filipinos were great traders. They exchanged gold, beeswax, and spices with merchants from <strong>China, India, and Arab lands</strong> for silk, porcelain, and other goods.</p><div class="example-box">✅ China — porcelain and silk &nbsp;•&nbsp; Arab traders — spices and cloth &nbsp;•&nbsp; India — ideas and goods</div>` },
+        { h: "Baybayin: our own writing", b: `<p>Early Filipinos also had their own writing system called <strong>baybayin</strong>. It was written on bamboo and bark using a sharp tool. Filipinos used it to write letters, poems, and records long before the Spanish came.</p>` }
+      ],
+      summary: "<strong>Remember:</strong> Austronesian ancestors arrived about <strong>4,000 years ago</strong>. They lived in <strong>barangays</strong> led by <strong>datus</strong>, traded with China, India, and Arab lands, and wrote in <strong>baybayin</strong>.",
+      practice: [
+        { q: "Who were among the earliest ancestors of Filipinos?", opts: ["Spanish soldiers", "Austronesian seafarers", "American pilots", "Dutch sailors"], ans: 1, why: "<strong>Austronesian</strong> seafarers arrived about 4,000 years ago." },
+        { q: "What was an ancient Filipino community called?", opts: ["Bayan", "Purok", "Barangay", "Sitio"], ans: 2, why: "Communities were called <strong>barangays</strong>." },
+        { q: "Who led a barangay?", opts: ["A datu", "A gobernador", "A captain", "A friar"], ans: 0, why: "A <strong>datu</strong> was the chief of the barangay." },
+        { q: "What was the ancient Filipino writing system?", opts: ["Latin alphabet", "Hieroglyphics", "Baybayin", "Cuneiform"], ans: 2, why: "Early Filipinos wrote in <strong>baybayin</strong>." },
+        { q: "With which lands did ancient Filipinos trade?", opts: ["Only Spain", "China, India, and Arab lands", "Only America", "Only Japan"], ans: 1, why: "They traded with <strong>China, India, and Arab lands</strong>." }
+      ]
+    },
+    {
+      id: "magellan", tag: "Beginner Lesson", symbol: "⛵", title: "Magellan's Arrival",
+      desc: "The first European explorer to reach the Philippines — and Lapu-Lapu's stand.",
+      grad: "#2563eb",
+      intro: "In <strong>1521</strong>, a Portuguese explorer named <strong>Ferdinand Magellan</strong>, sailing for Spain, reached the Philippines. His arrival changed our history forever.",
+      sections: [
+        { h: "Sailing around the world", b: `<p>Magellan led an expedition sent by <strong>Spain</strong> to find a sea route to the spice islands. On <strong>March 16, 1521</strong>, his ships reached <strong>Samar</strong> in the Philippines.</p><div class="example-box">✅ Magellan sailed for <strong>Spain</strong> &nbsp;•&nbsp; He arrived in the Philippines in <strong>1521</strong></div>` },
+        { h: "First Mass in Limasawa", b: `<p>On <strong>March 31, 1521</strong>, the first Catholic Mass in the Philippines was held in <strong>Limasawa</strong>. In Cebu, Rajah Humabon and his people were baptized and received gifts from the Spaniards.</p>` },
+        { h: "The Battle of Mactan", b: `<p>Not everyone welcomed the foreigners. <strong>Lapu-Lapu</strong>, a chieftain of Mactan, refused to submit. On <strong>April 27, 1521</strong>, Lapu-Lapu and his warriors defeated Magellan's men in the <strong>Battle of Mactan</strong>. Magellan himself was killed.</p><div class="tip-box">⚠️ <strong>Watch out:</strong> Magellan did <strong>not</strong> finish sailing around the world — he died in Mactan. His officer <strong>Elcano</strong> completed the voyage in 1522.</div>` }
+      ],
+      summary: "<strong>Remember:</strong> Magellan, sailing for Spain, reached the Philippines in <strong>1521</strong>. The first Mass was in <strong>Limasawa</strong>. <strong>Lapu-Lapu</strong> defeated Magellan at the <strong>Battle of Mactan</strong> on April 27, 1521.",
+      practice: [
+        { q: "In what year did Magellan reach the Philippines?", opts: ["1421", "1521", "1621", "1721"], ans: 1, why: "Magellan arrived in <strong>1521</strong>." },
+        { q: "For which country was Magellan sailing?", opts: ["Portugal", "France", "Spain", "England"], ans: 2, why: "Magellan was a Portuguese explorer sailing for <strong>Spain</strong>." },
+        { q: "Where was the first Mass in the Philippines held?", opts: ["Manila", "Cebu", "Limasawa", "Mactan"], ans: 2, why: "The first Mass was held in <strong>Limasawa</strong> on March 31, 1521." },
+        { q: "Who led the resistance at the Battle of Mactan?", opts: ["Rajah Humabon", "Lapu-Lapu", "Datu Paiburong", "Sultan Kudarat"], ans: 1, why: "<strong>Lapu-Lapu</strong> led his warriors against Magellan." },
+        { q: "Who finished Magellan's voyage around the world?", opts: ["Magellan himself", "Elcano", "Lapu-Lapu", "Legazpi"], ans: 1, why: "Magellan died at Mactan; <strong>Elcano</strong> completed the voyage." }
+      ]
+    },
+    {
+      id: "spanish-era", tag: "Intermediate Lesson", symbol: "⛪", title: "The Spanish Era",
+      desc: "Three hundred years under Spain: galleons, faith, and brave revolts.",
+      grad: "#9333ea",
+      intro: "Forty-four years after Magellan, Spain returned to colonize the Philippines. For about <strong>333 years</strong>, the Philippines was a Spanish colony.",
+      sections: [
+        { h: "Legazpi and the founding of Manila", b: `<p>In <strong>1565</strong>, <strong>Miguel López de Legazpi</strong> established the first Spanish settlement in Cebu. In <strong>1571</strong>, he founded the city of <strong>Manila</strong>, which became the capital of the colony.</p><div class="example-box">✅ 1565 — first Spanish settlement (Cebu) &nbsp;•&nbsp; 1571 — Manila founded</div>` },
+        { h: "The Galleon Trade", b: `<p>For <strong>250 years</strong> (1565–1815), huge <strong>Manila Galleons</strong> sailed between Manila and Acapulco in Mexico, trading Filipino and Asian goods like silk and spices for silver.</p>` },
+        { h: "Faith, schools, and revolts", b: `<p>Spanish friars spread the <strong>Catholic religion</strong> and built churches and schools. But many Filipinos resisted unfair rule. The <strong>Dagohoy Rebellion</strong> (1744–1829) lasted <strong>85 years</strong> — the longest revolt in Philippine history. <strong>Gabriela Silang</strong> also led a brave revolt in 1763.</p><div class="tip-box">⚠️ <strong>Watch out:</strong> revolts continued for centuries because Filipinos wanted freedom and fair treatment — never accept that colonization was peaceful everywhere.</div>` }
+      ],
+      summary: "<strong>Remember:</strong> Legazpi settled Cebu in <strong>1565</strong> and founded <strong>Manila</strong> in 1571. The <strong>Galleon Trade</strong> with Mexico ran 250 years. Spain ruled about <strong>333 years</strong>, and Filipinos heroically resisted — like the <strong>85-year Dagohoy Rebellion</strong>.",
+      practice: [
+        { q: "Who founded Manila in 1571?", opts: ["Magellan", "Legazpi", "Rizal", "Bonifacio"], ans: 1, why: "<strong>Miguel López de Legazpi</strong> founded Manila." },
+        { q: "How long did Spain rule the Philippines (about)?", opts: ["50 years", "100 years", "333 years", "1,000 years"], ans: 2, why: "Spain ruled for about <strong>333 years</strong>." },
+        { q: "What did Manila Galleons trade with Mexico?", opts: ["Books for horses", "Asian goods for silver", "Gold for rice", "Fish for cotton"], ans: 1, why: "Galleons carried Asian goods to Mexico for <strong>silver</strong>." },
+        { q: "Which revolt lasted 85 years?", opts: ["Silang Revolt", "Dagohoy Rebellion", "Basi Revolt", "Magellan's voyage"], ans: 1, why: "The <strong>Dagohoy Rebellion</strong> (1744–1829) lasted 85 years." },
+        { q: "What religion did Spanish friars spread in the Philippines?", opts: ["Islam", "Buddhism", "Hinduism", "Catholicism"], ans: 3, why: "Friars spread the <strong>Catholic</strong> religion and built schools." }
+      ]
+    },
+    {
+      id: "propaganda", tag: "Intermediate Lesson", symbol: "✊", title: "The Propaganda Movement",
+      desc: "Rizal and friends used pens and newspapers to ask for reforms.",
+      grad: "#db2777",
+      intro: "By the late 1800s, educated Filipinos called <strong>ilustrados</strong> wanted reforms, not violence. They used <strong>books and newspapers</strong> to tell the world about abuses in the Philippines. This was the <strong>Propaganda Movement</strong>.",
+      sections: [
+        { h: "Rizal and his famous novels", b: `<p><strong>José Rizal</strong> exposed Spanish abuses in his novels <strong>Noli Me Tangere</strong> (1887) and its sequel <strong>El Filibusterismo</strong> (1891). These books opened the eyes of Filipinos and the world.</p><div class="example-box">✅ 1887 — <strong>Noli Me Tangere</strong> &nbsp;•&nbsp; 1891 — <strong>El Filibusterismo</strong></div>` },
+        { h: "The voice of the movement: La Solidaridad", b: `<p>In Spain, <strong>Marcelo H. del Pilar</strong> (pen name <em>Plaridel</em>) edited the newspaper <strong>La Solidaridad</strong>. With <strong>Graciano López Jaena</strong> and others, he demanded reforms like equal rights and representation.</p>` },
+        { h: "Rizal's death sparks a revolution", b: `<p>Spain punished Rizal for his beliefs. On <strong>December 30, 1896</strong>, he was executed at Bagumbayan (now Rizal Park). His death angered Filipinos and helped ignite the Philippine Revolution.</p><div class="tip-box">⚠️ <strong>Watch out:</strong> the Propaganda Movement asked for <strong>reforms</strong> peacefully. Independence was declared later, when reforms were denied.</div>` }
+      ],
+      summary: "<strong>Remember:</strong> ilustrados like <strong>Rizal</strong> fought with words. His novels <strong>Noli Me Tangere</strong> (1887) and <strong>El Filibusterismo</strong> (1891) exposed abuses. <strong>Del Pilar</strong> edited <strong>La Solidaridad</strong>. Rizal was executed on <strong>December 30, 1896</strong>.",
+      practice: [
+        { q: "What did the ilustrados ask for?", opts: ["More taxes", "Reforms and equal rights", "More colonies", "New palaces"], ans: 1, why: "They peacefully demanded <strong>reforms and equal rights</strong>." },
+        { q: "Which Rizal novel exposed abuses in 1887?", opts: ["El Filibusterismo", "Florante at Laura", "Noli Me Tangere", "Ibong Adarna"], ans: 2, why: "<strong>Noli Me Tangere</strong> (1887) exposed Spanish abuses." },
+        { q: "Who edited the newspaper La Solidaridad?", opts: ["Andrés Bonifacio", "Marcelo H. del Pilar", "Emilio Aguinaldo", "Antonio Luna"], ans: 1, why: "<strong>Marcelo H. del Pilar</strong> edited La Solidaridad." },
+        { q: "When was Rizal executed?", opts: ["June 12, 1898", "December 30, 1896", "April 27, 1521", "July 4, 1946"], ans: 1, why: "Rizal was executed on <strong>December 30, 1896</strong>." },
+        { q: "What was Rizal's second novel (1891)?", opts: ["Noli Me Tangere", "El Filibusterismo", "La Solidaridad", "Mi Ultimo Adios"], ans: 1, why: "The sequel is <strong>El Filibusterismo</strong> (1891)." }
+      ]
+    },
+    {
+      id: "revolution", tag: "Expert Lesson", symbol: "🇵🇭", title: "The Revolution and First Republic",
+      desc: "From the Cry of Pugad Lawin to independence declared in Kawit.",
+      grad: "#dc2626",
+      intro: "Denied reforms, Filipinos chose to fight. In <strong>1896</strong>, <strong>Andrés Bonifacio</strong> and the Katipunan started the Philippine Revolution against Spain.",
+      sections: [
+        { h: "The Katipunan and the Cry", b: `<p>Bonifacio founded the secret group <strong>Katipunan</strong> in 1892. In <strong>August 1896</strong>, Katipuneros tore up their residence certificates in what is remembered as the <strong>Cry of Pugad Lawin</strong> — the start of the Revolution.</p><div class="example-box">✅ 1892 — Katipunan founded &nbsp;•&nbsp; Aug 1896 — Cry of Pugad Lawin</div>` },
+        { h: "Independence declared in Kawit", b: `<p>While the United States fought Spain in 1898, <strong>Emilio Aguinaldo</strong> declared Philippine independence on <strong>June 12, 1898</strong> in <strong>Kawit, Cavite</strong>.</p>` },
+        { h: "The First Republic — and a new colonizer", b: `<p>The <strong>Malolos Constitution</strong> created the <strong>First Philippine Republic</strong> in 1899, with Aguinaldo as president. But Spain sold the Philippines to the <strong>United States</strong> in the <strong>Treaty of Paris (1898)</strong> — so Filipinos then fought the Philippine-American War (1899–1902) for the freedom they had already declared.</p><div class="tip-box">⚠️ <strong>Watch out:</strong> June 12, 1898 is <strong>Independence Day</strong> — the day Filipinos declared independence from Spain. Full recognition by the US came later, in 1946.</div>` }
+      ],
+      summary: "<strong>Remember:</strong> Bonifacio's <strong>Katipunan</strong> started the Revolution in <strong>1896</strong>. Aguinaldo declared independence on <strong>June 12, 1898</strong> in Kawit, and led the <strong>First Republic</strong> (1899) — but the US bought the Philippines in the Treaty of Paris, so war continued.",
+      practice: [
+        { q: "Who founded the Katipunan?", opts: ["José Rizal", "Andrés Bonifacio", "Emilio Aguinaldo", "Marcelo del Pilar"], ans: 1, why: "<strong>Andrés Bonifacio</strong> founded the Katipunan in 1892." },
+        { q: "What event started the Revolution in August 1896?", opts: ["Battle of Mactan", "Cry of Pugad Lawin", "EDSA", "First Mass"], ans: 1, why: "The <strong>Cry of Pugad Lawin</strong> began the Revolution." },
+        { q: "When and where was independence declared in 1898?", opts: ["June 12, Kawit, Cavite", "July 4, Manila", "Dec 30, Bagumbayan", "Apr 9, Bataan"], ans: 0, why: "Independence was declared <strong>June 12, 1898 in Kawit, Cavite</strong>." },
+        { q: "Who became president of the First Republic?", opts: ["Bonifacio", "Rizal", "Aguinaldo", "Quezon"], ans: 2, why: "<strong>Emilio Aguinaldo</strong> led the First Philippine Republic." },
+        { q: "In the Treaty of Paris (1898), Spain sold the Philippines to whom?", opts: ["Japan", "Britain", "United States", "Mexico"], ans: 2, why: "Spain sold the Philippines to the <strong>United States</strong>." }
+      ]
+    },
+    {
+      id: "independence", tag: "Expert Lesson", symbol: "🕊️", title: "War and Independence",
+      desc: "World War II, liberation, and freedom regained on July 4, 1946.",
+      grad: "#059669",
+      intro: "After the US came the <strong>Commonwealth</strong> government (1935) preparing for independence. Then came <strong>World War II</strong> — the Philippines' hardest test.",
+      sections: [
+        { h: "Japan attacks (1941)", b: `<p>On <strong>December 8, 1941</strong>, Japan attacked the Philippines during World War II. Filipino and American soldiers bravely defended the country, but were forced to surrender in <strong>1942</strong>.</p>` },
+        { h: "The Bataan Death March", b: `<p>Thousands of Filipino soldiers were made to walk a brutal forced march from Bataan to Pampanga — known as the <strong>Bataan Death March</strong>. Many died, and Filipinos remember their sacrifice every year on <strong>Araw ng Kagitingan</strong> (Day of Valor, April 9).</p>` },
+        { h: "Liberation and July 4, 1946", b: `<p>Fulfilling his promise "I shall return," General <strong>Douglas MacArthur</strong> landed in <strong>Leyte</strong> on October 20, 1944, and the Philippines was liberated in 1945. On <strong>July 4, 1946</strong>, the United States recognized Philippine independence, and <strong>Manuel Roxas</strong> became the first President of the Republic.</p><div class="tip-box">⚠️ <strong>Watch out:</strong> we celebrate <strong>two</strong> freedom days for different reasons — <strong>June 12</strong> (declared independence from Spain, 1898) and <strong>July 4</strong> (recognized independence from the US, 1946).</div>` }
+      ],
+      summary: "<strong>Remember:</strong> Japan attacked in <strong>1941</strong>; heroes endured the <strong>Bataan Death March</strong> (1942). MacArthur returned in <strong>1944</strong>, and on <strong>July 4, 1946</strong> the Philippines became fully independent, with <strong>Manuel Roxas</strong> as first president.",
+      practice: [
+        { q: "When did Japan attack the Philippines in WWII?", opts: ["December 8, 1941", "June 12, 1898", "April 9, 1942", "July 4, 1946"], ans: 0, why: "Japan attacked on <strong>December 8, 1941</strong>." },
+        { q: "What was the Bataan Death March?", opts: ["A victory parade", "A forced march of captive soldiers", "A peace treaty", "A boat race"], ans: 1, why: "It was the brutal <strong>forced march</strong> of captured soldiers in 1942." },
+        { q: "Who promised 'I shall return' and landed in Leyte in 1944?", opts: ["Aguinaldo", "MacArthur", "Quezon", "Roxas"], ans: 1, why: "General <strong>Douglas MacArthur</strong> returned in 1944." },
+        { q: "On what date did the US recognize Philippine independence?", opts: ["June 12, 1898", "December 30, 1896", "July 4, 1946", "August 23, 1896"], ans: 2, why: "Independence was recognized on <strong>July 4, 1946</strong>." },
+        { q: "Who was the first President of the Republic of the Philippines?", opts: ["Manuel Quezon", "Manuel Roxas", "Emilio Aguinaldo", "Sergio Osmeña"], ans: 1, why: "<strong>Manuel Roxas</strong> was the first president of the Republic." }
+      ]
+    },
+    {
+      id: "heroes", tag: "Beginner Lesson", symbol: "🏅", title: "Heroes of the Philippines",
+      desc: "Meet the brave Filipinos we honor on our holidays.",
+      grad: "#d97706",
+      intro: "Throughout our history, brave Filipinos risked everything for our freedom. Let's meet some of the <strong>heroes</strong> we honor with national holidays.",
+      sections: [
+        { h: "José Rizal — the national hero", b: `<p><strong>José Rizal</strong> fought with his pen. His novels awakened Filipinos, and his execution on <strong>December 30</strong> is honored yearly as <strong>Rizal Day</strong>.</p>` },
+        { h: "Andrés Bonifacio — Father of the Revolution", b: `<p><strong>Andrés Bonifacio</strong> founded the Katipunan and started the Revolution. We honor him every <strong>November 30</strong> on <strong>Bonifacio Day</strong>. His wife <strong>Gregoria de Jesús</strong>, the "Lakambini of the Katipunan," safeguarded the group's documents.</p><div class="example-box">✅ Dec 30 — <strong>Rizal Day</strong> &nbsp;•&nbsp; Nov 30 — <strong>Bonifacio Day</strong></div>` },
+        { h: "Women and early heroes", b: `<p><strong>Gabriela Silang</strong> led a revolt after her husband Diego was killed, becoming a symbol of women's courage. And long before them all, <strong>Lapu-Lapu</strong> defended Mactan in 1521 — remembered as our first hero.</p><div class="tip-box">⚠️ <strong>Watch out:</strong> heroes are not only soldiers — writers like Rizal, and leaders like Gregoria de Jesús, also changed our country's story.</div>` }
+      ],
+      summary: "<strong>Remember:</strong> <strong>Rizal</strong> (pen and novels, Dec 30), <strong>Bonifacio</strong> (Katipunan founder, Nov 30), <strong>Gregoria de Jesús</strong>, <strong>Gabriela Silang</strong>, and <strong>Lapu-Lapu</strong> (first hero, 1521) — brave Filipinos who loved our country.",
+      practice: [
+        { q: "Who is honored every December 30?", opts: ["Bonifacio", "Rizal", "Aguinaldo", "Lapu-Lapu"], ans: 1, why: "<strong>December 30</strong> is Rizal Day." },
+        { q: "Who is the Father of the Philippine Revolution?", opts: ["Rizal", "Bonifacio", "Del Pilar", "Luna"], ans: 1, why: "<strong>Andrés Bonifacio</strong> founded the Katipunan." },
+        { q: "Who was known as the Lakambini of the Katipunan?", opts: ["Gabriela Silang", "Gregoria de Jesús", "Melchora Aquino", "Corazon Aquino"], ans: 1, why: "<strong>Gregoria de Jesús</strong> was the Lakambini of the Katipunan." },
+        { q: "Who led a revolt after her husband Diego was killed?", opts: ["Gabriela Silang", "Tandang Sora", "Josefa Llanes Escoda", "Maria Clara"], ans: 0, why: "<strong>Gabriela Silang</strong> led the revolt in 1763." },
+        { q: "Who is remembered as the first hero who defended Mactan?", opts: ["Magellan", "Lapu-Lapu", "Humabon", "Legazpi"], ans: 1, why: "<strong>Lapu-Lapu</strong> defended Mactan in 1521." }
+      ]
+    }
+  ];
+
+  function showHistory() {
+    subjectsView.classList.add("hidden");
+    homeView.classList.add("hidden");
+    ranksView.classList.add("hidden");
+    englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
+    lessonView.classList.add("hidden");
+    historyView.classList.remove("hidden");
+    renderHistoryLessons();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderHistoryLessons() {
+    var prog = loadHistProgress();
+    var html = "";
+    HIST_LESSONS.forEach(function (les) {
+      var pr = prog[les.id];
+      var done = !!(pr && pr.done);
+      var meta = done ? ("✅ Completed • Best " + pr.best + "% • " + starsTextEng(pr.best)) : "Not started yet. Read the lecture first.";
+      html += '<button type="button" class="subject-card" data-hist="' + les.id + '" style="background:' + les.grad + '">' +
+        '<span class="subject-tag">' + les.tag + '</span>' +
+        '<div class="subject-symbol">' + les.symbol + '</div>' +
+        '<h3 class="subject-title">' + les.title + '</h3>' +
+        '<p class="subject-desc">' + les.desc + '</p>' +
+        '<div class="lesson-meta">' + meta + '</div>' +
+        '<div class="subject-go"><span>' + (done ? "Review Lesson" : "Start Lesson") + '</span></div>' +
+        '</button>';
+    });
+    document.getElementById("historyCards").innerHTML = html;
+    document.querySelectorAll("#historyCards .subject-card").forEach(function (b) {
+      b.addEventListener("click", function () { soundClick(); openHistoryLesson(b.dataset.hist); });
+    });
+  }
+
+  function openHistoryLesson(id) {
+    var les = null;
+    HIST_LESSONS.forEach(function (L) { if (L.id === id) les = L; });
+    if (!les) return;
+    les.isHistory = true;
+    lesCur = les;
+    document.getElementById("lessonBackBtn").textContent = "← History";
+    document.getElementById("lessonHead").innerHTML =
+      '<span class="lec-kicker">' + les.tag + '</span><h2>' + les.title + '</h2><p class="lec-intro">' + les.intro + '</p>';
+    document.getElementById("lessonHead").classList.remove("hidden");
+    var html = "";
+    les.sections.forEach(function (sec, i) {
+      html += '<div class="lec-sec"><h3><span class="lec-num">' + (i + 1) + '</span>' + sec.h + '</h3>' + sec.b + '</div>';
+    });
+    html += '<div class="summary-box">' + les.summary + '</div>';
+    html += '<button type="button" class="big-action-btn" id="lesReadyBtn"><span>I understood it: Start Quick Check</span></button>';
+    var lecBox = document.getElementById("lectureBox");
+    lecBox.innerHTML = html;
+    lecBox.classList.remove("hidden");
+    document.getElementById("practiceBox").classList.add("hidden");
+    document.getElementById("lessonResult").classList.add("hidden");
+    lecBox.querySelector("#lesReadyBtn").addEventListener("click", function () { soundClick(); startPractice(); });
+    showLessonView();
+  }
+
 
   function showEnglish() {
     subjectsView.classList.add("hidden");
     homeView.classList.add("hidden");
     ranksView.classList.add("hidden");
     storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
     lessonView.classList.add("hidden");
     englishView.classList.remove("hidden");
     renderEnglishLessons();
@@ -3825,6 +4159,7 @@
     homeView.classList.add("hidden");
     ranksView.classList.add("hidden");
     englishView.classList.add("hidden");
+    historyView.classList.add("hidden");
     lessonView.classList.add("hidden");
     storiesView.classList.remove("hidden");
     renderStories();
@@ -3836,6 +4171,7 @@
     ranksView.classList.add("hidden");
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
     lessonView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -4284,6 +4620,7 @@
     var total = lesCur.practice.length;
     var pct = Math.round(lesScore / total * 100);
     var isStory = !!lesCur.isStory;
+    var isHistory = !!lesCur.isHistory;
     var prog, prev, credit;
     if (isStory) {
       prog = loadStoryProgress();
@@ -4291,6 +4628,12 @@
       credit = englishAttemptCredit(prev, pct);
       prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts };
       saveStoryProgress(prog);
+    } else if (isHistory) {
+      prog = loadHistProgress();
+      prev = prog[lesCur.id] || { best: 0, done: false };
+      credit = englishAttemptCredit(prev, pct);
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts };
+      saveHistProgress(prog);
     } else {
       prog = loadEngProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
@@ -4299,34 +4642,41 @@
       saveEngProgress(prog);
     }
     queueOnlineSync();
-    // Paw Coins: only the improvement in your credited best counts (max 5 per
-    // lesson/story), so retakes cannot be farmed for coins.
-    var pawEarnedEng = Math.max(0, Math.round(((prog[lesCur.id] || {}).best || 0) / 100 * total) - Math.round(((prev && prev.best) || 0) / 100 * total));
+    // Paw Coins: earned on every attempt from correct answers, scaled by the
+    // retake credit factor (first attempt full, retakes earn a little less).
+    var pawEarnedEng = Math.floor(lesScore * (credit.factor || 1));
     if (pawEarnedEng > 0) addPetCoins(pawEarnedEng);
+    var newBestEng = (prog[lesCur.id] || {}).best || 0;
+    var ptsEarnedEng = Math.max(0, newBestEng - ((prev && prev.best) || 0));
+    var starsEarnedEng = Math.max(0, lessonStarsFor(newBestEng) - lessonStarsFor((prev && prev.best) || 0));
     var msg = pct >= 90 ? (isStory ? "Excellent! You understood the story well. 🎉" : "Excellent! You mastered this lesson. 🎉") : pct >= 70 ? (isStory ? "Great job! You followed the story nicely." : "Great job! You understand the lesson well.") : pct >= 50 ? (isStory ? "Good try! Read the story again, then retake the questionnaire." : "Good try! Review the examples again, then retake the Quick Check.") : (isStory ? "Keep practicing. Read the story once more and try again. You can do it!" : "Keep practicing. Read the lecture once more and try again. You can do it!");
     document.getElementById("practiceBox").classList.add("hidden");
     var res = document.getElementById("lessonResult");
     res.innerHTML = '<div class="les-result"><div class="big-score">' + pct + '%</div><div class="big-stars">' + starsTextEng(pct) + '</div>' +
       '<p><strong>' + lesScore + ' out of ' + total + ' correct</strong></p><p>' + msg + '</p>' +
       '<p>Best score in this ' + (isStory ? "story" : "lesson") + ': <strong>' + prog[lesCur.id].best + '%</strong></p>' +
+      (ptsEarnedEng > 0 ? '<p>🏆 <strong>+' + ptsEarnedEng + ' Leaderboard points</strong>' + (starsEarnedEng > 0 ? ' • ⭐ <strong>+' + starsEarnedEng + (starsEarnedEng === 1 ? ' star' : ' stars') + '</strong>' : '') + '</p>' : '') +
+      (pawEarnedEng > 0 ? '<p>🐾 <strong>+' + pawEarnedEng + ' Paw Coins</strong></p>' : '') +
       (credit.factor < 1 ? '<p>Attempt #' + credit.attempts + ': retake scores count at ' + Math.round(credit.factor * 100) + '% toward your best score.</p>' : '') + '</div>' +
       '<div class="les-result-btns">' +
       '<button type="button" class="big-action-btn" id="lesRetryBtn" style="margin-top:0"><span>↻ Retake ' + (isStory ? "Questionnaire" : "Quick Check") + '</span></button>' +
       '<button type="button" class="ghost-action-btn" id="lesReviewBtn">' + (isStory ? "Read the Story Again" : "Review the Lecture") + '</button>' +
-      '<button type="button" class="ghost-action-btn" id="lesBackBtn2">← Back to ' + (isStory ? "Stories" : "Lessons") + '</button></div>';
+      '<button type="button" class="ghost-action-btn" id="lesBackBtn2">← Back to ' + (isStory ? "Stories" : isHistory ? "History" : "Lessons") + '</button></div>';
     res.classList.remove("hidden");
     if (pct >= 70) { soundWin(); launchConfetti(); }
     document.getElementById("lesRetryBtn").addEventListener("click", function () { soundClick(); startPractice(); });
     document.getElementById("lesReviewBtn").addEventListener("click", function () { soundClick(); document.getElementById("lessonResult").classList.add("hidden"); document.getElementById("lessonHead").classList.remove("hidden"); document.getElementById("lectureBox").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); });
-    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else showEnglish(); });
+    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else if (isHistory) showHistory(); else showEnglish(); });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   document.getElementById("subjectEnglishBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
+  document.getElementById("subjectHistoryBtn").addEventListener("click", function () { soundClick(); showHistory(); });
+  document.getElementById("histBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("engBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("storiesEntryCard").addEventListener("click", function () { soundClick(); showStories(); });
   document.getElementById("storiesBackBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
-  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else showEnglish(); });
+  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else if (lesCur && lesCur.isHistory) showHistory(); else showEnglish(); });
   document.getElementById("petSnackBtn").addEventListener("click", function () { soundClick(); petAction("snack"); });
   document.getElementById("petFishBtn").addEventListener("click", function () { soundClick(); petAction("fish"); });
   document.getElementById("petBathBtn").addEventListener("click", function () { soundClick(); petAction("bath"); });
