@@ -7,6 +7,13 @@ var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river"];
 var MAX_PLAYERS = 5000;
 var MAX_SYNC_PLAYERS = 200;
 var MAX_RETURN = 500;
+var MAX_PHOTO_LEN = 24000;
+var photoColumnEnsured = false;
+function validPhoto(v) {
+  if (typeof v !== "string" || v.length > MAX_PHOTO_LEN) return "";
+  if (v.indexOf("data:image/jpeg;base64,") !== 0) return "";
+  return /^[A-Za-z0-9+/=]+$/.test(v.slice(23)) ? v : "";
+}
 var SEASON_LENGTH_MS = 90 * 24 * 60 * 60 * 1000;
 var SEASON_EPOCH_MS = Date.UTC(2026, 11, 23); // season 1 starts 2026-12-23
 function seasonStartMs(now) {
@@ -69,6 +76,14 @@ function parseJsonObj(text) {
 async function loadPlayers(env) {
   if (!env || !env.DB) throw new Error("DB binding missing: bind your D1 database as variable name DB");
   await ensureSeason(env);
+  if (!photoColumnEnsured) {
+    try {
+      await env.DB.prepare("ALTER TABLE players ADD COLUMN photo TEXT").run();
+      photoColumnEnsured = true;
+    } catch (e) {
+      if (/duplicate/i.test(String((e && e.message) || e))) photoColumnEnsured = true;
+    }
+  }
   var res = await env.DB.prepare("SELECT * FROM players").all();
   return res.results || [];
 }
@@ -93,6 +108,7 @@ function computeRankings(rows) {
       sessions: r.sessions || 0, total: r.timed_total || 0, correct: r.timed_correct || 0,
       stars: r.stars || 0, score: r.score || 0, best: r.best || 0,
       mathGrade: mathGrade, engScore: engScore, overall: overall,
+      photo: validPhoto(r.photo),
       avg: overall === null ? 60 : overall
     });
   }
@@ -126,6 +142,7 @@ async function syncPlayers(env, snap) {
       best: clampNum(p.best, 0, 100)
     };
     var engSrc = p.eng && typeof p.eng === "object" ? p.eng : {};
+    var incPhoto = validPhoto(p.photo);
     var storiesSrc = p.stories && typeof p.stories === "object" ? p.stories : {};
     var hasAny = inc.sessions > 0 || inc.timed_correct > 0 || inc.timed_total > 0 || inc.stars > 0 || inc.score > 0 || Object.keys(engSrc).length > 0 || Object.keys(storiesSrc).length > 0;
     if (!hasAny) continue;
@@ -134,7 +151,7 @@ async function syncPlayers(env, snap) {
       if (count >= MAX_PLAYERS) continue;
       old = byKey[key] = {
         key: key, name: name, sessions: 0, timed_correct: 0, timed_total: 0,
-        stars: 0, score: 0, best: 0, eng: "{}", stories: "{}", updated: 0
+        stars: 0, score: 0, best: 0, eng: "{}", stories: "{}", photo: "", updated: 0
       };
       count++;
     }
@@ -153,11 +170,12 @@ async function syncPlayers(env, snap) {
     mergeItems(stories, p.stories, STORY_IDS);
     old.eng = JSON.stringify(eng);
     old.stories = JSON.stringify(stories);
+    if (incPhoto) old.photo = incPhoto;
     old.updated = now;
     await env.DB.prepare(
-      "INSERT INTO players (key,name,sessions,timed_correct,timed_total,stars,score,best,eng,stories,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?) " +
-      "ON CONFLICT(key) DO UPDATE SET name=excluded.name, sessions=excluded.sessions, timed_correct=excluded.timed_correct, timed_total=excluded.timed_total, stars=excluded.stars, score=excluded.score, best=excluded.best, eng=excluded.eng, stories=excluded.stories, updated=excluded.updated"
-    ).bind(old.key, old.name, old.sessions, old.timed_correct, old.timed_total, old.stars, old.score, old.best, old.eng, old.stories, old.updated).run();
+      "INSERT INTO players (key,name,sessions,timed_correct,timed_total,stars,score,best,eng,stories,photo,updated) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) " +
+      "ON CONFLICT(key) DO UPDATE SET name=excluded.name, sessions=excluded.sessions, timed_correct=excluded.timed_correct, timed_total=excluded.timed_total, stars=excluded.stars, score=excluded.score, best=excluded.best, eng=excluded.eng, stories=excluded.stories, photo=excluded.photo, updated=excluded.updated"
+    ).bind(old.key, old.name, old.sessions, old.timed_correct, old.timed_total, old.stars, old.score, old.best, old.eng, old.stories, old.photo || "", old.updated).run();
   }
 }
 

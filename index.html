@@ -1095,7 +1095,7 @@
     </div>
 
     <div class="records-footer-row">
-      <div class="save-note" id="rankSaveNote">Online rankings: names and scores are shared, and everyone who opens this page can see them.</div>
+      <div class="save-note" id="rankSaveNote">Online rankings: names, scores, and profile photos are shared, and everyone who opens this page can see them.</div>
     </div>
   </div>
 </div>
@@ -2333,8 +2333,16 @@
     var el = document.getElementById("rankSaveNote");
     if (!el) return;
     el.textContent = ranksOnline
-      ? "Online rankings: names and scores are shared, and everyone who opens this page can see them."
-      : "Rankings on this device only right now. Online rankings connect automatically when available.";
+      ? "Online rankings: names, scores, and profile photos are shared, and everyone who opens this page can see them."
+      : "Rankings and profile photos on this device only right now. Online rankings connect automatically when available.";
+  }
+  var MAX_PHOTO_LEN = 24000;
+  function localPhotoMap() {
+    try { var mm = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); return mm && typeof mm === "object" ? mm : {}; } catch (e) { return {}; }
+  }
+  function validLocalPhoto(v) {
+    if (typeof v !== "string" || v.length > MAX_PHOTO_LEN) return "";
+    return v.indexOf("data:image/jpeg;base64,") === 0 ? v : "";
   }
   function buildOnlineSnapshot() {
     var byKey = {}, order = [];
@@ -2387,6 +2395,18 @@
       var sp = curKey ? ensureP(curName, curKey) : (guestP || ensureP("Guest Player", "__device"));
       for (var j = 0; j < storyKeys.length; j++) sp.stories[storyKeys[j]] = sProg[storyKeys[j]].best || 0;
     }
+    // Attach this device's profile photos so other players can see them online.
+    // Current player first; total photo budget keeps the sync payload small.
+    var photoMap = localPhotoMap();
+    var photoBudget = 150000;
+    function attachPhotoX(kx) {
+      var px = byKey[kx];
+      if (!px || px.photo) return;
+      var phx = validLocalPhoto(photoMap[kx] || photoMap[(px.name || "").trim().toLowerCase()]);
+      if (phx && phx.length <= photoBudget) { px.photo = phx; photoBudget -= phx.length; }
+    }
+    if (curKey) attachPhotoX(curKey);
+    order.forEach(attachPhotoX);
     return { players: order.map(function (k) { return byKey[k]; }) };
   }
   function applyOnlinePlayers(payload) {
@@ -2544,7 +2564,8 @@
           mathGrade: ("mathGrade" in op ? op.mathGrade : null),
           engScore: ("engScore" in op ? op.engScore : null),
           overall: ("overall" in op ? op.overall : null),
-          avg: ("avg" in op ? op.avg : 60)
+          avg: ("avg" in op ? op.avg : 60),
+          photo: validLocalPhoto(op.photo)
         };
       }
       var onByKey = {};
@@ -2552,8 +2573,10 @@
       var mergedPlayers = [], seenKeys = {};
       players.forEach(function (lp) {
         var op = onByKey[lp.key];
-        if (op && (op.sessions || 0) > (lp.sessions || 0)) mergedPlayers.push(normOp(op));
-        else mergedPlayers.push(lp);
+        var chosen = (op && (op.sessions || 0) > (lp.sessions || 0)) ? normOp(op) : lp;
+        // Keep a profile photo from either copy (online photo may come from another device).
+        if (!chosen.photo) chosen.photo = validLocalPhoto((op && op.photo) || lp.photo);
+        mergedPlayers.push(chosen);
         seenKeys[lp.key] = true;
       });
       onlinePlayers.forEach(function (op) {
@@ -2592,13 +2615,16 @@
     // depEdGrade() is defined once near starsFor() (also used by the Overall Average banner).
 
     function photoFor(pp2) {
-      try { var mm = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); return mm[(pp2 || "").trim().toLowerCase()] || ""; } catch (e) { return ""; }
+      var nm = (pp2 && typeof pp2 === "object") ? (pp2.name || "") : (pp2 || "");
+      var onPh = (pp2 && typeof pp2 === "object") ? validLocalPhoto(pp2.photo) : "";
+      if (onPh) return onPh;
+      try { var mm = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); return mm[(nm || "").trim().toLowerCase()] || ""; } catch (e) { return ""; }
     }
 
     // Top 3 podium banners (displayed 2nd · 1st · 3rd; missing slots stay as invisible placeholders).
     function podBanner(pp, prank) {
       var pIsMe = pp.key === me;
-      var phB = photoFor(pp.name);
+      var phB = photoFor(pp);
       return '<div class="pod-wrap pw-' + prank + '">' +
         '<div class="pod-num">' + prank + "</div>" +
         '<div class="pod-banner">' + (pIsMe ? '<div class="pod-you you-badge">YOU</div>' : "") +
@@ -2638,7 +2664,7 @@
       var pl = players[j];
       var rank = j + 1;
       var isMe = pl.key === me;
-      var rowPhoto = photoFor(pl.name);
+      var rowPhoto = photoFor(pl);
       var rrBg = RR_COLORS[(rank - 4) % RR_COLORS.length];
       var rrSuf = (rank % 100 >= 11 && rank % 100 <= 13) ? "TH" : (rank % 10 === 1 ? "ST" : rank % 10 === 2 ? "ND" : rank % 10 === 3 ? "RD" : "TH");
       html += '<div class="rank-row2' + (isMe ? " you" : "") + '" style="background:' + rrBg + '">' +
@@ -2671,19 +2697,31 @@
     readerX.onload = function () {
       var imgX = new Image();
       imgX.onload = function () {
-        function savePhotoX(pxSize, quality) {
+        function makePhotoX(pxSize, quality) {
           var cvX = document.createElement("canvas");
           cvX.width = cvX.height = pxSize;
           var ctxX = cvX.getContext("2d");
           var sideX = Math.min(imgX.width, imgX.height);
           ctxX.drawImage(imgX, (imgX.width - sideX) / 2, (imgX.height - sideX) / 2, sideX, sideX, 0, 0, pxSize, pxSize);
+          return cvX.toDataURL("image/jpeg", quality);
+        }
+        var dataX = "";
+        try {
+          dataX = makePhotoX(224, 0.82);
+          if (dataX.length > 20000) dataX = makePhotoX(144, 0.8);
+          if (dataX.length > 20000) dataX = makePhotoX(96, 0.75);
+        } catch (err1) { dataX = ""; }
+        if (dataX) {
           var mapX = {};
           try { mapX = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); } catch (err0) { mapX = {}; }
-          mapX[podPhotoTarget.trim().toLowerCase()] = cvX.toDataURL("image/jpeg", quality);
-          localStorage.setItem("mathmaster_photos", JSON.stringify(mapX));
+          mapX[podPhotoTarget.trim().toLowerCase()] = dataX;
+          try { localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); }
+          catch (err2) {
+            try { mapX[podPhotoTarget.trim().toLowerCase()] = makePhotoX(96, 0.75); localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); } catch (err3) {}
+          }
         }
-        try { savePhotoX(224, 0.82); } catch (err1) { try { savePhotoX(144, 0.8); } catch (err2) {} }
         renderRanks();
+        syncOnlineRanks(); // share the new profile photo with the online rankings
       };
       imgX.src = readerX.result;
     };
