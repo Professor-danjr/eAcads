@@ -1094,10 +1094,6 @@
 
     <div id="topPodium" class="podium hidden"></div>
     <input type="file" id="podPhotoInput" accept="image/*" hidden>
-    <div class="photo-progress hidden" id="photoProgress" role="progressbar" aria-label="Photo upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="photo-progress-head"><span class="photo-progress-label" id="photoProgressLabel">Uploading photo…</span><span class="photo-progress-pct" id="photoProgressPct">0%</span></div>
-      <div class="photo-progress-track"><div class="photo-progress-fill" id="photoProgressFill"></div></div>
-    </div>
 
     <div id="ranksList" class="record-list"></div>
 
@@ -1111,6 +1107,11 @@
       <div class="save-note" id="rankSaveNote">Online rankings: names, scores, and profile photos are shared, and everyone who opens this page can see them.</div>
     </div>
   </div>
+</div>
+
+<div class="photo-progress hidden" id="photoProgress" role="progressbar" aria-label="Photo upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="photo-progress-head"><span class="photo-progress-label" id="photoProgressLabel">Uploading photo…</span><span class="photo-progress-pct" id="photoProgressPct">0%</span></div>
+  <div class="photo-progress-track"><div class="photo-progress-fill" id="photoProgressFill"></div></div>
 </div>
 
 <!-- ======= QUIZ POPUP DIALOG (multi-step form) ======= -->
@@ -1451,7 +1452,7 @@
     document.getElementById("seasonMinutes").textContent = seasonPad2(Math.floor(diff / 60000) % 60);
     document.getElementById("seasonSeconds").textContent = seasonPad2(Math.floor(diff / 1000) % 60);
     var noteEl = document.getElementById("seasonResetNote");
-    if (noteEl) noteEl.textContent = "Next reset: " + new Date(nextReset).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + " — the leaderboard returns to zero until the next game is played.";
+    if (noteEl) noteEl.textContent = "Next reset: " + new Date(nextReset).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) + " — the leaderboard returns to zero until the next game is played.";
   }
   function startSeasonCountdown() {
     updateSeasonCountdown();
@@ -2355,7 +2356,8 @@
   }
   function validLocalPhoto(v) {
     if (typeof v !== "string" || v.length > MAX_PHOTO_LEN) return "";
-    return v.indexOf("data:image/jpeg;base64,") === 0 ? v : "";
+    if (v.indexOf("data:image/jpeg;base64,") !== 0) return "";
+    return /^[A-Za-z0-9+/=]+$/.test(v.slice(23)) ? v : "";
   }
   function buildOnlineSnapshot() {
     var byKey = {}, order = [];
@@ -2430,13 +2432,15 @@
   }
   function syncOnlineRanks() {
     if (!ranksSocket) return cfSyncRankings();
-    var resultX = new Promise(function (res) { ranksSyncWaiters.push(res); });
-    if (ranksSyncing) { ranksSyncPending = true; return resultX; }
+    if (ranksSyncing) { ranksSyncPending = true; return new Promise(function (res) { ranksSyncWaiters.push(res); }); }
     ranksSyncing = true;
+    // Only callers waiting on THIS sync resolve when it finishes; callers that arrive
+    // mid-sync wait for the follow-up sync (their waiters stay queued in ranksSyncWaiters).
+    var batchX = ranksSyncWaiters.splice(0, ranksSyncWaiters.length);
+    var resultX = new Promise(function (res) { batchX.push(res); });
     var done = function () {
       ranksSyncing = false;
-      var ws = ranksSyncWaiters.splice(0, ranksSyncWaiters.length);
-      ws.forEach(function (r) { try { r(ranksOnline); } catch (e) {} });
+      batchX.forEach(function (r) { try { r(ranksOnline); } catch (e) {} });
       if (ranksSyncPending) { ranksSyncPending = false; syncOnlineRanks(); }
     };
     var sendIt = function () {
@@ -2460,6 +2464,7 @@
     if (!RANKINGS_API_URL) return Promise.resolve(false);
     if (cfSyncing) { cfSyncPending = true; return new Promise(function (res) { cfSyncWaiters.push(res); }); }
     cfSyncing = true;
+    var syncOkX = false;
     var fetchPromise;
     try {
       fetchPromise = fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/sync", {
@@ -2468,7 +2473,7 @@
         body: JSON.stringify(buildOnlineSnapshot())
       })
         .then(function (r) { if (!r.ok) throw new Error("rankings api " + r.status); return r.json(); })
-        .then(function (payload) { ranksOnline = true; updateRankNote(); applyOnlinePlayers(payload); })
+        .then(function (payload) { syncOkX = true; ranksOnline = true; updateRankNote(); applyOnlinePlayers(payload); })
         .catch(function () {});
     } catch (e) { fetchPromise = Promise.resolve(); }
     return fetchPromise.then(function () {
@@ -2478,9 +2483,9 @@
         cfSyncPending = false;
         cfSyncRankings().then(function (v) { ws.forEach(function (r) { try { r(v); } catch (e) {} }); });
       } else {
-        ws.forEach(function (r) { try { r(ranksOnline); } catch (e) {} });
+        ws.forEach(function (r) { try { r(syncOkX); } catch (e) {} });
       }
-      return ranksOnline;
+      return syncOkX;
     });
   }
   function cfFetchRankings() {
@@ -2650,7 +2655,7 @@
       if (onPh) return onPh;
       // A photo stored on THIS device only ever shows for yourself; other players' photos come from the online rankings.
       if (kk !== me) return "";
-      try { var mm = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); return mm[(nm || "").trim().toLowerCase()] || ""; } catch (e) { return ""; }
+      try { var mm = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); return validLocalPhoto(mm[(nm || "").trim().toLowerCase()]); } catch (e) { return ""; }
     }
 
     // Top 3 podium banners (displayed 2nd · 1st · 3rd; missing slots stay as invisible placeholders).
@@ -2802,18 +2807,20 @@
         var mapX = {};
         try { mapX = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); } catch (err0) { mapX = {}; }
         mapX[podPhotoTarget.trim().toLowerCase()] = dataX;
-        try { localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); }
+        var savedX = false;
+        try { localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); savedX = true; }
         catch (err2) {
-          try { mapX[podPhotoTarget.trim().toLowerCase()] = makePhotoX(96, 0.75); localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); } catch (err3) {}
+          try { mapX[podPhotoTarget.trim().toLowerCase()] = makePhotoX(96, 0.75); localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); savedX = true; } catch (err3) {}
         }
+        if (!savedX) { failPhotoX(); return; }
         setPhotoProgress(55, "Uploading to online rankings…", "");
         renderRanks();
         startPhotoProgressCreep();
         var syncDoneX = null;
         try { syncDoneX = syncOnlineRanks(); } catch (e) { syncDoneX = null; }
         Promise.race([Promise.resolve(syncDoneX), new Promise(function (res) { setTimeout(res, 15000); })])
-          .then(function () {
-            if (ranksOnline) finishPhotoProgress(true, "Done — photo shared online");
+          .then(function (syncOkV) {
+            if (syncOkV === true) finishPhotoProgress(true, "Done — photo shared online");
             else finishPhotoProgress(true, "Saved on this device");
           })
           .catch(function () { finishPhotoProgress(true, "Saved on this device"); });
