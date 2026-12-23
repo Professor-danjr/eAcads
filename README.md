@@ -25,3 +25,6 @@ Beginner / Intermediate / Expert levels, optional timer, numpad answering, and a
 - No build step and no environment variables are needed — Vercel serves `index.html` directly.
 - Game records are stored per-browser (localStorage) on the Vercel domain, so they start fresh there.
 - To update the site later: edit `index.html`, commit/push to GitHub, and Vercel redeploys automatically.
+
+## Online rankings note
+The shared online Leaderboard uses the Perchance server plugin, so it works on the Perchance page (perchance.org/math-dnsft) after the generator is saved in the editor. This standalone Vercel copy is static and has no server: rankings there are per-device (localStorage). Names and scores sync to the online rankings only from the Perchance page.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>eAcads — Math, English, History & Science Practice</title>
+<title>eAcads — Math, English, History &amp; Science Practice</title>
 <meta name="description" content="Master Addition, Subtraction, Multiplication, Division, and Percentage with fun card-based practice quizzes, levels, streaks, and stars.">
 <link rel="icon" href="https://user.uploads.dev/file/cdd70aba395ef7ad12d2aa071e9fb9ba.png">
 <style>
@@ -1075,7 +1075,7 @@
     </div>
 
     <div class="records-footer-row">
-      <div class="save-note">Records are saved only in this browser (localStorage),<br>rankings are made from these saved results on this device.</div>
+      <div class="save-note" id="rankSaveNote">Online rankings: names and scores are shared, and everyone who opens this page can see them. Delete All clears this device only.</div>
       <button type="button" class="clear-btn hidden" id="clearRecordsBtn">Delete All</button>
     </div>
   </div>
@@ -1240,6 +1240,7 @@
     </div>
   </div>
 </div>
+
 
 <script>
 (function () {
@@ -2086,6 +2087,7 @@
     var records = loadRecords();
     records.unshift(record);
     saveRecords(records);
+    queueOnlineSync();
 
     // Result is NOT shown in the popup — close it and go straight to the Leaderboard page.
     highlightRecordId = record.id;
@@ -2169,6 +2171,7 @@
     lessonView.classList.add("hidden");
     ranksView.classList.remove("hidden");
     renderRanks();
+    syncOnlineRanks();
     // Auto-scroll to your own row when you rank 4th or lower (the .you row only exists in the list then).
     // In the Top 3 you are on the podium at the top — no scrolling needed.
     var youRow = document.querySelector("#ranksList .rank-row2.you");
@@ -2242,6 +2245,162 @@
     if (eEl) eEl.textContent = eng ? "Average: " + eng.score + "% • " + eng.doneCount + "/" + eng.totalLessons + " finished" : "";
   }
 
+  // ---------- Online rankings (shared server) ----------
+  // Scores sync to the generator's server plugin so the Leaderboard shows players
+  // from every device. Falls back to device-local rankings when the server is
+  // unreachable (offline, or the static Vercel copy which has no server).
+  var ranksSocket = null, ranksOnline = false, ranksRetry = 0;
+  var onlinePlayers = null, onlineTotalPlayers = 0;
+  var ranksSyncing = false, ranksSyncPending = false, ranksSyncTimer = null;
+  var RANKINGS_API_URL = "https://eacads.dansoftware.workers.dev"; // Cloudflare Worker URL for the static (Vercel) copy; set after deploy (see src/cloudflare/README.md)
+  var cfSyncing = false, ranksCfTimer = null;
+  function ranksSocketAvailable() {
+    try { return typeof root !== "undefined" && !!root && typeof root.createServerSocket === "function"; } catch (e) { return false; }
+  }
+  function updateRankNote() {
+    var el = document.getElementById("rankSaveNote");
+    if (!el) return;
+    el.textContent = ranksOnline
+      ? "Online rankings: names and scores are shared, and everyone who opens this page can see them. Delete All clears this device only."
+      : "Rankings on this device only right now. Online rankings connect automatically when available.";
+  }
+  function buildOnlineSnapshot() {
+    var byKey = {}, order = [];
+    function ensureP(name, key) {
+      var k = key || (name || "").trim().toLowerCase();
+      if (!k) return null;
+      var p = byKey[k];
+      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, stars: 0, score: 0, best: 0, eng: {}, stories: {} }; order.push(k); }
+      if (name) p.name = name;
+      return p;
+    }
+    var records = loadRecords();
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      var p = ensureP(r.name);
+      if (!p) continue;
+      p.name = r.name;
+      p.sessions++;
+      if ((r.timeLimitSec || 0) > 0) { p.timedTotal += r.total || 0; p.timedCorrect += r.correct || 0; }
+      p.stars += r.stars || 0;
+      p.score += r.score || 0;
+      if ((r.pct || 0) > p.best) p.best = r.pct;
+    }
+    var all = loadEngAll();
+    for (var bk in (all.byName || {})) {
+      if (!Object.prototype.hasOwnProperty.call(all.byName, bk)) continue;
+      var prog = all.byName[bk];
+      var pp = ensureP(bk === "__device" ? "Guest Player" : bk, bk);
+      if (!pp) continue;
+      for (var id in prog) { if (prog[id] && prog[id].done) pp.eng[id] = prog[id].best || 0; }
+    }
+    var curName = savedName();
+    var curKey = curName.trim().toLowerCase();
+    var guestP = null;
+    if (curKey) {
+      var meP = ensureP(curName, curKey);
+      var dev = all.device || {};
+      for (var did in dev) { if (dev[did] && dev[did].done) meP.eng[did] = Math.max(meP.eng[did] || 0, dev[did].best || 0); }
+    } else if (Object.keys(all.device || {}).length) {
+      guestP = ensureP("Guest Player", "__device");
+      for (var did2 in all.device) { if (all.device[did2] && all.device[did2].done) guestP.eng[did2] = all.device[did2].best || 0; }
+    }
+    var sProg = {};
+    try { sProg = JSON.parse(localStorage.getItem("mathmaster_english_stories") || "{}") || {}; } catch (e) { sProg = {}; }
+    var storyKeys = Object.keys(sProg).filter(function (sid) { return sProg[sid] && sProg[sid].done; });
+    if (storyKeys.length) {
+      var sp = curKey ? ensureP(curName, curKey) : (guestP || ensureP("Guest Player", "__device"));
+      for (var j = 0; j < storyKeys.length; j++) sp.stories[storyKeys[j]] = sProg[storyKeys[j]].best || 0;
+    }
+    return { players: order.map(function (k) { return byKey[k]; }) };
+  }
+  function applyOnlinePlayers(payload) {
+    if (!payload || !payload.players) return;
+    onlinePlayers = payload.players;
+    onlineTotalPlayers = payload.total || payload.players.length;
+    if (!ranksView.classList.contains("hidden")) renderRanks();
+  }
+  function syncOnlineRanks() {
+    if (!ranksSocket) { cfSyncRankings(); return; }
+    if (ranksSyncing) { ranksSyncPending = true; return; }
+    ranksSyncing = true;
+    var done = function () {
+      ranksSyncing = false;
+      if (ranksSyncPending) { ranksSyncPending = false; syncOnlineRanks(); }
+    };
+    var sendIt = function () {
+      try {
+        ranksSocket.rpc.syncPlayers(JSON.stringify(buildOnlineSnapshot())).then(function (reply) {
+          try { applyOnlinePlayers(JSON.parse(reply)); } catch (e) {}
+          done();
+        }).catch(function () { done(); });
+      } catch (e) { done(); }
+    };
+    if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(sendIt).catch(function () { done(); });
+    else sendIt();
+  }
+  function queueOnlineSync() {
+    if (!ranksSocket) return;
+    if (ranksSyncTimer) clearTimeout(ranksSyncTimer);
+    ranksSyncTimer = setTimeout(function () { ranksSyncTimer = null; syncOnlineRanks(); }, 300);
+  }
+  function cfSyncRankings() {
+    if (!RANKINGS_API_URL || cfSyncing) return;
+    cfSyncing = true;
+    try {
+      fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildOnlineSnapshot())
+      })
+        .then(function (r) { if (!r.ok) throw new Error("rankings api " + r.status); return r.json(); })
+        .then(function (payload) { ranksOnline = true; updateRankNote(); applyOnlinePlayers(payload); })
+        .catch(function () {})
+        .then(function () { cfSyncing = false; });
+    } catch (e) { cfSyncing = false; }
+  }
+  function cfFetchRankings() {
+    if (!RANKINGS_API_URL) return;
+    try {
+      fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/rankings")
+        .then(function (r) { if (!r.ok) throw new Error("rankings api " + r.status); return r.json(); })
+        .then(function (payload) { ranksOnline = true; updateRankNote(); applyOnlinePlayers(payload); })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  function connectOnlineRanks() {
+    if (ranksSocket) return;
+    if (!ranksSocketAvailable()) {
+      updateRankNote();
+      if (RANKINGS_API_URL) {
+        cfFetchRankings();
+        if (!ranksCfTimer) ranksCfTimer = setInterval(function () { if (!ranksView.classList.contains("hidden")) cfFetchRankings(); }, 30000);
+      }
+      return;
+    }
+    try { ranksSocket = root.createServerSocket(); } catch (e) { ranksSocket = null; updateRankNote(); return; }
+    ranksSocket.addEventListener("open", function () {
+      ranksRetry = 0;
+      ranksOnline = true;
+      updateRankNote();
+      syncOnlineRanks();
+    });
+    ranksSocket.addEventListener("message", function (ev) {
+      try { applyOnlinePlayers(JSON.parse(ev.data)); } catch (e) {}
+    });
+    ranksSocket.addEventListener("close", function (ev) {
+      ranksSocket = null;
+      ranksOnline = false;
+      updateRankNote();
+      var code = ev && ev.code;
+      if (code !== 4403 && code !== 4429 && ranksRetry < 5) {
+        ranksRetry++;
+        setTimeout(connectOnlineRanks, Math.min(30000, 1000 * ranksRetry * ranksRetry));
+      }
+    });
+  }
+
   function renderRanks() {
     var records = loadRecords();
     var listEl = document.getElementById("ranksList");
@@ -2303,14 +2462,52 @@
         players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, stars: 0, score: 0, best: 0, mathGrade: null, engScore: guestEng.score, overall: guestEng.score, avg: guestEng.score });
       }
     }
+    // Merge shared-server (online) players with the device-local list by player key.
+    // For a player in both, the entry with more sessions wins (a just-finished game
+    // may not have synced yet; the server copy may be newer than this device's).
+    if (onlinePlayers && onlinePlayers.length) {
+      function normOp(op) {
+        return {
+          name: op.name || "?", key: op.key || String(op.name || "").toLowerCase(),
+          sessions: op.sessions || 0, total: op.total || 0, correct: op.correct || 0,
+          stars: op.stars || 0, score: op.score || 0, best: op.best || 0,
+          mathGrade: ("mathGrade" in op ? op.mathGrade : null),
+          engScore: ("engScore" in op ? op.engScore : null),
+          overall: ("overall" in op ? op.overall : null),
+          avg: ("avg" in op ? op.avg : 60)
+        };
+      }
+      var onByKey = {};
+      onlinePlayers.forEach(function (op) { onByKey[op.key || String(op.name || "").toLowerCase()] = op; });
+      var mergedPlayers = [], seenKeys = {};
+      players.forEach(function (lp) {
+        var op = onByKey[lp.key];
+        if (op && (op.sessions || 0) > (lp.sessions || 0)) mergedPlayers.push(normOp(op));
+        else mergedPlayers.push(lp);
+        seenKeys[lp.key] = true;
+      });
+      onlinePlayers.forEach(function (op) {
+        var k2 = op.key || String(op.name || "").toLowerCase();
+        if (!seenKeys[k2]) { mergedPlayers.push(normOp(op)); seenKeys[k2] = true; }
+      });
+      players = mergedPlayers;
+    }
     players.sort(function (a, b) {
       var ao = a.overall === null ? -1 : a.overall, bo = b.overall === null ? -1 : b.overall;
       return (bo - ao) || (b.correct - a.correct) || (b.sessions - a.sessions) || a.name.localeCompare(b.name);
     });
 
-    document.getElementById("rankStatPlayers").textContent = players.length;
-    document.getElementById("rankStatGames").textContent = records.length;
-    document.getElementById("rankStatQuestions").textContent = totalQAll;
+    if (onlinePlayers && onlinePlayers.length) {
+      var gAll = 0, qAll = 0;
+      players.forEach(function (pp3) { gAll += pp3.sessions || 0; qAll += pp3.total || 0; });
+      document.getElementById("rankStatPlayers").textContent = Math.max(players.length, onlineTotalPlayers || 0);
+      document.getElementById("rankStatGames").textContent = gAll;
+      document.getElementById("rankStatQuestions").textContent = qAll;
+    } else {
+      document.getElementById("rankStatPlayers").textContent = players.length;
+      document.getElementById("rankStatGames").textContent = records.length;
+      document.getElementById("rankStatQuestions").textContent = totalQAll;
+    }
 
     if (!players.length) {
       listEl.innerHTML = "";
@@ -3160,6 +3357,7 @@
       prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts };
       saveEngProgress(prog);
     }
+    queueOnlineSync();
     var msg = pct >= 90 ? (isStory ? "Excellent! You understood the story well. 🎉" : "Excellent! You mastered this lesson. 🎉") : pct >= 70 ? (isStory ? "Great job! You followed the story nicely." : "Great job! You understand the lesson well.") : pct >= 50 ? (isStory ? "Good try! Read the story again, then retake the questionnaire." : "Good try! Review the examples again, then retake the Quick Check.") : (isStory ? "Keep practicing. Read the story once more and try again. You can do it!" : "Keep practicing. Read the lecture once more and try again. You can do it!");
     document.getElementById("practiceBox").classList.add("hidden");
     var res = document.getElementById("lessonResult");
@@ -3185,19 +3383,8 @@
 
   refreshHomeStats();
   refreshSubjectAverages();
+  connectOnlineRanks();
 })();
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
 </body>
 </html>
