@@ -4,7 +4,7 @@
 
 var ENG_IDS = ["pos", "sva", "articles", "plurals", "compare", "sentences", "greetings", "polite-requests", "conversations", "formal-speaking"];
 var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river", "lost-kitten", "wooden-boat"];
-var HIST_IDS = ["geography", "ancient", "magellan", "spanish-era", "propaganda", "revolution", "independence", "heroes"];
+var HIST_IDS = ["geography", "ancient", "barangay", "magellan", "spanish-era", "revolts", "propaganda", "revolution", "american-era", "wwii", "independence", "presidents", "heroes", "more-heroes", "women-heroes", "symbols", "culture", "heritage-sites", "timeline"];
 var MAX_PLAYERS = 5000;
 var MAX_SYNC_PLAYERS = 200;
 var MAX_RETURN = 500;
