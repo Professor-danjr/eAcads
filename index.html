@@ -564,6 +564,14 @@
   }
   .ranks-section-title { font-size: 20px; font-weight: 900; margin: 26px 0 2px; letter-spacing: -.01em; }
   .ranks-section-sub { color: #64748b; font-size: 13.5px; margin: 0 0 10px; line-height: 1.5; }
+  /* Season countdown — Days / Hours / Minutes / Seconds until the leaderboard resets */
+  .season-countdown { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 16px 12px; margin: 0 0 16px; box-shadow: 0 4px 14px rgba(15,23,42,.05); }
+  .season-countdown-label { text-align: center; font-size: 12px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #64748b; }
+  .season-units { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 520px; margin: 10px auto 0; }
+  .season-unit { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 2px 7px; text-align: center; }
+  .season-num { display: block; font-size: 26px; font-weight: 900; line-height: 1; color: #1e293b; font-variant-numeric: tabular-nums; }
+  .season-lab { display: block; margin-top: 4px; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; }
+  .season-countdown-note { text-align: center; margin-top: 9px; font-size: 12.5px; font-weight: 600; color: #64748b; }
   /* Collapsible section styles — reserved for when Your Records gets its new spot */
   .collapse-head {
     display: flex; align-items: center; justify-content: space-between; width: 100%;
@@ -763,6 +771,7 @@
 </style>
 </head>
 <body>
+
 <div class="wrap">
   <!-- ======= TOP BAR ======= -->
   <div class="topbar">
@@ -1057,6 +1066,17 @@
       </div>
     </div>
 
+    <div class="season-countdown" id="seasonCountdown">
+      <div class="season-countdown-label">Season resets in</div>
+      <div class="season-units">
+        <div class="season-unit"><span class="season-num" id="seasonDays">--</span><span class="season-lab">Days</span></div>
+        <div class="season-unit"><span class="season-num" id="seasonHours">--</span><span class="season-lab">Hours</span></div>
+        <div class="season-unit"><span class="season-num" id="seasonMinutes">--</span><span class="season-lab">Minutes</span></div>
+        <div class="season-unit"><span class="season-num" id="seasonSeconds">--</span><span class="season-lab">Seconds</span></div>
+      </div>
+      <div class="season-countdown-note" id="seasonResetNote"></div>
+    </div>
+
     <div class="records-stats">
       <div class="result-box"><div class="v" id="rankStatPlayers">0</div><div class="l">Players</div></div>
       <div class="result-box"><div class="v" id="rankStatGames">0</div><div class="l">Games Played</div></div>
@@ -1240,7 +1260,6 @@
   </div>
 </div>
 
-
 <script>
 (function () {
   // ---------- Config ----------
@@ -1392,6 +1411,38 @@
         localStorage.setItem("mathmaster_season_start", cur);
       } catch (e) {}
     }
+  }
+
+  // ---------- Season countdown (Days / Hours / Minutes / Seconds) ----------
+  var seasonCountdownTimer = null;
+  var seasonCountdownSeenStart = null;
+  function seasonNextResetMs(now) {
+    return seasonStartMs(now) + SEASON_LENGTH_MS;
+  }
+  function seasonPad2(n) { return (n < 10 ? "0" : "") + n; }
+  function updateSeasonCountdown() {
+    var daysEl = document.getElementById("seasonDays");
+    if (!daysEl) return;
+    var now = Date.now();
+    var curStart = seasonStartMs(now);
+    if (seasonCountdownSeenStart === null) seasonCountdownSeenStart = curStart;
+    if (curStart !== seasonCountdownSeenStart) {
+      seasonCountdownSeenStart = curStart;
+      checkSeasonRollover();
+      if (ranksView && !ranksView.classList.contains("hidden")) renderRanks();
+    }
+    var nextReset = seasonNextResetMs(now);
+    var diff = Math.max(0, nextReset - now);
+    daysEl.textContent = String(Math.floor(diff / 86400000));
+    document.getElementById("seasonHours").textContent = seasonPad2(Math.floor(diff / 3600000) % 24);
+    document.getElementById("seasonMinutes").textContent = seasonPad2(Math.floor(diff / 60000) % 60);
+    document.getElementById("seasonSeconds").textContent = seasonPad2(Math.floor(diff / 1000) % 60);
+    var noteEl = document.getElementById("seasonResetNote");
+    if (noteEl) noteEl.textContent = "Next reset: " + new Date(nextReset).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + " — the leaderboard returns to zero until the next game is played.";
+  }
+  function startSeasonCountdown() {
+    updateSeasonCountdown();
+    if (!seasonCountdownTimer) seasonCountdownTimer = setInterval(updateSeasonCountdown, 1000);
   }
 
   // ---------- Level progression (per player name) ----------
@@ -2190,6 +2241,7 @@
     englishView.classList.add("hidden");
     lessonView.classList.add("hidden");
     ranksView.classList.remove("hidden");
+    updateSeasonCountdown();
     renderRanks();
     syncOnlineRanks();
     // Auto-scroll to your own row when you rank 4th or lower (the .you row only exists in the list then).
@@ -3371,6 +3423,7 @@
   document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); showEnglish(); });
 
   checkSeasonRollover();
+  startSeasonCountdown();
   refreshHomeStats();
   refreshSubjectAverages();
   connectOnlineRanks();
