@@ -572,6 +572,15 @@
   .season-num { display: block; font-size: 26px; font-weight: 900; line-height: 1; color: #1e293b; font-variant-numeric: tabular-nums; }
   .season-lab { display: block; margin-top: 4px; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; }
   .season-countdown-note { text-align: center; margin-top: 9px; font-size: 12.5px; font-weight: 600; color: #64748b; }
+  /* Photo upload progress — small floating card while a profile photo uploads */
+  .photo-progress { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 900; width: min(360px, calc(100% - 32px)); background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 12px 32px rgba(15,23,42,.18); padding: 13px 16px 12px; }
+  .photo-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .photo-progress-label { font-size: 13.5px; font-weight: 800; color: #1e293b; }
+  .photo-progress-pct { font-size: 13px; font-weight: 900; color: #7c3aed; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .photo-progress-track { margin-top: 9px; height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .photo-progress-fill { height: 100%; width: 0%; background: #7c3aed; border-radius: 999px; transition: width .3s ease; }
+  .photo-progress-fill.done { background: #16a34a; }
+  .photo-progress-fill.error { background: #dc2626; }
   /* Collapsible section styles — reserved for when Your Records gets its new spot */
   .collapse-head {
     display: flex; align-items: center; justify-content: space-between; width: 100%;
@@ -1085,6 +1094,10 @@
 
     <div id="topPodium" class="podium hidden"></div>
     <input type="file" id="podPhotoInput" accept="image/*" hidden>
+    <div class="photo-progress hidden" id="photoProgress" role="progressbar" aria-label="Photo upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="photo-progress-head"><span class="photo-progress-label" id="photoProgressLabel">Uploading photo…</span><span class="photo-progress-pct" id="photoProgressPct">0%</span></div>
+      <div class="photo-progress-track"><div class="photo-progress-fill" id="photoProgressFill"></div></div>
+    </div>
 
     <div id="ranksList" class="record-list"></div>
 
@@ -2323,9 +2336,9 @@
   // unreachable (offline, or the static Vercel copy which has no server).
   var ranksSocket = null, ranksOnline = false, ranksRetry = 0;
   var onlinePlayers = null, onlineTotalPlayers = 0;
-  var ranksSyncing = false, ranksSyncPending = false, ranksSyncTimer = null;
+  var ranksSyncing = false, ranksSyncPending = false, ranksSyncTimer = null, ranksSyncWaiters = [];
   var RANKINGS_API_URL = "https://eacads.dansoftware.workers.dev"; // Cloudflare Worker URL for the static (Vercel) copy; set after deploy (see src/cloudflare/README.md)
-  var cfSyncing = false, ranksCfTimer = null;
+  var cfSyncing = false, cfSyncPending = false, cfSyncWaiters = [], ranksCfTimer = null;
   function ranksSocketAvailable() {
     try { return typeof root !== "undefined" && !!root && typeof root.createServerSocket === "function"; } catch (e) { return false; }
   }
@@ -2395,8 +2408,9 @@
       var sp = curKey ? ensureP(curName, curKey) : (guestP || ensureP("Guest Player", "__device"));
       for (var j = 0; j < storyKeys.length; j++) sp.stories[storyKeys[j]] = sProg[storyKeys[j]].best || 0;
     }
-    // Attach this device's profile photos so other players can see them online.
-    // Current player first; total photo budget keeps the sync payload small.
+    // Attach this device's profile photo for YOURSELF only, so it shows in the online
+    // rankings. (Another player's photo is only ever sent from their own device/name.)
+    // Total photo budget keeps the sync payload small.
     var photoMap = localPhotoMap();
     var photoBudget = 150000;
     function attachPhotoX(kx) {
@@ -2405,8 +2419,7 @@
       var phx = validLocalPhoto(photoMap[kx] || photoMap[(px.name || "").trim().toLowerCase()]);
       if (phx && phx.length <= photoBudget) { px.photo = phx; photoBudget -= phx.length; }
     }
-    if (curKey) attachPhotoX(curKey);
-    order.forEach(attachPhotoX);
+    attachPhotoX(curKey || "__device");
     return { players: order.map(function (k) { return byKey[k]; }) };
   }
   function applyOnlinePlayers(payload) {
@@ -2416,11 +2429,14 @@
     if (!ranksView.classList.contains("hidden")) renderRanks();
   }
   function syncOnlineRanks() {
-    if (!ranksSocket) { cfSyncRankings(); return; }
-    if (ranksSyncing) { ranksSyncPending = true; return; }
+    if (!ranksSocket) return cfSyncRankings();
+    var resultX = new Promise(function (res) { ranksSyncWaiters.push(res); });
+    if (ranksSyncing) { ranksSyncPending = true; return resultX; }
     ranksSyncing = true;
     var done = function () {
       ranksSyncing = false;
+      var ws = ranksSyncWaiters.splice(0, ranksSyncWaiters.length);
+      ws.forEach(function (r) { try { r(ranksOnline); } catch (e) {} });
       if (ranksSyncPending) { ranksSyncPending = false; syncOnlineRanks(); }
     };
     var sendIt = function () {
@@ -2433,6 +2449,7 @@
     };
     if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(sendIt).catch(function () { done(); });
     else sendIt();
+    return resultX;
   }
   function queueOnlineSync() {
     if (!ranksSocket) return;
@@ -2440,19 +2457,31 @@
     ranksSyncTimer = setTimeout(function () { ranksSyncTimer = null; syncOnlineRanks(); }, 300);
   }
   function cfSyncRankings() {
-    if (!RANKINGS_API_URL || cfSyncing) return;
+    if (!RANKINGS_API_URL) return Promise.resolve(false);
+    if (cfSyncing) { cfSyncPending = true; return new Promise(function (res) { cfSyncWaiters.push(res); }); }
     cfSyncing = true;
+    var fetchPromise;
     try {
-      fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/sync", {
+      fetchPromise = fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(buildOnlineSnapshot())
       })
         .then(function (r) { if (!r.ok) throw new Error("rankings api " + r.status); return r.json(); })
         .then(function (payload) { ranksOnline = true; updateRankNote(); applyOnlinePlayers(payload); })
-        .catch(function () {})
-        .then(function () { cfSyncing = false; });
-    } catch (e) { cfSyncing = false; }
+        .catch(function () {});
+    } catch (e) { fetchPromise = Promise.resolve(); }
+    return fetchPromise.then(function () {
+      cfSyncing = false;
+      var ws = cfSyncWaiters.splice(0, cfSyncWaiters.length);
+      if (cfSyncPending) {
+        cfSyncPending = false;
+        cfSyncRankings().then(function (v) { ws.forEach(function (r) { try { r(v); } catch (e) {} }); });
+      } else {
+        ws.forEach(function (r) { try { r(ranksOnline); } catch (e) {} });
+      }
+      return ranksOnline;
+    });
   }
   function cfFetchRankings() {
     if (!RANKINGS_API_URL) return;
@@ -2616,8 +2645,11 @@
 
     function photoFor(pp2) {
       var nm = (pp2 && typeof pp2 === "object") ? (pp2.name || "") : (pp2 || "");
+      var kk = (pp2 && typeof pp2 === "object") ? (pp2.key || nm.trim().toLowerCase()) : nm.trim().toLowerCase();
       var onPh = (pp2 && typeof pp2 === "object") ? validLocalPhoto(pp2.photo) : "";
       if (onPh) return onPh;
+      // A photo stored on THIS device only ever shows for yourself; other players' photos come from the online rankings.
+      if (kk !== me) return "";
       try { var mm = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); return mm[(nm || "").trim().toLowerCase()] || ""; } catch (e) { return ""; }
     }
 
@@ -2625,13 +2657,15 @@
     function podBanner(pp, prank) {
       var pIsMe = pp.key === me;
       var phB = photoFor(pp);
+      var avatarInnerX = phB ? '<img src="' + phB + '" alt="">' : '<span class="pod-initial">' + escapeHtml((pp.name || "?").charAt(0).toUpperCase()) + "</span>";
+      // Only your own avatar is tappable (add/change your photo). Other players' avatars are display-only.
+      var avatarHtmlX = pIsMe
+        ? '<button type="button" class="pod-avatar pod-avatar-btn' + (phB ? " has-photo" : "") + '" data-pname="' + encodeURIComponent(pp.name || "") + '" title="' + (phB ? "Change photo" : "Add photo") + '" aria-label="' + (phB ? "Change photo" : "Add photo") + '" style="background:' + avatarColor(pp.name || "") + '">' + avatarInnerX + '<span class="pod-add' + (phB ? " corner" : "") + '"><span>+</span></span></button>'
+        : '<div class="pod-avatar pod-avatar-static" aria-label="' + escapeHtml(pp.name || "") + '" style="background:' + avatarColor(pp.name || "") + ';cursor:default">' + avatarInnerX + "</div>";
       return '<div class="pod-wrap pw-' + prank + '">' +
         '<div class="pod-num">' + prank + "</div>" +
         '<div class="pod-banner">' + (pIsMe ? '<div class="pod-you you-badge">YOU</div>' : "") +
-          '<button type="button" class="pod-avatar pod-avatar-btn' + (phB ? " has-photo" : "") + '" data-pname="' + encodeURIComponent(pp.name || "") + '" title="' + (phB ? "Change photo" : "Add photo") + '" aria-label="' + (phB ? "Change photo" : "Add photo") + '" style="background:' + avatarColor(pp.name || "") + '">' +
-            (phB ? '<img src="' + phB + '" alt="">' : '<span class="pod-initial">' + escapeHtml((pp.name || "?").charAt(0).toUpperCase()) + "</span>") +
-            '<span class="pod-add' + (phB ? " corner" : "") + '"><span>+</span></span>' +
-          "</button>" +
+          avatarHtmlX +
           '<div class="pod-name">' + escapeHtml(pp.name || "") + "</div>" +
           '<div class="pod-score">' + pp.score + "</div>" +
           '<div class="pod-score-l">Points</div>' +
@@ -2680,22 +2714,75 @@
     listEl.innerHTML = html || '<div class="pod-more-note">More players will join the rankings as games are played.</div>';
   }
 
-  // Podium photo upload — tap a podium avatar box (+ button) to add/change that player's photo (saved on this device).
+  // Podium photo upload — tap YOUR podium avatar box (+ button) to add/change your own photo.
+  // Shows the floating #photoProgress card while the photo is prepared and synced online.
+  var podPhotoUploading = false;
+  var photoProgressPct = 0;
+  var photoProgressHideTimer = null;
+  var photoProgressCreepTimer = null;
+  function setPhotoProgress(pct, label, state) {
+    var box = document.getElementById("photoProgress");
+    if (!box) return;
+    photoProgressPct = Math.max(0, Math.min(100, Math.round(pct)));
+    box.classList.remove("hidden");
+    box.setAttribute("aria-valuenow", String(photoProgressPct));
+    var fillEl = document.getElementById("photoProgressFill");
+    fillEl.style.width = photoProgressPct + "%";
+    fillEl.className = "photo-progress-fill" + (state === "error" ? " error" : state === "done" ? " done" : "");
+    if (label) document.getElementById("photoProgressLabel").textContent = label;
+    document.getElementById("photoProgressPct").textContent = photoProgressPct + "%";
+  }
+  function showPhotoProgress(pct, label) {
+    if (photoProgressHideTimer) { clearTimeout(photoProgressHideTimer); photoProgressHideTimer = null; }
+    setPhotoProgress(pct, label, "");
+  }
+  function hidePhotoProgressSoon(ms) {
+    if (photoProgressHideTimer) clearTimeout(photoProgressHideTimer);
+    photoProgressHideTimer = setTimeout(function () {
+      var box = document.getElementById("photoProgress");
+      if (box) box.classList.add("hidden");
+      photoProgressPct = 0;
+    }, ms || 1600);
+  }
+  function stopPhotoProgressCreep() {
+    if (photoProgressCreepTimer) { clearInterval(photoProgressCreepTimer); photoProgressCreepTimer = null; }
+  }
+  function startPhotoProgressCreep() {
+    stopPhotoProgressCreep();
+    photoProgressCreepTimer = setInterval(function () {
+      if (photoProgressPct < 90) setPhotoProgress(Math.min(90, photoProgressPct + 4), "Uploading to online rankings…", "");
+    }, 200);
+  }
+  function finishPhotoProgress(ok, label) {
+    stopPhotoProgressCreep();
+    setPhotoProgress(100, label, ok ? "done" : "error");
+    podPhotoUploading = false;
+    hidePhotoProgressSoon(ok ? 1600 : 2600);
+  }
   var podPhotoInputEl = document.getElementById("podPhotoInput");
   var podPhotoTarget = "";
   document.getElementById("topPodium").addEventListener("click", function (e) {
     var btnEl = e.target.closest ? e.target.closest(".pod-avatar-btn") : null;
-    if (!btnEl) return;
+    if (!btnEl || podPhotoUploading) return;
     podPhotoTarget = decodeURIComponent(btnEl.dataset.pname || "");
+    var tgtKey = podPhotoTarget.trim().toLowerCase();
+    var myKey = (savedName() || "").trim().toLowerCase() || "__device";
+    if (tgtKey !== myKey && !(myKey === "__device" && tgtKey === "guest player")) return;
     podPhotoInputEl.value = "";
     podPhotoInputEl.click();
   });
   podPhotoInputEl.addEventListener("change", function () {
     var fileX = podPhotoInputEl.files && podPhotoInputEl.files[0];
-    if (!fileX || !podPhotoTarget) return;
+    if (!fileX || !podPhotoTarget || podPhotoUploading) return;
+    podPhotoUploading = true;
+    showPhotoProgress(5, "Preparing photo…");
+    function failPhotoX() { finishPhotoProgress(false, "Could not load that photo. Please try another image."); }
     var readerX = new FileReader();
+    readerX.onerror = failPhotoX;
     readerX.onload = function () {
+      setPhotoProgress(25, "Preparing photo…", "");
       var imgX = new Image();
+      imgX.onerror = failPhotoX;
       imgX.onload = function () {
         function makePhotoX(pxSize, quality) {
           var cvX = document.createElement("canvas");
@@ -2711,17 +2798,25 @@
           if (dataX.length > 20000) dataX = makePhotoX(144, 0.8);
           if (dataX.length > 20000) dataX = makePhotoX(96, 0.75);
         } catch (err1) { dataX = ""; }
-        if (dataX) {
-          var mapX = {};
-          try { mapX = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); } catch (err0) { mapX = {}; }
-          mapX[podPhotoTarget.trim().toLowerCase()] = dataX;
-          try { localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); }
-          catch (err2) {
-            try { mapX[podPhotoTarget.trim().toLowerCase()] = makePhotoX(96, 0.75); localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); } catch (err3) {}
-          }
+        if (!dataX) { failPhotoX(); return; }
+        var mapX = {};
+        try { mapX = JSON.parse(localStorage.getItem("mathmaster_photos") || "{}"); } catch (err0) { mapX = {}; }
+        mapX[podPhotoTarget.trim().toLowerCase()] = dataX;
+        try { localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); }
+        catch (err2) {
+          try { mapX[podPhotoTarget.trim().toLowerCase()] = makePhotoX(96, 0.75); localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); } catch (err3) {}
         }
+        setPhotoProgress(55, "Uploading to online rankings…", "");
         renderRanks();
-        syncOnlineRanks(); // share the new profile photo with the online rankings
+        startPhotoProgressCreep();
+        var syncDoneX = null;
+        try { syncDoneX = syncOnlineRanks(); } catch (e) { syncDoneX = null; }
+        Promise.race([Promise.resolve(syncDoneX), new Promise(function (res) { setTimeout(res, 15000); })])
+          .then(function () {
+            if (ranksOnline) finishPhotoProgress(true, "Done — photo shared online");
+            else finishPhotoProgress(true, "Saved on this device");
+          })
+          .catch(function () { finishPhotoProgress(true, "Saved on this device"); });
       };
       imgX.src = readerX.result;
     };
