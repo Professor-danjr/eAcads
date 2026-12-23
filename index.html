@@ -93,6 +93,13 @@
 
   /* ---------- English lessons (lecture + Quick Check practice) ---------- */
   .lesson-meta { font-size: 12.5px; font-weight: 800; opacity: .92; margin: 0 0 12px; }
+  .stories-entry-grid { margin-top: 18px; }
+  .subject-card.stories-entry-card { grid-column: 1 / -1; min-height: 0; }
+  .stories-entry-main { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+  .stories-entry-symbol { margin: 0; flex: none; }
+  .stories-entry-text { min-width: 0; }
+  .stories-entry-text .subject-desc { margin-bottom: 8px; }
+  .stories-entry-card .lesson-meta { margin-bottom: 14px; }
   .lesson-shell { max-width: 760px; margin: 16px auto 34px; background: #fff; border-radius: 26px; box-shadow: 0 16px 40px rgba(15,23,42,.14); padding: 28px 28px 30px; }
   .lec-kicker { display: inline-block; background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; font-size: 11px; font-weight: 900; padding: 4px 12px; border-radius: 999px; }
   .lesson-shell h2 { font-size: 30px; font-weight: 900; letter-spacing: -.02em; color: #1e293b; margin: 12px 0 8px; }
@@ -1058,6 +1065,21 @@
         <div class="mini-sym" style="background:#2563eb">abc</div>
       </div>
     </div>
+    <div class="subject-cards stories-entry-grid">
+      <button type="button" class="subject-card stories-entry-card" id="storiesEntryCard" style="background:linear-gradient(135deg,#db2777,#9333ea)">
+        <span class="subject-tag">Read &amp; Answer</span>
+        <div class="stories-entry-main">
+          <div class="subject-symbol stories-entry-symbol">📖</div>
+          <div class="stories-entry-text">
+            <h3 class="subject-title">Short Stories</h3>
+            <p class="subject-desc">Pick a story, read it, then answer the questionnaire about it.</p>
+            <div class="lesson-meta" id="storiesEntryMeta"></div>
+          </div>
+        </div>
+        <div class="subject-go"><span>Choose a Story</span><span>➜</span></div>
+      </button>
+    </div>
+
     <div class="section-head">
       <div>
         <h2>Choose Your Lesson</h2>
@@ -1066,7 +1088,13 @@
       <div class="pill-stat">Learn → Practice → Master</div>
     </div>
     <div class="subject-cards" id="lessonCards"></div>
+  </div>
 
+  <!-- ======= SHORT STORIES VIEW (pick a story) ======= -->
+  <div id="storiesView" class="hidden">
+    <div class="subjects-back-row">
+      <button type="button" class="back-btn" id="storiesBackBtn">← English</button>
+    </div>
     <div class="section-head" id="storiesHead">
       <div>
         <h2>Short Stories</h2>
@@ -2287,6 +2315,7 @@
     ranksView.classList.add("hidden");
     subjectsView.classList.add("hidden");
     englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
     lessonView.classList.add("hidden");
     homeView.classList.remove("hidden");
     refreshHomeStats();
@@ -2296,6 +2325,7 @@
     ranksView.classList.add("hidden");
     homeView.classList.add("hidden");
     englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
     lessonView.classList.add("hidden");
     subjectsView.classList.remove("hidden");
     refreshHomeStats();
@@ -2312,6 +2342,7 @@
     homeView.classList.add("hidden");
     subjectsView.classList.add("hidden");
     englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
     lessonView.classList.add("hidden");
     ranksView.classList.remove("hidden");
     updateSeasonCountdown();
@@ -3155,6 +3186,7 @@
   ];
 
   var englishView = document.getElementById("englishView");
+  var storiesView = document.getElementById("storiesView");
   var lessonView = document.getElementById("lessonView");
   var lesCur = null, lesIdx = 0, lesScore = 0;
 
@@ -3162,9 +3194,20 @@
     subjectsView.classList.add("hidden");
     homeView.classList.add("hidden");
     ranksView.classList.add("hidden");
+    storiesView.classList.add("hidden");
     lessonView.classList.add("hidden");
     englishView.classList.remove("hidden");
     renderEnglishLessons();
+    renderStories();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function showStories() {
+    subjectsView.classList.add("hidden");
+    homeView.classList.add("hidden");
+    ranksView.classList.add("hidden");
+    englishView.classList.add("hidden");
+    lessonView.classList.add("hidden");
+    storiesView.classList.remove("hidden");
     renderStories();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -3173,6 +3216,7 @@
     homeView.classList.add("hidden");
     ranksView.classList.add("hidden");
     englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
     lessonView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -3276,9 +3320,11 @@
   function renderStories() {
     var prog = loadStoryProgress();
     var html = "";
+    var storiesDone = 0;
     ENG_STORIES.forEach(function (st) {
       var pr = prog[st.id];
       var done = !!(pr && pr.done);
+      if (done) storiesDone++;
       var meta = done ? ("✅ Completed • Best " + pr.best + "% • " + starsTextEng(pr.best)) : "Not read yet. Open the story first.";
       html += '<button type="button" class="subject-card" data-story="' + st.id + '" style="background:' + st.grad + '">' +
         '<span class="subject-tag">' + st.tag + '</span>' +
@@ -3293,6 +3339,8 @@
     document.querySelectorAll("#storyCards .subject-card").forEach(function (b) {
       b.addEventListener("click", function () { soundClick(); openStory(b.dataset.story); });
     });
+    var entryMeta = document.getElementById("storiesEntryMeta");
+    if (entryMeta) entryMeta.textContent = storiesDone ? ("✅ " + storiesDone + " of " + ENG_STORIES.length + " stories finished") : (ENG_STORIES.length + " fun stories waiting for you");
   }
 
   function openStory(id) {
@@ -3603,13 +3651,15 @@
     if (pct >= 70) { soundWin(); launchConfetti(); }
     document.getElementById("lesRetryBtn").addEventListener("click", function () { soundClick(); startPractice(); });
     document.getElementById("lesReviewBtn").addEventListener("click", function () { soundClick(); document.getElementById("lessonResult").classList.add("hidden"); document.getElementById("lessonHead").classList.remove("hidden"); document.getElementById("lectureBox").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); });
-    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); showEnglish(); if (isStory) { var sh = document.getElementById("storiesHead"); if (sh) sh.scrollIntoView({ behavior: "smooth" }); } });
+    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else showEnglish(); });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   document.getElementById("subjectEnglishBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
   document.getElementById("engBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
-  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); showEnglish(); });
+  document.getElementById("storiesEntryCard").addEventListener("click", function () { soundClick(); showStories(); });
+  document.getElementById("storiesBackBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
+  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else showEnglish(); });
 
   checkSeasonRollover();
   startSeasonCountdown();
