@@ -139,8 +139,8 @@
   .pet-spark.s2 { animation-delay: 1.1s; }
   @keyframes petTwinkle { 0%, 100% { transform: scale(0.7); opacity: 0.55; } 50% { transform: scale(1.15); opacity: 1; } }
   .pet-happy-eyes { opacity: 0; transition: opacity 0.15s ease; }
-  .pet-purr .pet-happy-eyes, .pet-eat .pet-happy-eyes, .pet-fisheat .pet-happy-eyes { opacity: 1; }
-  .pet-purr .pet-eye, .pet-eat .pet-eye, .pet-fisheat .pet-eye { opacity: 0; }
+  .pet-purr .pet-happy-eyes, .pet-eat .pet-happy-eyes, .pet-fisheat .pet-happy-eyes, .pet-playact .pet-happy-eyes { opacity: 1; }
+  .pet-purr .pet-eye, .pet-eat .pet-eye, .pet-fisheat .pet-eye, .pet-playact .pet-eye { opacity: 0; }
   .pet-bounce svg { animation: petBounce .55s ease; }
   .pet-purr svg { animation: petPurrWiggle .45s ease-in-out 3; }
   @keyframes petPurrWiggle { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-2px) rotate(1.5deg); } }
@@ -150,8 +150,10 @@
   @keyframes petChomp { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 45% { transform: translateY(7px) rotate(6deg) scale(1.035); } }
   .pet-bathe svg { animation: petBathWiggle .4s ease-in-out 5; }
   @keyframes petBathWiggle { 0%, 100% { transform: rotate(0deg) scale(1, 1); } 25% { transform: rotate(-5deg) scale(1.05, 0.95); } 75% { transform: rotate(5deg) scale(0.96, 1.04); } }
-  .pet-playact svg { animation: petPlayHop .55s ease-in-out 3; }
-  @keyframes petPlayHop { 0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); } 30% { transform: translateX(-14px) translateY(-14px) rotate(-6deg); } 55% { transform: translateX(10px) translateY(-5px) rotate(4deg); } 80% { transform: translateX(-6px) translateY(-10px) rotate(-3deg); } }
+  /* Play (v105): crouch, then pounce left after the rolling yarn ball,
+     landing twice mid-chase and catching it at the end. */
+  .pet-playact svg { animation: petChase 2.6s ease-in-out 1; }
+  @keyframes petChase { 0% { transform: translateX(16px) translateY(0) rotate(3deg); } 10% { transform: translateX(16px) translateY(3px) scale(1.02,.94) rotate(4deg); } 26% { transform: translateX(-4px) translateY(-16px) scale(1.03,.97) rotate(-7deg); } 38% { transform: translateX(-13px) translateY(0) rotate(-3deg); } 52% { transform: translateX(-24px) translateY(-13px) scale(1.03,.97) rotate(-8deg); } 64% { transform: translateX(-31px) translateY(0) rotate(-2deg); } 76% { transform: translateX(-42px) translateY(-18px) scale(1.05,.98) rotate(-9deg); } 86% { transform: translateX(-46px) translateY(2px) scale(1.06,.92) rotate(-4deg); } 100% { transform: translateX(-44px) translateY(0) rotate(0deg); } }
   /* Action props (v95): the bowl / fish / splash / yarn stars in each care scene */
   .pet-prop { position: absolute; pointer-events: none; line-height: 1; z-index: 3; font-size: 30px; }
   .pet-prop.snack { left: 4%; top: 60%; animation: petPropSnack 1.8s ease-in-out forwards; }
@@ -167,7 +169,8 @@
   /* 2.5D drag & drop scenes (v98): depth shadows, layered props,
      kibble pour, biting fish, shampoo foam + shower, rolling yarn. */
   .pet-ground { transform-box: fill-box; transform-origin: center; }
-  .pet-playact .pet-ground { animation: petGroundShrink .55s ease-in-out 3; }
+  .pet-playact .pet-ground { animation: petGroundChase 2.6s ease-in-out 1; }
+  @keyframes petGroundChase { 0%, 10%, 38%, 64%, 90%, 100% { transform: scaleX(1); opacity: .12; } 26%, 52%, 76% { transform: scaleX(.66); opacity: .06; } }
   .pet-dress .pet-ground { animation: petGroundShrink .55s ease 1; }
   @keyframes petGroundShrink { 0%, 100% { transform: scaleX(1); opacity: .12; } 40% { transform: scaleX(.72); opacity: .07; } }
   .pet-bathe .pet-ground { animation: petGroundSquash .4s ease-in-out 5; }
@@ -183,8 +186,10 @@
   @keyframes petBowlDrop { 0% { transform: translateY(-26px) scale(.7); opacity: 0; } 18% { opacity: 1; } 34% { transform: translateY(0) scale(1.06); } 46% { transform: translateY(-4px) scale(.97) rotate(-3deg); } 58% { transform: translateY(0) rotate(2deg); } 72% { transform: rotate(-2deg); } 86% { transform: rotate(1deg); opacity: 1; } 100% { transform: rotate(0); opacity: 0; } }
   .pet-prop.fishbite { left: 36%; top: 42%; font-size: 40px; animation: petFishBite 1.9s ease-in-out forwards; }
   @keyframes petFishBite { 0% { transform: translateY(-14px) scale(.6) rotate(-14deg); opacity: 0; } 14% { transform: translateY(0) scale(1.02) rotate(6deg); opacity: 1; } 30% { transform: rotate(-9deg) scaleX(.94); } 44% { transform: rotate(10deg) scale(.84); } 58% { transform: rotate(-7deg) scale(.64); } 72% { transform: rotate(8deg) scale(.46); } 86% { transform: rotate(-4deg) scale(.3); opacity: 1; } 100% { transform: translateY(6px) scale(.18) rotate(0deg); opacity: 0; } }
-  .pet-prop.yarnbig { left: 36%; top: 72%; font-size: 42px; filter: drop-shadow(0 8px 6px rgba(15,23,42,.3)); animation: petYarnRoll 1.75s ease-in-out forwards; }
-  @keyframes petYarnRoll { 0% { transform: translateX(-52px) translateY(-6px) scale(.82) rotate(0deg); opacity: 0; } 12% { opacity: 1; } 30% { transform: translateX(-22px) translateY(-20px) scale(.92) rotate(60deg); } 48% { transform: translateX(6px) translateY(0) scale(1) rotate(130deg); } 66% { transform: translateX(34px) translateY(-18px) scale(1.1) rotate(200deg); } 84% { transform: translateX(52px) translateY(0) scale(1.14) rotate(260deg); opacity: 1; } 100% { transform: translateX(58px) translateY(-4px) scale(1.14) rotate(285deg); opacity: 0; } }
+  .pet-prop.yarnchase { right: 4%; top: 73%; font-size: 40px; filter: drop-shadow(0 8px 6px rgba(15,23,42,.3)); animation: petYarnChase 2.6s ease-in-out forwards; }
+  @keyframes petYarnChase { 0% { transform: translateX(0) translateY(-4px) rotate(0deg) scale(.72); opacity: 0; } 8% { opacity: 1; } 22% { transform: translateX(-38px) translateY(-11px) rotate(-95deg) scale(.82); } 40% { transform: translateX(-72px) translateY(0) rotate(-185deg) scale(.88); } 57% { transform: translateX(-102px) translateY(-10px) rotate(-270deg) scale(.94); } 73% { transform: translateX(-126px) translateY(0) rotate(-345deg) scale(1); } 86% { transform: translateX(-138px) translateY(2px) rotate(-390deg) scale(1.04,.94); opacity: 1; } 100% { transform: translateX(-136px) translateY(1px) rotate(-384deg) scale(1.02); opacity: 0; } }
+  .pet-dust { position: absolute; z-index: 2; pointer-events: none; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgba(254,243,199,.95) 15%, rgba(214,178,122,.75) 72%); box-shadow: 0 2px 3px rgba(120,90,40,.18); opacity: 0; animation: petDustPuff 1s ease-out forwards; }
+  @keyframes petDustPuff { 0% { transform: scale(.4); opacity: 0; } 20% { opacity: .95; } 100% { transform: translateY(-14px) scale(1.5); opacity: 0; } }
   .pet-foamdot { position: absolute; z-index: 4; pointer-events: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff 20%, #e0f2fe 72%); box-shadow: inset -2px -3px 4px rgba(56,189,248,.28), 0 2px 3px rgba(15,23,42,.14); animation: petFoamPop 2s ease forwards; }
   @keyframes petFoamPop { 0% { transform: scale(0); opacity: 0; } 22% { opacity: 1; } 45% { transform: scale(1.18); } 62% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translateY(12px) scale(.9); opacity: 0; } }
   .pet-drop { position: absolute; z-index: 3; pointer-events: none; width: 5px; height: 17px; border-radius: 999px; background: linear-gradient(rgba(186,230,253,.9), rgba(56,189,248,.9)); animation: petDropFall .55s linear forwards; }
@@ -2781,7 +2786,7 @@
     eat: { cls: "pet-eat", ms: 1900, icons: ["💛", "✨"], n: 6, prop: "🥣", propCls: "snackdrop" },
     fish: { cls: "pet-fisheat", ms: 1900, icons: ["💛", "✨"], n: 6, prop: "🐟", propCls: "fishbite" },
     bath: { cls: "pet-bathe", ms: 2100, icons: ["🫧"], n: 12, bubble: true, prop: "💦", propCls: "splash" },
-    play: { cls: "pet-playact", ms: 1750, icons: ["💛"], n: 4, prop: "🧶", propCls: "yarnbig" },
+    play: { cls: "pet-playact", ms: 2600, icons: ["💛"], n: 4, prop: "🧶", propCls: "yarnchase" },
     dress: { cls: "pet-dress", ms: 700, icons: ["✨", "💛"], n: 7 },
     purr: { cls: "pet-purr", ms: 1400, icons: ["💛"], n: 6 }
   };
@@ -2815,7 +2820,7 @@
       p.className = "pet-prop " + cfg.propCls;
       p.textContent = cfg.prop;
       w.appendChild(p);
-      (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2400); })(p);
+      (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, (cfg.ms || 1900) + 250); })(p);
     }
     if (kind === "eat") {
       var kibbleColors = ["#92400e", "#b45309", "#78350f", "#d97706"];
@@ -2855,6 +2860,20 @@
         dr.style.animationDelay = (d * 0.09) + "s";
         w.appendChild(dr);
         (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2200); })(dr);
+      }
+    }
+    if (kind === "play") {
+      for (var u = 0; u < 7; u++) {
+        var du = document.createElement("span");
+        du.className = "pet-dust";
+        var ds = 10 + Math.random() * 9;
+        du.style.width = ds + "px";
+        du.style.height = (ds * 0.75) + "px";
+        du.style.left = (58 - u * 6) + "%";
+        du.style.top = "88%";
+        du.style.animationDelay = (0.35 + u * 0.32) + "s";
+        w.appendChild(du);
+        (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2900); })(du);
       }
     }
   }
