@@ -481,8 +481,9 @@
   .empty-records .big { font-size: 48px; display: block; margin-bottom: 10px; }
   .empty-records h3 { margin: 0 0 6px; color: #1e293b; font-size: 20px; font-weight: 900; }
   .empty-records p { margin: 0; line-height: 1.55; font-size: 14.5px; }
-  .records-footer-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
-  .save-note { color: #94a3b8; font-size: 13px; line-height: 1.55; }
+  .records-footer-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+  .save-note { display: inline-flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px; padding: 9px 16px; color: #64748b; font-size: 13px; font-weight: 600; line-height: 1.45; text-align: center; }
+  .save-note-icon { font-size: 15px; line-height: 1; flex: 0 0 auto; }
   .clear-btn {
     border: 2px solid #fecaca; background: #fff; color: #b91c1c; font-weight: 900; font-size: 14px;
     padding: 11px 18px; border-radius: 999px; transition: background .15s, border-color .15s, color .15s;
@@ -537,7 +538,11 @@
   .pod-sv { font-size: 19px; font-weight: 900; }
   .pw-1 .pod-sv { font-size: 21px; }
   .pod-sl { font-size: 9.5px; font-weight: 800; color: #94a3b8; margin-top: 1px; }
-  .pod-more-note { text-align: center; color: #94a3b8; font-size: 13.5px; font-weight: 600; padding: 6px 0 2px; }
+  .pod-more-card { text-align: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 4px 14px rgba(15,23,42,.05); padding: 18px 16px 16px; margin-top: 14px; }
+  .pod-more-icon { font-size: 28px; line-height: 1; }
+  .pod-more-title { margin-top: 8px; font-size: 17px; font-weight: 900; color: #1e293b; }
+  .pod-more-sub { margin-top: 4px; font-size: 13.5px; font-weight: 600; color: #64748b; }
+  .pod-more-btn { margin-top: 12px; }
   /* Rank rows below the podium (#4+) — wide gradient bars */
   .rank-row2 { display: flex; align-items: stretch; gap: 14px; border-radius: 16px; color: #fff; overflow: hidden; box-shadow: 0 10px 22px rgba(15,23,42,.18); }
   .rank-row2.you { box-shadow: 0 0 0 3px #a855f7, 0 12px 24px rgba(15,23,42,.22); }
@@ -1104,7 +1109,7 @@
     </div>
 
     <div class="records-footer-row">
-      <div class="save-note" id="rankSaveNote">Online rankings: names, scores, and profile photos are shared, and everyone who opens this page can see them.</div>
+      <div class="save-note"><span class="save-note-icon" aria-hidden="true">👥</span><span id="rankSaveNote">Other players can see your name, score, and photo here.</span></div>
     </div>
   </div>
 </div>
@@ -2347,8 +2352,8 @@
     var el = document.getElementById("rankSaveNote");
     if (!el) return;
     el.textContent = ranksOnline
-      ? "Online rankings: names, scores, and profile photos are shared, and everyone who opens this page can see them."
-      : "Rankings and profile photos on this device only right now. Online rankings connect automatically when available.";
+      ? "Other players can see your name, score, and photo here."
+      : "You're offline right now — your score and photo stay on this device for now.";
   }
   var MAX_PHOTO_LEN = 24000;
   function localPhotoMap() {
@@ -2716,7 +2721,9 @@
         '<div class="rr-tip"><span class="rr-rank">' + rank + '</span><span class="rr-suf">' + rrSuf + "</span></div>" +
       "</div>";
     }
-    listEl.innerHTML = html || '<div class="pod-more-note">More players will join the rankings as games are played.</div>';
+    listEl.innerHTML = html || '<div class="pod-more-card"><div class="pod-more-icon" aria-hidden="true">🏅</div><div class="pod-more-title">Play a game to climb the leaderboard!</div><div class="pod-more-sub">Finish a quiz and your score will show up here.</div><button type="button" class="btn-next pod-more-btn" id="podMorePlayBtn">Play a Game</button></div>';
+    var moreBtnX = document.getElementById("podMorePlayBtn");
+    if (moreBtnX) moreBtnX.addEventListener("click", function () { soundClick(); showSubjects(); });
   }
 
   // Podium photo upload — tap YOUR podium avatar box (+ button) to add/change your own photo.
