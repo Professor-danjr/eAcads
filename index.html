@@ -240,6 +240,7 @@
   .pet-buy-btn { border: none; background: #7c3aed; color: #fff; font-weight: 900; border-radius: 999px; padding: 7px 4px; font-size: 12px; cursor: pointer; font-family: inherit; width: 100%; margin-top: 5px; flex: none; }
   .pet-buy-btn.equipped { background: #059669; }
   .pet-note { font-size: 12.5px; color: #64748b; line-height: 1.5; margin: 14px 0 0; }
+  .streak-banner { max-width: 700px; margin: 0 auto 14px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 600; text-align: center; }
   .coin-toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 300; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-weight: 900; font-size: 14.5px; border-radius: 999px; padding: 10px 18px; box-shadow: 0 10px 24px rgba(15,23,42,.18); white-space: nowrap; }
   @media (max-width: 640px) {
     .pet-body { flex-direction: column; text-align: center; }
@@ -993,6 +994,8 @@
       </div>
     </div>
 
+    <div class="streak-banner hidden" id="streakBanner"></div>
+
     <div class="section-head">
       <div>
         <h2>Choose Your Subject</h2>
@@ -1324,6 +1327,7 @@
       <div>
         <h2>Leaderboard</h2>
         <p id="ranksSubtitle">Ranked by points, then stars. Resets every 90 days.</p>
+        <div style="margin-top:10px"><button type="button" class="big-action-btn" id="shareScoreBtn" style="margin-top:0" hidden>📤 Share My Score</button></div>
       </div>
     </div>
 
@@ -2470,6 +2474,7 @@
     // (session is already null after closeQuiz — use the saved record.)
     var pawEarnedMath = record.timeLimitSec > 0 ? Math.floor(record.correct / 2) : 0;
     if (pawEarnedMath > 0) addPetCoins(pawEarnedMath);
+    touchStreak();
     showRanks();
     if (timedOut) soundTimeUp();
     if (pct >= 70) { soundWin(); launchConfetti(); }
@@ -2622,6 +2627,45 @@
   function englishSubjectScore() {
     return englishScoreFor(savedName().trim().toLowerCase());
   }
+  // ---------- Daily streak ----------
+  // Streak is per device (a daily habit on this phone/browser); it is NOT
+  // wiped by season rollover. Any finished Math quiz or lesson counts for today.
+  var STREAK_KEY = "mathmaster_streak";
+  function streakDayStr(d) { var p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+  function loadStreak() { try { var s = JSON.parse(localStorage.getItem(STREAK_KEY) || "null"); if (s && typeof s.streak === "number" && typeof s.lastDay === "string") return s; } catch (e) {} return { lastDay: "", streak: 0, best: 0 }; }
+  function saveStreak(s) { try { localStorage.setItem(STREAK_KEY, JSON.stringify(s)); } catch (e) {} }
+  function renderStreak() {
+    var el = document.getElementById("streakBanner");
+    if (!el) return;
+    var s = loadStreak();
+    var today = streakDayStr(new Date());
+    var yesterday = streakDayStr(new Date(Date.now() - 86400000));
+    if (s.lastDay === today && s.streak >= 1) {
+      el.textContent = s.streak >= 2 ? "🔥 " + s.streak + "-day streak! Best: " + s.best + " days — keep it going!" : "🔥 Streak started today — come back tomorrow to keep it going!";
+    } else if (s.lastDay === yesterday && s.streak >= 1) {
+      el.textContent = "🔥 " + s.streak + "-day streak — play today to keep it alive!";
+    } else if ((s.best || 0) > 0) {
+      el.textContent = "🔥 Best streak: " + s.best + (s.best === 1 ? " day" : " days") + " — play today to start a new streak!";
+    } else {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+  }
+  function touchStreak() {
+    var s = loadStreak();
+    var today = streakDayStr(new Date());
+    if (s.lastDay === today) return s;
+    var yesterday = streakDayStr(new Date(Date.now() - 86400000));
+    s.streak = s.lastDay === yesterday ? (s.streak || 0) + 1 : 1;
+    s.lastDay = today;
+    if (s.streak > (s.best || 0)) s.best = s.streak;
+    saveStreak(s);
+    renderStreak();
+    if (s.streak >= 2) showCoinToast("🔥 " + s.streak + "-day streak! Keep it going!");
+    return s;
+  }
+
   function refreshSubjectAverages() {
     var mathAvg = mathSubjectScore();
     var eng = englishSubjectScore();
@@ -2632,6 +2676,7 @@
     if (eEl) eEl.textContent = eng ? "Average: " + eng.score + "% • " + eng.doneCount + "/" + eng.totalLessons + " finished" : "";
     var hEl = document.getElementById("subjectHistoryAvg");
     if (hEl) hEl.textContent = hist ? "Average: " + hist.score + "% • " + hist.doneCount + "/" + hist.totalLessons + " finished" : "";
+    renderStreak();
   }
 
   // ---------- My Kitten pet + Paw Coins ----------
@@ -3290,6 +3335,7 @@
     });
   }
 
+  var shareStatsData = null;
   function renderRanks() {
     var records = loadRecords();
     var listEl = document.getElementById("ranksList");
@@ -3297,6 +3343,9 @@
     var emptyEl = document.getElementById("ranksEmpty");
 
     highlightRecordId = null; // (reserved — NEW highlight returns with the Your Records section)
+    var shareBtnEl = document.getElementById("shareScoreBtn");
+    if (shareBtnEl) shareBtnEl.hidden = true;
+    shareStatsData = null;
 
     // Aggregate every saved game per player (names compared case-insensitively).
     // Records are stored newest-first, so the displayed name uses the latest casing.
@@ -3411,6 +3460,8 @@
     emptyEl.classList.add("hidden");
 
     var me = savedName().trim().toLowerCase() || "__device"; // unnamed guest entry (device bucket) is also "me"
+    players.forEach(function (ppS, idxS) { if (ppS.key === me) shareStatsData = { name: ppS.name, score: ppS.score || 0, stars: ppS.stars || 0, overall: ppS.overall, sessions: ppS.sessions || 0, correct: ppS.correct || 0, total: ppS.total || 0, rank: idxS + 1 }; });
+    if (shareBtnEl && shareStatsData && (shareStatsData.score > 0 || shareStatsData.overall !== null)) shareBtnEl.hidden = false;
 
     // depEdGrade() is defined once near starsFor() (also used by the Overall Average banner).
 
@@ -3486,6 +3537,111 @@
     var moreBtnX = document.getElementById("podMorePlayBtn");
     if (moreBtnX) moreBtnX.addEventListener("click", function () { soundClick(); showSubjects(); });
   }
+
+  // ---------- Shareable score card ----------
+  function rrRound(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+    ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+    ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+    ctx.closePath();
+  }
+  function fitCanvasFont(ctx, text, maxW, startPx, weight) {
+    var px = startPx;
+    ctx.font = weight + " " + px + "px Arial, Helvetica, sans-serif";
+    while (ctx.measureText(text).width > maxW && px > 18) { px -= 4; ctx.font = weight + " " + px + "px Arial, Helvetica, sans-serif"; }
+    return px;
+  }
+  function sharePlayUrl() {
+    try { if (window.generatorName) return "perchance.org/" + window.generatorName; } catch (e) {}
+    return "eacads.vercel.app";
+  }
+  function buildShareCard(st) {
+    var W = 1200, H = 630;
+    var c = document.createElement("canvas"); c.width = W; c.height = H;
+    var x = c.getContext("2d");
+    var g = x.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#4338ca"); g.addColorStop(0.55, "#6d28d9"); g.addColorStop(1, "#a21caf");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = "rgba(255,255,255,0.08)";
+    x.beginPath(); x.arc(1110, 66, 150, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(1032, 176, 76, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "rgba(255,255,255,0.13)";
+    x.font = "900 150px Arial, Helvetica, sans-serif"; x.textAlign = "right";
+    x.fillText("+ − × ÷", 1172, 548);
+    x.textAlign = "left";
+    x.fillStyle = "#ffffff"; x.font = "900 74px Arial, Helvetica, sans-serif";
+    x.fillText("eAcads", 70, 112);
+    x.fillStyle = "rgba(255,255,255,0.88)"; x.font = "600 29px Arial, Helvetica, sans-serif";
+    x.fillText("Practice makes perfect.", 72, 152);
+    x.save();
+    x.shadowColor = "rgba(0,0,0,0.30)"; x.shadowBlur = 36; x.shadowOffsetY = 12;
+    x.fillStyle = "#ffffff";
+    rrRound(x, 70, 196, 680, 302, 28); x.fill();
+    x.restore();
+    x.fillStyle = "#7c3aed"; x.font = "800 25px Arial, Helvetica, sans-serif";
+    x.fillText("🏆  MY LEADERBOARD SCORE", 112, 248);
+    if (st.rank && st.rank <= 3) {
+      var pillTxt = "#" + st.rank + " RANK";
+      x.font = "800 21px Arial, Helvetica, sans-serif";
+      var pillW = x.measureText(pillTxt).width + 38;
+      x.fillStyle = "#f59e0b";
+      rrRound(x, 718 - pillW, 222, pillW, 44, 22); x.fill();
+      x.fillStyle = "#ffffff"; x.textAlign = "center";
+      x.fillText(pillTxt, 718 - pillW / 2, 251);
+      x.textAlign = "left";
+    }
+    x.fillStyle = "#1e1b4b";
+    fitCanvasFont(x, st.name || "Player", 596, 60, "900");
+    x.fillText(st.name || "Player", 112, 312);
+    x.fillStyle = "#4f46e5"; x.font = "900 96px Arial, Helvetica, sans-serif";
+    x.fillText(String(st.score || 0), 108, 422);
+    var sw = x.measureText(String(st.score || 0)).width;
+    x.fillStyle = "#6b7280"; x.font = "700 27px Arial, Helvetica, sans-serif";
+    x.fillText("POINTS", 124 + sw, 422);
+    x.fillStyle = "#374151"; x.font = "700 30px Arial, Helvetica, sans-serif";
+    var overallTxt = (st.overall === null || st.overall === undefined) ? "—" : st.overall + "%";
+    x.fillText("⭐ " + (st.stars || 0) + "    Overall " + overallTxt + "    " + (st.sessions || 0) + (st.sessions === 1 ? " game" : " games") + " played", 112, 472);
+    x.fillStyle = "rgba(255,255,255,0.92)"; x.font = "600 26px Arial, Helvetica, sans-serif";
+    x.fillText("Math • English • History — free practice for Filipino learners", 70, 566);
+    x.fillStyle = "rgba(255,255,255,0.75)"; x.font = "600 24px Arial, Helvetica, sans-serif";
+    x.fillText("Play free at " + sharePlayUrl(), 70, 602);
+    return c;
+  }
+  document.getElementById("shareScoreBtn").addEventListener("click", function () {
+    soundClick();
+    if (!shareStatsData) return;
+    var st = shareStatsData;
+    var card = buildShareCard(st);
+    var playTxt = sharePlayUrl();
+    var shareText = "I scored " + st.score + " points on eAcads! ⭐ " + st.stars + " stars — can you beat me? Play free: " + playTxt;
+    function doneMsg() { showCoinToast("📤 Score card ready — share it anywhere!"); }
+    function downloadCard(cv) {
+      var a = document.createElement("a");
+      a.href = cv.toDataURL("image/png");
+      a.download = "eacads-my-score.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      doneMsg();
+    }
+    if (card.toBlob) {
+      card.toBlob(function (blob) {
+        if (!blob) return;
+        var file = null;
+        try { file = new File([blob], "eacads-my-score.png", { type: "image/png" }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "My eAcads score", text: shareText }).then(doneMsg, function (err) { if (!(err && err.name === "AbortError")) downloadCard(card); });
+          return;
+        }
+        if (navigator.share) {
+          navigator.share({ title: "My eAcads score", text: shareText, url: "https://" + playTxt }).then(doneMsg, function (err) { if (!(err && err.name === "AbortError")) downloadCard(card); });
+          return;
+        }
+        downloadCard(card);
+      }, "image/png");
+    } else downloadCard(card);
+  });
 
   // Podium photo upload — tap YOUR podium avatar box (+ button) to add/change your own photo.
   // Shows the floating #photoProgress card while the photo is prepared and synced online.
@@ -4893,6 +5049,7 @@
     // retake credit factor (first attempt full, retakes earn a little less).
     var pawEarnedEng = Math.floor(lesScore * (credit.factor || 1));
     if (pawEarnedEng > 0) addPetCoins(pawEarnedEng);
+    touchStreak();
     var newBestEng = (prog[lesCur.id] || {}).best || 0;
     var ptsEarnedEng = Math.max(0, newBestEng - ((prev && prev.best) || 0));
     var starsEarnedEng = Math.max(0, lessonStarsFor(newBestEng) - lessonStarsFor((prev && prev.best) || 0));
