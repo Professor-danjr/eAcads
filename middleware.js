@@ -99,6 +99,24 @@ export default async function middleware(req) {
   try {
     const url = new URL(req.url);
     const nameParam = (url.searchParams.get("name") || "").slice(0, 24);
+    // Short links (/s?name=DJ with no score params) 302-redirect to the
+    // score-versioned URL built from the player's CURRENT standings.
+    // Facebook/Messenger cache previews per canonical URL, so a new score
+    // means a new canonical URL and a fresh preview — no manual re-scrape
+    // needed, while the link people actually send stays short.
+    if (!url.searchParams.has("score")) {
+      var live = await currentStanding(nameParam);
+      if (live) {
+        var target = new URL("/s", url.origin);
+        target.searchParams.set("name", live.name);
+        target.searchParams.set("score", String(live.score));
+        target.searchParams.set("stars", String(live.stars));
+        target.searchParams.set("games", String(live.games));
+        target.searchParams.set("rank", String(live.rank));
+        if (live.overall !== null) target.searchParams.set("overall", String(live.overall));
+        return Response.redirect(target.href, 302);
+      }
+    }
     let meta = await currentStanding(nameParam);
     if (!meta && url.searchParams.has("score")) {
       // Fallback: frozen values baked into older shared links.
