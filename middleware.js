@@ -1,9 +1,14 @@
-// Vercel Edge Middleware — per-score Open Graph metadata for share links.
-// Requests to /s?name=..&score=..&stars=..&games=..&rank=.. return the normal
-// app HTML with og:title / og:description (and <title>) replaced by the
-// player's own score, so link previews in Messenger/Facebook show THEIR score.
-// Humans opening the link just get the regular app. All other paths untouched.
+// Vercel Edge Middleware — live per-player Open Graph metadata for share links.
+// Requests to /s?name=DJ return the normal app HTML with og:title /
+// og:description (and <title>) built from the player's CURRENT standings,
+// looked up live from the eAcads rankings API, so a shared link's preview
+// always shows their latest score, stars, games and rank. The score/stars/
+// games/rank URL params (older links) are only a fallback when the player
+// is not found or the API is unreachable. Humans opening the link just get
+// the regular app. All other paths untouched.
 export const config = { matcher: "/s" };
+
+const RANKINGS_API = "https://eacads.dansoftware.workers.dev/rankings";
 
 function esc(s) {
   return String(s)
@@ -13,31 +18,93 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
+function norm(s) {
+  return String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function clampInt(v) {
+  var n = parseInt(v, 10) || 0;
+  return n < 0 ? 0 : n;
+}
+
+function buildMeta(name, score, stars, games, rank, showRank) {
+  var title = name + " scored " + score + " points on eAcads!";
+  var desc = "⭐ " + stars + (stars === 1 ? " star" : " stars");
+  if (games > 0) desc += " • " + games + (games === 1 ? " game" : " games") + " played";
+  if (showRank && rank >= 1) desc += " • #" + rank + " rank";
+  desc += " — can you beat that? Play free at eacads.vercel.app";
+  return { title: title, desc: desc };
+}
+
+// Find the player's current standing in the live rankings (already sorted
+// best-first by the API). Returns null when not found / API unreachable.
+async function currentStanding(nameParam) {
+  try {
+    var want = norm(nameParam);
+    if (!want) return null;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 3000);
+    var res;
+    try {
+      res = await fetch(RANKINGS_API, { signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) return null;
+    var data = await res.json();
+    var players = (data && data.players) || [];
+    for (var i = 0; i < players.length; i++) {
+      var p = players[i] || {};
+      var keyOk = norm(p.key) === want || (want === "guest player" && p.key === "__device");
+      var nameOk = norm(p.name) === want;
+      if (keyOk || nameOk) {
+        return buildMeta(
+          String(p.name || nameParam).slice(0, 24),
+          clampInt(p.score),
+          clampInt(p.stars),
+          clampInt(p.sessions),
+          i + 1,
+          true
+        );
+      }
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
 export default async function middleware(req) {
   try {
     const url = new URL(req.url);
-    const name = (url.searchParams.get("name") || "Player").slice(0, 24);
-    const score = Math.max(0, parseInt(url.searchParams.get("score") || "0", 10) || 0);
-    const stars = Math.max(0, parseInt(url.searchParams.get("stars") || "0", 10) || 0);
-    const games = Math.max(0, parseInt(url.searchParams.get("games") || "0", 10) || 0);
-    const rank = parseInt(url.searchParams.get("rank") || "0", 10) || 0;
-    const title = name + " scored " + score + " points on eAcads!";
-    let desc = "⭐ " + stars + (stars === 1 ? " star" : " stars");
-    if (games > 0) desc += " • " + games + (games === 1 ? " game" : " games") + " played";
-    if (rank >= 1 && rank <= 3) desc += " • #" + rank + " rank";
-    desc += " — can you beat that? Play free at eacads.vercel.app";
+    const nameParam = (url.searchParams.get("name") || "").slice(0, 24);
+    let meta = await currentStanding(nameParam);
+    if (!meta && url.searchParams.has("score")) {
+      // Fallback: frozen values baked into older shared links.
+      var rankP = clampInt(url.searchParams.get("rank"));
+      meta = buildMeta(
+        nameParam || "Player",
+        clampInt(url.searchParams.get("score")),
+        clampInt(url.searchParams.get("stars")),
+        clampInt(url.searchParams.get("games")),
+        rankP,
+        rankP >= 1 && rankP <= 3
+      );
+    }
     const res = await fetch(new URL("/index.html", url.origin));
     let html = await res.text();
-    html = html
-      .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="' + esc(title) + '">')
-      .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="' + esc(desc) + '">')
-      .replace(/<title>[^<]*<\/title>/, "<title>" + esc(title) + "</title>")
-      .replace(/<meta name="twitter:title"[^>]*>/, '<meta name="twitter:title" content="' + esc(title) + '">')
-      .replace(/<meta name="twitter:description"[^>]*>/, '<meta name="twitter:description" content="' + esc(desc) + '">');
+    if (meta) {
+      html = html
+        .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="' + esc(meta.title) + '">')
+        .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="' + esc(meta.desc) + '">')
+        .replace(/<title>[^<]*<\/title>/, "<title>" + esc(meta.title) + "</title>")
+        .replace(/<meta name="twitter:title"[^>]*>/, '<meta name="twitter:title" content="' + esc(meta.title) + '">')
+        .replace(/<meta name="twitter:description"[^>]*>/, '<meta name="twitter:description" content="' + esc(meta.desc) + '">');
+    }
     return new Response(html, {
       headers: {
         "content-type": "text/html; charset=utf-8",
-        "cache-control": "public, max-age=300"
+        "cache-control": "public, max-age=60"
       }
     });
   } catch (e) {

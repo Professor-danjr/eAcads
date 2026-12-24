@@ -32,4 +32,4 @@ The shared online Leaderboard uses the Perchance server plugin, so it works on t
 
 ## Share score links (/s) — per-player OG previews
 
-`middleware.js` (repo root) is auto-detected by Vercel. Share My Score links look like `https://eacads.vercel.app/s?name=Danijr&score=2352&stars=42&games=16&rank=1`. The middleware returns the normal app page with that player's score in the Open Graph title/description, so previews posted to Messenger/Facebook show their score. Keep `middleware.js` at the repo root; no extra config is needed.
+`middleware.js` (repo root) is auto-detected by Vercel. Share My Score links look like `https://eacads.vercel.app/s?name=Danijr&score=2352&stars=42&games=16&rank=1`. The middleware looks the player up in the live rankings API and puts their **current** score, stars, games and rank into the Open Graph title/description, so previews posted to Messenger/Facebook always show their latest standing (the URL score params are only a fallback for older links). Keep `middleware.js` at the repo root; no extra config is needed.
