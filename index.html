@@ -273,6 +273,30 @@
   .sw-step.past .sw-amt { color:#ea580c; }
   .sw-step.today .sw-amt { color:#7e22ce; }
   .sw-step.sun .sw-amt { color:#b45309; }
+  /* Combo Fever (Math) + Mistake Review */
+  .combo-badge { font-weight:900; font-size:13px; color:#fff; background:linear-gradient(135deg,#f97316,#ef4444); border-radius:999px; padding:5px 12px; box-shadow:0 4px 14px rgba(239,68,68,.35); white-space:nowrap; }
+  .combo-badge.fever { background:linear-gradient(135deg,#ef4444,#9333ea); font-size:14px; }
+  .combo-badge.pop { animation:combo-pop .35s ease; }
+  @keyframes combo-pop { 0%{transform:scale(1)} 40%{transform:scale(1.28)} 100%{transform:scale(1)} }
+  #quizBox.combo-hot { box-shadow:0 0 0 3px rgba(249,115,22,.55), 0 18px 50px rgba(234,88,12,.35); }
+  #quizBox.combo-fever { box-shadow:0 0 0 3px rgba(239,68,68,.7), 0 0 34px rgba(239,68,68,.5), 0 18px 50px rgba(147,51,234,.35); animation:combo-pulse .9s ease-in-out infinite; }
+  @keyframes combo-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.012)} }
+  @media (prefers-reduced-motion: reduce) { #quizBox.combo-fever { animation:none; } .combo-badge.pop { animation:none; } }
+  .review-entry { display:flex; align-items:center; gap:14px; width:100%; max-width:692px; margin:0 auto 18px; text-align:left; background:#fff; border:2px solid #e2e8f0; border-radius:18px; padding:16px 18px; cursor:pointer; font-family:inherit; }
+  .review-entry-icon { font-size:30px; line-height:1; }
+  .review-entry-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .review-entry-text strong { font-size:18px; color:#1e293b; }
+  .review-entry-text small { color:#64748b; font-size:13px; line-height:1.45; }
+  .review-entry-count { background:#9333ea; color:#fff; font-weight:900; border-radius:999px; padding:6px 12px; font-size:14px; white-space:nowrap; }
+  .review-meta { color:#64748b; font-size:13px; font-weight:700; margin:6px 0 4px; }
+  .review-q { font-size:clamp(20px,5vw,27px); font-weight:900; color:#1e293b; text-align:center; margin:18px 0 22px; line-height:1.4; overflow-wrap:anywhere; }
+  .review-input { text-align:center; font-size:22px; font-weight:800; }
+  .review-feedback { min-height:30px; font-weight:700; margin-top:14px; line-height:1.55; color:#475569; }
+  .review-feedback.good { color:#15803d; }
+  .review-feedback.bad { color:#b91c1c; }
+  .review-done { text-align:center; padding:14px 4px 6px; }
+  .review-done .big-score { font-size:34px; font-weight:900; color:#1e293b; margin:0 0 8px; }
+  .review-done p { color:#475569; line-height:1.55; margin:8px 0; }
   .streak-checkin-btn { width:100%; }
   .coin-toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 300; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-weight: 900; font-size: 14.5px; border-radius: 999px; padding: 10px 18px; box-shadow: 0 10px 24px rgba(15,23,42,.18); white-space: nowrap; }
   @media (max-width: 640px) {
@@ -1013,7 +1037,7 @@
     .numpad { grid-template-columns: repeat(3, 52px); gap: 6px; }
   }
   /* Readable white text on colored buttons (kept in sync with the generator stylesheet) */
-  .big-action-btn, .listen-btn, .pet-buy-btn, .btn-next, .btn-green, .sound-pill, .timer-chip, .subject-card, .op-card { color: #fff !important; }
+  .big-action-btn, .listen-btn, .pet-buy-btn, .btn-next, .btn-green, .sound-pill, .timer-chip, .subject-card, .op-card, .review-entry-count, .combo-badge { color: #fff !important; }
 </style>
 </head>
 <body>
@@ -1086,6 +1110,12 @@
         <span class="subject-soon">Coming Soon</span>
       </div>
     </div>
+
+    <button type="button" class="review-entry hidden" id="reviewEntryCard">
+      <span class="review-entry-icon" aria-hidden="true">🔍</span>
+      <span class="review-entry-text"><strong>Mistake Review</strong><small>Questions you missed — answer each right 2 times in a row to master it.</small></span>
+      <span class="review-entry-count" id="reviewEntryCount">0</span>
+    </button>
 
     <div class="pet-card" id="petCard">
       <div class="pet-head">
@@ -1431,8 +1461,25 @@
 </div>
 
 <!-- ======= QUIZ POPUP DIALOG (multi-step form) ======= -->
+<!-- ======= MISTAKE REVIEW (spaced repetition of missed questions) ======= -->
+<div id="reviewModal" class="modal-overlay hidden">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+    <button type="button" class="modal-close" id="reviewCloseBtn" aria-label="Close review">✕</button>
+    <div class="modal-head">
+      <div class="modal-badge" style="background:#9333ea">🔍</div>
+      <div>
+        <h2 id="reviewTitle">Mistake Review</h2>
+        <p id="reviewSubtitle">Answer correctly 2 times in a row to master each question.</p>
+      </div>
+    </div>
+    <div class="mcq-progress"><div id="reviewProgressFill"></div></div>
+    <div id="reviewBody"></div>
+    <div id="reviewFooter"></div>
+  </div>
+</div>
+
 <div id="quizModal" class="modal-overlay hidden">
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box" id="quizBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">✕</button>
 
     <div class="modal-head">
@@ -1510,7 +1557,7 @@
         <button type="button" class="opt-pill" data-timer="3600">60 minutes</button>
         <button type="button" class="opt-pill" data-timer="custom">Custom</button>
       </div>
-      <div class="timer-points-note timed" id="timerPointsNote">✓ Timed game — every correct answer earns points! Faster answers earn more.</div>
+      <div class="timer-points-note timed" id="timerPointsNote">✓ Timed game — every correct answer earns points! Build a combo streak to multiply them (×2, then ×3). Faster answers earn more.</div>
       <div id="customTimeRow" class="custom-time-row hidden">
         <input id="customMin" class="time-input" type="number" min="0" max="120" step="1" value="5" inputmode="numeric" aria-label="Minutes">
         <span style="font-weight:900;color:#475569">min</span>
@@ -1530,6 +1577,7 @@
     <div id="quizStep" class="hidden">
       <div class="quiz-top">
         <div class="quiz-count" id="quizCountEl">Question 1 of 10</div>
+        <div class="combo-badge hidden" id="comboBadge">🔥 Combo ×2</div>
         <div class="timer-chip hidden" id="timerChip">⏱ 2:00</div>
       </div>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -1652,6 +1700,8 @@
   var settingsNameLine = document.getElementById("settingsNameLine");
   var quizCountEl = document.getElementById("quizCountEl");
   var timerChip = document.getElementById("timerChip");
+  var comboBadge = document.getElementById("comboBadge");
+  var quizBox = document.getElementById("quizBox");
   var progressFill = document.getElementById("progressFill");
   var questionLabel = document.getElementById("questionLabel");
   var questionText = document.getElementById("questionText");
@@ -2221,6 +2271,7 @@
   function closeQuiz() {
     if (session && session.timerId) clearInterval(session.timerId);
     session = null;
+    updateComboUI();
     quizModal.classList.add("hidden");
     refreshHomeStats();
   }
@@ -2371,7 +2422,7 @@
       note.textContent = "∞ No Timer earns 0 points, and it does not count toward your average. You can still earn stars — pick a timer to earn points!";
     } else {
       note.classList.add("timed");
-      note.textContent = "✓ Timed game — every correct answer earns points! Faster answers earn more.";
+      note.textContent = "✓ Timed game — every correct answer earns points! Build a combo streak to multiply them (×2, then ×3). Faster answers earn more.";
     }
   }
   wireOptionRow("timerRow", "data-timer", function (v) {
@@ -2395,7 +2446,7 @@
       op: setup.op, name: setup.name, level: setup.level,
       total: setup.count, timeLimitSec: setup.timerSec,
       questions: buildQuestions(setup.op, setup.count, setup.level),
-      index: 0, timedOut: false,
+      index: 0, timedOut: false, combo: 0, bestCombo: 0,
       startedAt: Date.now(), deadline: null, timerId: null
     };
     soundStep();
@@ -2441,6 +2492,7 @@
     progressFill.style.transform = "scaleX(" + (session.index / session.total) + ")";
     setAnswer("");
     submitAnswerBtn.textContent = session.index === session.total - 1 ? "Submit & Save" : "Submit Answer";
+    updateComboUI(false);
   }
 
   // Answer is a display updated only via the in-app numpad (and physical keyboard on desktop).
@@ -2464,15 +2516,45 @@
     else if (e.key === "Backspace") setAnswer(answerValue.slice(0, -1));
     else if (e.key === "Enter" && answerValue !== "") { e.preventDefault(); submitCurrentAnswer(); }
   });
+  // Combo Fever: consecutive correct answers raise the points multiplier
+  // (streak 1 = x1, 2-3 = x2, 4+ = x3) and light up the quiz box with fire.
+  function comboMultFor(run) { return run >= 4 ? 3 : run >= 2 ? 2 : 1; }
+  function updateComboUI(pop) {
+    if (!comboBadge || !quizBox) return;
+    var run = session ? (session.combo || 0) : 0;
+    var mult = comboMultFor(run);
+    if (run >= 2) {
+      comboBadge.textContent = "🔥 Combo ×" + mult;
+      comboBadge.classList.remove("hidden");
+      comboBadge.classList.toggle("fever", mult >= 3);
+      if (pop) { comboBadge.classList.remove("pop"); void comboBadge.offsetWidth; comboBadge.classList.add("pop"); }
+    } else {
+      comboBadge.classList.add("hidden");
+      comboBadge.classList.remove("fever", "pop");
+    }
+    quizBox.classList.toggle("combo-hot", mult === 2 && run >= 2);
+    quizBox.classList.toggle("combo-fever", mult === 3);
+  }
   submitAnswerBtn.addEventListener("click", submitCurrentAnswer);
   function submitCurrentAnswer() {
     if (!session || session.finished) return;
     if (answerValue === "") return;
-    session.questions[session.index].userAnswer = parseInt(answerValue, 10);
+    var qNow = session.questions[session.index];
+    var ansNow = parseInt(answerValue, 10);
+    qNow.userAnswer = ansNow;
+    var rightNow = ansNow === qNow.answer;
+    if (rightNow) {
+      session.combo = (session.combo || 0) + 1;
+      if (session.combo > (session.bestCombo || 0)) session.bestCombo = session.combo;
+    } else {
+      session.combo = 0;
+      // Mistake Vault: save missed Math questions for Review Mode.
+      recordMistake({ kind: "math", refId: session.op, op: session.op, level: session.level, qText: mathQuestionPlainText(qNow), answer: qNow.answer });
+    }
     soundStep();
     session.index++;
     if (session.index >= session.total) finishQuiz(false);
-    else renderQuestion();
+    else { renderQuestion(); updateComboUI(rightNow); }
   }
 
   var numBtns = document.querySelectorAll(".num-btn");
@@ -2496,17 +2578,29 @@
 
     var durationSec = Math.round((Date.now() - session.startedAt) / 1000);
     var correct = 0;
+    // Combo Fever: each correct answer is weighted by the multiplier of the
+    // run it belongs to (1st in a row x1, 2nd-3rd x2, 4th+ x3).
+    var comboWeighted = 0;
+    var comboRunF = 0;
     for (var i = 0; i < session.questions.length; i++) {
-      if (session.questions[i].userAnswer === session.questions[i].answer) correct++;
+      var qF = session.questions[i];
+      if (qF.userAnswer === qF.answer) {
+        correct++;
+        comboRunF++;
+        comboWeighted += comboMultFor(comboRunF);
+      } else {
+        comboRunF = 0;
+      }
     }
     var total = session.total;
     var pct = total > 0 ? Math.round((correct / total) * 100) : 0;
     var stars = starsFor(correct, total);
     // Points (timed games only — No Timer scores 0; stars/% still count):
-    // base = correct × level rate, scaled by quiz length (+1% per question
-    // beyond 10, max ×2), a speed bonus (up to ×1.5 when finishing at
-    // least twice as fast as the level pace; timed-out games get no bonus),
-    // and a Mixed Challenge bonus (×1.5 — the biggest points in the game).
+    // base = combo-weighted correct × level rate, scaled by quiz length
+    // (+1% per question beyond 10, max ×2), a speed bonus (up to ×1.5 when
+    // finishing at least twice as fast as the level pace; timed-out games
+    // get no bonus), a Mixed Challenge bonus (×1.5 — the biggest points in
+    // the game), Combo Fever weights, and the Sunday x2 boost if active.
     var score = 0;
     if (session.timeLimitSec > 0) {
       var countFactor = Math.min(2, 1 + Math.max(0, total - 10) * 0.01);
@@ -2517,7 +2611,7 @@
         if (paceRatio < 0.5) timeFactor = 1.5;
         else if (paceRatio < 1) timeFactor = 2 - paceRatio;
       }
-      score = Math.round(correct * (POINTS_PER_CORRECT[session.level] || 10) * countFactor * timeFactor * (session.op === "mixed" ? MIXED_BONUS : 1));
+      score = Math.round(comboWeighted * (POINTS_PER_CORRECT[session.level] || 10) * countFactor * timeFactor * (session.op === "mixed" ? MIXED_BONUS : 1));
       // Sunday jackpot: Points x2 while the 24-hour boost is active.
       score = Math.round(score * pointsBoostFactor());
     }
@@ -2526,7 +2620,7 @@
       id: Date.now(), name: session.name, op: session.op, level: session.level,
       total: total, correct: correct, pct: pct, stars: stars, score: score,
       timeLimitSec: session.timeLimitSec, durationSec: durationSec,
-      timedOut: timedOut, date: new Date().toISOString()
+      timedOut: timedOut, bestCombo: session.bestCombo || 0, date: new Date().toISOString()
     };
     var records = loadRecords();
     records.unshift(record);
@@ -2542,6 +2636,7 @@
     var pawEarnedMath = record.timeLimitSec > 0 ? Math.floor(record.correct / 2) : 0;
     if (pawEarnedMath > 0) addPetCoins(pawEarnedMath);
     if (record.score > 0 && pointsBoostActive()) showCoinToast("⭐ Points ×2 applied: +" + record.score + " pts!");
+    if ((record.bestCombo || 0) >= 4) showCoinToast("🔥 Combo Fever! Best streak: " + record.bestCombo + " in a row — points multiplied!");
     touchStreak();
     showRanks();
     if (timedOut) soundTimeUp();
@@ -2838,6 +2933,7 @@
     var hEl = document.getElementById("subjectHistoryAvg");
     if (hEl) hEl.textContent = hist ? "Average: " + hist.score + "% • " + hist.doneCount + "/" + hist.totalLessons + " finished" : "";
     renderStreak();
+    refreshReviewEntry();
   }
 
   // ---------- My Kitten pet + Paw Coins ----------
@@ -4536,7 +4632,7 @@
   var storiesView = document.getElementById("storiesView");
   var historyView = document.getElementById("historyView");
   var lessonView = document.getElementById("lessonView");
-  var lesCur = null, lesIdx = 0, lesScore = 0;
+  var lesCur = null, lesIdx = 0, lesScore = 0, lesMistakes = 0;
 
   // ---------- Philippines History: professor-style lessons (Learn -> Practice -> Master) ----------
   // Progress lives in its own by-name store (mathmaster_history_progress), mirroring English,
@@ -5501,7 +5597,7 @@
 
   function startPractice() {
     stopListenAudio();
-    lesIdx = 0; lesScore = 0;
+    lesIdx = 0; lesScore = 0; lesMistakes = 0;
     // Random on every attempt: shuffle the question order AND each question's choices
     // (crypto-seeded shuffle) — no fixed sequence and no fixed correct-answer letter to memorize.
     lesCur.run = shuffle(lesCur.practice.slice()).map(function (item) {
@@ -5542,7 +5638,7 @@
     opts.forEach(function (b) { b.disabled = true; });
     opts[q.ans].classList.add("correct");
     var right = choice === q.ans;
-    if (right) { lesScore++; soundStep(); } else { opts[choice].classList.add("wrong"); beep(220, .16, "square"); }
+    if (right) { lesScore++; soundStep(); } else { opts[choice].classList.add("wrong"); beep(220, .16, "square"); recordLessonMistake(q); }
     var fb = document.getElementById("mcqFeedback");
     fb.className = "mcq-feedback show " + (right ? "good" : "bad");
     fb.innerHTML = (right ? "<strong>✅ Correct!</strong> " : "<strong>❌ Not quite.</strong> The correct answer is <strong>" + MCQ_LETTERS[q.ans] + ". " + q.opts[q.ans] + "</strong>. ") + q.why;
@@ -5606,6 +5702,7 @@
       '<p>Best score in this ' + (isStory ? "story" : "lesson") + ': <strong>' + prog[lesCur.id].best + '%</strong></p>' +
       (ptsEarnedEng > 0 ? '<p>🏆 <strong>+' + ptsEarnedEng + ' Leaderboard points</strong>' + (starsEarnedEng > 0 ? ' • ⭐ <strong>+' + starsEarnedEng + (starsEarnedEng === 1 ? ' star' : ' stars') + '</strong>' : '') + (pointsBoostActive() ? ' ⭐ <strong>Points ×2 applied!</strong>' : '') + '</p>' : '') +
       (pawEarnedEng > 0 ? '<p>🐾 <strong>+' + pawEarnedEng + ' Paw Coins</strong></p>' : '') +
+      (lesMistakes > 0 ? '<p>🔍 <strong>' + lesMistakes + (lesMistakes === 1 ? ' mistake' : ' mistakes') + '</strong> saved to Mistake Review — find it on the home page.</p>' : '') +
       (credit.factor < 1 ? '<p>Attempt #' + credit.attempts + ': retake scores count at ' + Math.round(credit.factor * 100) + '% toward your best score.</p>' : '') + '</div>' +
       '<div class="les-result-btns">' +
       '<button type="button" class="big-action-btn" id="lesRetryBtn" style="margin-top:0"><span>↻ Retake ' + (isStory ? "Questionnaire" : "Quick Check") + '</span></button>' +
@@ -5675,6 +5772,196 @@
   petBodyEl.addEventListener("keydown", function (e) {
     if ((e.key === "Enter" || e.key === " ") && e.target && e.target.id === "petSvgWrap") { e.preventDefault(); soundClick(); petTheKitten(); }
   });
+
+  // ---------- Mistake Vault + Review Mode (spaced repetition) ----------
+  // Every missed Math/lesson question is saved here per player. Review Mode
+  // re-asks them in short sessions until each is answered correctly 2 times
+  // in a row (got resets to 0 on a review miss), then it leaves the vault.
+  // Review answers earn no points/coins — it is pure practice.
+  var VAULT_KEY = "mathmaster_mistake_vault";
+  var VAULT_CAP = 120;
+  var VAULT_SESSION_SIZE = 10;
+  var VAULT_MASTER_NEED = 2;
+  function loadVaultAll() { try { var v = JSON.parse(localStorage.getItem(VAULT_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+  function saveVaultAll(all) { try { localStorage.setItem(VAULT_KEY, JSON.stringify(all)); } catch (e) {} }
+  function vaultListFor() {
+    var all = loadVaultAll(), key = engNameKey();
+    if (!Array.isArray(all[key])) all[key] = [];
+    return all[key];
+  }
+  function vaultCount() { return vaultListFor().filter(function (it) { return (it.got || 0) < VAULT_MASTER_NEED; }).length; }
+  function vaultSaveList(list) {
+    if (list.length > VAULT_CAP) list = list.slice(list.length - VAULT_CAP);
+    var all = loadVaultAll();
+    all[engNameKey()] = list;
+    saveVaultAll(all);
+    refreshReviewEntry();
+  }
+  function recordMistake(item) {
+    if (!item || !item.qText) return false;
+    var list = vaultListFor();
+    var found = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].kind === item.kind && list[i].refId === item.refId && list[i].qText === item.qText) { found = list[i]; break; }
+    }
+    if (found) {
+      found.wrong = (found.wrong || 0) + 1;
+      found.got = 0; // a fresh miss restarts the mastery run
+    } else {
+      item.got = 0; item.wrong = 1; item.addedAt = Date.now();
+      list.push(item);
+    }
+    vaultSaveList(list);
+    return true;
+  }
+  function recordLessonMistake(q) {
+    var kind = lesCur.isStory ? "story" : lesCur.isHistory ? "history" : "lesson";
+    if (recordMistake({ kind: kind, refId: lesCur.id, qText: q.q, opts: q.opts.slice(), answer: q.opts[q.ans], why: q.why || "" })) lesMistakes++;
+  }
+  function mathQuestionPlainText(q) {
+    if (q.text) return q.text.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+    return q.a + " " + q.symbol + " " + q.b + " = ?";
+  }
+  function refreshReviewEntry() {
+    var card = document.getElementById("reviewEntryCard");
+    if (!card) return;
+    var n = vaultCount();
+    card.classList.toggle("hidden", n <= 0);
+    var c = document.getElementById("reviewEntryCount");
+    if (c) c.textContent = n;
+  }
+
+  var reviewQueue = [], reviewIdx = 0, reviewMastered = 0, reviewAnswered = false, reviewCurOpts = [];
+  var reviewModalEl = document.getElementById("reviewModal");
+  function openReview() {
+    var list = vaultListFor().filter(function (it) { return (it.got || 0) < VAULT_MASTER_NEED; });
+    if (!list.length) { showCoinToast("🔍 No mistakes waiting — all caught up!"); return; }
+    reviewQueue = list.slice(0, VAULT_SESSION_SIZE);
+    reviewIdx = 0; reviewMastered = 0;
+    reviewModalEl.classList.remove("hidden");
+    renderReviewItem();
+  }
+  function closeReview() { reviewModalEl.classList.add("hidden"); refreshReviewEntry(); showSubjects(); }
+  function reviewKindLabel(it) { return it.kind === "math" ? "Math" : it.kind === "story" ? "Short Story" : it.kind === "history" ? "History" : "English Lesson"; }
+  function renderReviewProgress() {
+    var f = document.getElementById("reviewProgressFill");
+    if (f) f.style.transform = "scaleX(" + (reviewQueue.length ? reviewIdx / reviewQueue.length : 0) + ")";
+    var sub = document.getElementById("reviewSubtitle");
+    if (sub) sub.textContent = "Question " + Math.min(reviewIdx + 1, reviewQueue.length) + " of " + reviewQueue.length + " • Mastered this round: " + reviewMastered;
+  }
+  function renderReviewItem() {
+    reviewAnswered = false;
+    var it = reviewQueue[reviewIdx];
+    renderReviewProgress();
+    var body = document.getElementById("reviewBody");
+    document.getElementById("reviewFooter").innerHTML = "";
+    var need = VAULT_MASTER_NEED - (it.got || 0);
+    var meta = '<p class="review-meta">' + reviewKindLabel(it) + " • " + need + (need === 1 ? " more correct answer" : " more correct answers") + " in a row to master</p>";
+    if (it.kind === "math") {
+      body.innerHTML = meta + '<div class="review-q">' + escapeHtml(it.qText) + "</div>" +
+        '<input id="reviewMathInput" class="text-input review-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Your answer" placeholder="Your answer">' +
+        '<div class="review-feedback" id="reviewFeedback"></div>';
+      var inp = document.getElementById("reviewMathInput");
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); checkReviewMath(); } });
+      document.getElementById("reviewFooter").innerHTML = '<button type="button" class="big-action-btn" id="reviewCheckBtn"><span>Check Answer</span></button>';
+      document.getElementById("reviewCheckBtn").addEventListener("click", checkReviewMath);
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
+    } else {
+      reviewCurOpts = shuffle((it.opts || []).slice());
+      var html = meta + '<div class="mcq-q">' + it.qText + '</div><div class="mcq-opts">';
+      reviewCurOpts.forEach(function (o, i) {
+        html += '<button type="button" class="mcq-opt" data-idx="' + i + '"><span class="opt-letter">' + MCQ_LETTERS[i] + "</span><span>" + o + "</span></button>";
+      });
+      html += '</div><div class="review-feedback" id="reviewFeedback"></div>';
+      body.innerHTML = html;
+      body.querySelectorAll(".mcq-opt").forEach(function (btn) {
+        btn.addEventListener("click", function () { answerReviewMcq(parseInt(btn.dataset.idx, 10)); });
+      });
+    }
+  }
+  function answerReviewMcq(idx) {
+    if (reviewAnswered) return;
+    reviewAnswered = true;
+    var it = reviewQueue[reviewIdx];
+    var btns = document.querySelectorAll("#reviewBody .mcq-opt");
+    btns.forEach(function (b) { b.disabled = true; });
+    var rightIdx = reviewCurOpts.indexOf(it.answer);
+    if (rightIdx >= 0 && btns[rightIdx]) btns[rightIdx].classList.add("correct");
+    var right = idx === rightIdx;
+    if (!right && btns[idx]) btns[idx].classList.add("wrong");
+    settleReviewItem(right);
+  }
+  function checkReviewMath() {
+    if (reviewAnswered) return;
+    var inp = document.getElementById("reviewMathInput");
+    if (!inp || inp.value.trim() === "") return;
+    reviewAnswered = true;
+    var it = reviewQueue[reviewIdx];
+    var right = parseInt(inp.value.replace(/[^0-9]/g, ""), 10) === it.answer;
+    inp.disabled = true;
+    settleReviewItem(right);
+  }
+  function settleReviewItem(right) {
+    var it = reviewQueue[reviewIdx];
+    var fb = document.getElementById("reviewFeedback");
+    var masteredNow = false;
+    // Queue items are parsed copies — mutate the matching entry in a fresh
+    // vault list so the change actually persists.
+    var list = vaultListFor();
+    var entry = null;
+    for (var li = 0; li < list.length; li++) {
+      if (list[li].kind === it.kind && list[li].refId === it.refId && list[li].qText === it.qText) { entry = list[li]; break; }
+    }
+    if (!entry) entry = it;
+    if (right) {
+      entry.got = (entry.got || 0) + 1; it.got = entry.got;
+      soundStep();
+      if (entry.got >= VAULT_MASTER_NEED) {
+        masteredNow = true; reviewMastered++;
+        vaultSaveList(list.filter(function (x) { return x !== entry; }));
+      } else {
+        vaultSaveList(list);
+      }
+    } else {
+      entry.got = 0; entry.wrong = (entry.wrong || 0) + 1; it.got = 0; it.wrong = entry.wrong;
+      beep(220, .16, "square");
+      vaultSaveList(list);
+    }
+    var need = VAULT_MASTER_NEED - (it.got || 0);
+    if (fb) {
+      fb.className = "review-feedback " + (right ? "good" : "bad");
+      if (masteredNow) fb.innerHTML = "<strong>✅ Mastered!</strong> Removed from your Mistake Review. Great job!";
+      else if (right) fb.innerHTML = "<strong>✅ Correct!</strong> " + need + (need === 1 ? " more correct answer" : " more correct answers") + " in a row to master it — it comes back in a later Review round.";
+      else fb.innerHTML = "<strong>❌ Not quite.</strong> The correct answer is <strong>" + escapeHtml(String(it.answer)) + "</strong>." + (it.why ? " " + it.why : "");
+    }
+    var last = reviewIdx >= reviewQueue.length - 1;
+    document.getElementById("reviewFooter").innerHTML = '<button type="button" class="big-action-btn" id="reviewNextBtn"><span>' + (last ? "See My Result" : "Next Question") + "</span></button>";
+    document.getElementById("reviewNextBtn").addEventListener("click", function () {
+      soundClick();
+      if (last) finishReview(); else { reviewIdx++; renderReviewItem(); }
+    });
+  }
+  function finishReview() {
+    touchStreak();
+    var remaining = vaultCount();
+    var fill = document.getElementById("reviewProgressFill");
+    if (fill) fill.style.transform = "scaleX(1)";
+    document.getElementById("reviewSubtitle").textContent = "Mistake Review complete";
+    document.getElementById("reviewBody").innerHTML =
+      '<div class="review-done"><div class="big-score">' + reviewMastered + " mastered</div>" +
+      "<p><strong>" + remaining + (remaining === 1 ? " question" : " questions") + " still waiting</strong> in your Mistake Review.</p>" +
+      "<p>Mastered questions leave the vault for good. The rest will come back in your next Review round!</p></div>";
+    document.getElementById("reviewFooter").innerHTML =
+      '<button type="button" class="big-action-btn" id="reviewAgainBtn"><span>Review Again</span></button>' +
+      '<button type="button" class="ghost-action-btn" id="reviewDoneBtn">← Back to Subjects</button>';
+    document.getElementById("reviewAgainBtn").addEventListener("click", function () { soundClick(); openReview(); });
+    document.getElementById("reviewDoneBtn").addEventListener("click", function () { soundClick(); closeReview(); });
+    refreshReviewEntry();
+  }
+  document.getElementById("reviewEntryCard").addEventListener("click", function () { soundClick(); openReview(); });
+  document.getElementById("reviewCloseBtn").addEventListener("click", function () { soundClick(); closeReview(); });
+  reviewModalEl.addEventListener("click", function (e) { if (e.target === reviewModalEl) closeReview(); });
+  refreshReviewEntry();
 
   checkSeasonRollover();
   startSeasonCountdown();
