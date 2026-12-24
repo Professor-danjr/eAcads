@@ -6,6 +6,20 @@
 <title>eAcads — Math, English, History &amp; Science Practice</title>
 <meta name="description" content="Master Addition, Subtraction, Multiplication, Division, Percentage, PEMDAS, Missing Number, and Problem Solving with timed quizzes, English lessons and short stories, Philippine history lessons, rankings, and a kitten you can feed and dress up.">
 <link rel="icon" href="https://user.uploads.dev/file/cdd70aba395ef7ad12d2aa071e9fb9ba.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="eAcads">
+<meta property="og:title" content="eAcads — Math, English, History &amp; Science Practice">
+<meta property="og:description" content="Free practice games, lessons, and stories for Filipino learners. Play, earn stars, and climb the leaderboard!">
+<meta property="og:url" content="https://eacads.vercel.app/">
+<meta property="og:image" content="https://user.uploads.dev/file/35723bf6ef2fa954a120c906b6a1aeff.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="eAcads — Math, English, and History practice for Filipino learners">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="eAcads — Math, English, History &amp; Science Practice">
+<meta name="twitter:description" content="Free practice games, lessons, and stories for Filipino learners. Play, earn stars, and climb the leaderboard!">
+<meta name="twitter:image" content="https://user.uploads.dev/file/35723bf6ef2fa954a120c906b6a1aeff.jpg">
+<link rel="canonical" href="https://eacads.vercel.app/">
 <style>
   * { box-sizing: border-box; }
   html { color-scheme: light; }
@@ -3903,8 +3917,7 @@
     return px;
   }
   function sharePlayUrl() {
-    try { if (window.generatorName) return "perchance.org/" + window.generatorName; } catch (e) {}
-    return "eacads.vercel.app";
+    return "https://eacads.vercel.app";
   }
   function buildShareCard(st) {
     var W = 1200, H = 630;
@@ -3985,7 +3998,7 @@
           return;
         }
         if (navigator.share) {
-          navigator.share({ title: "My eAcads score", text: shareText, url: "https://" + playTxt }).then(doneMsg, function (err) { if (!(err && err.name === "AbortError")) downloadCard(card); });
+          navigator.share({ title: "My eAcads score", text: shareText, url: playTxt }).then(doneMsg, function (err) { if (!(err && err.name === "AbortError")) downloadCard(card); });
           return;
         }
         downloadCard(card);
