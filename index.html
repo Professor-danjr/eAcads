@@ -2582,6 +2582,7 @@
     lessonView.classList.add("hidden");
     ranksView.classList.remove("hidden");
     updateSeasonCountdown();
+    rankEntryCountUp = true;
     renderRanks();
     syncOnlineRanks();
     // Auto-scroll to your own row when you rank 4th or lower (the .you row only exists in the list then).
@@ -3501,8 +3502,11 @@
   var prevRankStats = loadRankBaseline();
   var rankAnimRaf = null;
   var rankAnimToken = 0;
-  var rankSessionSeen = false;
+  var rankEntryCountUp = false;
   var rankActiveFrom = null;
+  var rankActiveNext = null;
+  var rankActiveStart = 0;
+  var rankActiveDur = 1200;
   function zeroRankStats() { return { points: 0, stars: 0, games: 0, correct: 0 }; }
 
   function rankDisplayStats(pl) {
@@ -3531,94 +3535,140 @@
     if (job.metaEl && (job.chGames || job.chCorrect || job.chStars)) job.metaEl.innerHTML = rankMetaHtml(job.pl, vals.games, vals.correct, vals.stars);
   }
   function animateRankNumbers(list) {
-    rankAnimToken++;
-    var myToken = rankAnimToken;
-    if (rankAnimRaf !== null) { cancelAnimationFrame(rankAnimRaf); rankAnimRaf = null; }
-    if (!list || !list.length) { prevRankStats = {}; rankActiveFrom = null; saveRankBaseline(prevRankStats); return; }
+    if (!list || !list.length) {
+      rankAnimToken++;
+      if (rankAnimRaf !== null) { cancelAnimationFrame(rankAnimRaf); rankAnimRaf = null; }
+      prevRankStats = {}; rankActiveFrom = null; rankActiveNext = null; saveRankBaseline(prevRankStats); return;
+    }
     var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var ranksEl = document.getElementById("ranksView");
     var isHidden = !ranksEl || ranksEl.classList.contains("hidden");
-    var isFirstEntry = !rankSessionSeen && !isHidden;
-    if (!isHidden) rankSessionSeen = true;
+    var isEntryCountUp = !!(rankEntryCountUp && !isHidden);
+    if (!isHidden) rankEntryCountUp = false;
+    var newStatsAll = {};
+    for (var a = 0; a < list.length; a++) newStatsAll[list[a].key] = rankDisplayStats(list[a]);
     var wrapByKey = {};
     var wraps = document.querySelectorAll("[data-pkey]");
     for (var w = 0; w < wraps.length; w++) wrapByKey[wraps[w].getAttribute("data-pkey") || ""] = wraps[w];
-    var newStats = {}, jobs = [], jobOrder = 0;
-    for (var i = 0; i < list.length; i++) {
-      var pl = list[i];
-      var ns = rankDisplayStats(pl);
-      newStats[pl.key] = ns;
-      var prev;
-      if (isFirstEntry) prev = zeroRankStats();
-      else if (rankActiveFrom && rankActiveFrom[pl.key]) prev = rankActiveFrom[pl.key];
-      else prev = prevRankStats[pl.key] || zeroRankStats();
-      if (reduced || isHidden) continue;
-      var job = {
-        pl: pl, prev: prev, next: ns, order: 0,
-        chPoints: ns.points !== prev.points, chStars: ns.stars !== prev.stars,
-        chGames: ns.games !== prev.games, chCorrect: ns.correct !== prev.correct,
-        scoreEl: null, starsEl: null, svEls: null, metaEl: null
-      };
-      if (!job.chPoints && !job.chStars && !job.chGames && !job.chCorrect) continue;
-      var wrap = wrapByKey[pl.key || ""];
-      if (!wrap) continue;
-      job.scoreEl = wrap.querySelector(".pod-score, .rr-num");
-      job.starsEl = wrap.querySelector(".pod-stars");
-      job.svEls = wrap.querySelectorAll(".pod-sv");
-      job.metaEl = wrap.querySelector(".rr-meta");
-      jobs.push(job);
-    }
-    if (!jobs.length) { prevRankStats = newStats; saveRankBaseline(prevRankStats); return; }
-    // Set the starting (previous) numbers right away — no flash of the final values.
-    jobs.forEach(function (job) {
-      applyRankJob(job, job.prev);
-      if (job.scoreEl && job.chPoints) job.scoreEl.classList.add("rank-num-pop");
-      if (job.starsEl && job.chStars) job.starsEl.classList.add("rank-num-pop");
-      if (job.svEls) {
-        if (job.chGames && job.svEls[0]) job.svEls[0].classList.add("rank-num-pop");
-        if (job.chCorrect && job.svEls[1]) job.svEls[1].classList.add("rank-num-pop");
+    function buildJobs(prevFor) {
+      var jobs = [];
+      for (var i = 0; i < list.length; i++) {
+        var pl = list[i];
+        var ns = newStatsAll[pl.key];
+        var prev = prevFor(pl, ns);
+        var job = {
+          pl: pl, prev: prev, next: ns,
+          chPoints: ns.points !== prev.points, chStars: ns.stars !== prev.stars,
+          chGames: ns.games !== prev.games, chCorrect: ns.correct !== prev.correct,
+          scoreEl: null, starsEl: null, svEls: null, metaEl: null
+        };
+        if (!job.chPoints && !job.chStars && !job.chGames && !job.chCorrect) continue;
+        var wrap = wrapByKey[pl.key || ""];
+        if (!wrap) continue;
+        job.scoreEl = wrap.querySelector(".pod-score, .rr-num");
+        job.starsEl = wrap.querySelector(".pod-stars");
+        job.svEls = wrap.querySelectorAll(".pod-sv");
+        job.metaEl = wrap.querySelector(".rr-meta");
+        jobs.push(job);
       }
-      if (job.metaEl && (job.chGames || job.chCorrect)) job.metaEl.classList.add("rank-num-pop");
-    });
-    rankActiveFrom = {};
-    jobs.forEach(function (job) { rankActiveFrom[job.pl.key] = job.prev; });
-    var startTs = performance.now();
-    var DUR = isFirstEntry ? 1400 : 1200;
-    function finishAll() {
-      jobs.forEach(function (job) {
-        applyRankJob(job, job.next);
-        if (job.scoreEl) job.scoreEl.classList.remove("rank-num-pop");
-        if (job.starsEl) job.starsEl.classList.remove("rank-num-pop");
-        if (job.svEls) for (var k2 = 0; k2 < job.svEls.length; k2++) job.svEls[k2].classList.remove("rank-num-pop");
-        if (job.metaEl) job.metaEl.classList.remove("rank-num-pop");
-      });
-      // Settle the baseline only now: a re-render mid-animation restarts the tween
-      // from the last settled values instead of jumping straight to the finals.
-      rankActiveFrom = null;
-      prevRankStats = newStats;
-      saveRankBaseline(prevRankStats);
-      fitPointsText();
+      return jobs;
     }
-    function frame(now) {
-      if (myToken !== rankAnimToken) return;
-      var allDone = true;
+    function paintJobs(jobs, easedT) {
       jobs.forEach(function (job) {
-        var t = (now - startTs) / DUR;
-        if (t < 0) { allDone = false; return; }
-        if (t >= 1) { applyRankJob(job, job.next); return; }
-        allDone = false;
-        var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         applyRankJob(job, {
-          points: Math.round(job.prev.points + (job.next.points - job.prev.points) * e),
-          stars: Math.round(job.prev.stars + (job.next.stars - job.prev.stars) * e),
-          games: Math.round(job.prev.games + (job.next.games - job.prev.games) * e),
-          correct: Math.round(job.prev.correct + (job.next.correct - job.prev.correct) * e)
+          points: Math.round(job.prev.points + (job.next.points - job.prev.points) * easedT),
+          stars: Math.round(job.prev.stars + (job.next.stars - job.prev.stars) * easedT),
+          games: Math.round(job.prev.games + (job.next.games - job.prev.games) * easedT),
+          correct: Math.round(job.prev.correct + (job.next.correct - job.prev.correct) * easedT)
         });
       });
-      if (allDone) { rankAnimRaf = null; finishAll(); return; }
+    }
+    function popJobs(jobs) {
+      jobs.forEach(function (job) {
+        if (job.scoreEl && job.chPoints) job.scoreEl.classList.add("rank-num-pop");
+        if (job.starsEl && job.chStars) job.starsEl.classList.add("rank-num-pop");
+        if (job.svEls) {
+          if (job.chGames && job.svEls[0]) job.svEls[0].classList.add("rank-num-pop");
+          if (job.chCorrect && job.svEls[1]) job.svEls[1].classList.add("rank-num-pop");
+        }
+        if (job.metaEl && (job.chGames || job.chCorrect)) job.metaEl.classList.add("rank-num-pop");
+      });
+    }
+    function startTween(jobs, startTs, dur) {
+      rankAnimToken++;
+      var myToken = rankAnimToken;
+      if (rankAnimRaf !== null) { cancelAnimationFrame(rankAnimRaf); rankAnimRaf = null; }
+      rankActiveFrom = {}; rankActiveNext = {};
+      jobs.forEach(function (job) { rankActiveFrom[job.pl.key] = job.prev; rankActiveNext[job.pl.key] = job.next; });
+      rankActiveStart = startTs; rankActiveDur = dur;
+      function finishAll() {
+        jobs.forEach(function (job) {
+          applyRankJob(job, job.next);
+          if (job.scoreEl) job.scoreEl.classList.remove("rank-num-pop");
+          if (job.starsEl) job.starsEl.classList.remove("rank-num-pop");
+          if (job.svEls) for (var k2 = 0; k2 < job.svEls.length; k2++) job.svEls[k2].classList.remove("rank-num-pop");
+          if (job.metaEl) job.metaEl.classList.remove("rank-num-pop");
+        });
+        // Settle the baseline only now: a re-render mid-animation continues this
+        // tween on the fresh DOM instead of jumping straight to the finals.
+        rankActiveFrom = null; rankActiveNext = null;
+        prevRankStats = newStatsAll;
+        saveRankBaseline(prevRankStats);
+        fitPointsText();
+      }
+      function frame(now) {
+        if (myToken !== rankAnimToken) return;
+        var t = (now - startTs) / dur;
+        if (t >= 1) { rankAnimRaf = null; finishAll(); return; }
+        if (t < 0) t = 0;
+        var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        paintJobs(jobs, e);
+        rankAnimRaf = requestAnimationFrame(frame);
+      }
       rankAnimRaf = requestAnimationFrame(frame);
     }
-    rankAnimRaf = requestAnimationFrame(frame);
+    if (reduced || isHidden) {
+      rankAnimToken++;
+      if (rankAnimRaf !== null) { cancelAnimationFrame(rankAnimRaf); rankAnimRaf = null; }
+      rankActiveFrom = null; rankActiveNext = null;
+      prevRankStats = newStatsAll; saveRankBaseline(prevRankStats); return;
+    }
+    // Continue a running tween on the fresh DOM when a re-render (live sync,
+    // photo upload) brings the same finals: same start and duration, so the
+    // numbers keep counting smoothly and still finish together, never dip.
+    if (!isEntryCountUp && rankActiveNext && rankAnimRaf !== null) {
+      var sameKeys = Object.keys(newStatsAll).length === Object.keys(rankActiveNext).length;
+      if (sameKeys) {
+        for (var sk in newStatsAll) {
+          var av = rankActiveNext[sk], nv2 = newStatsAll[sk];
+          if (!av || av.points !== nv2.points || av.stars !== nv2.stars || av.games !== nv2.games || av.correct !== nv2.correct) { sameKeys = false; break; }
+        }
+      }
+      if (sameKeys) {
+        var contJobs = buildJobs(function (pl) { return (rankActiveFrom && rankActiveFrom[pl.key]) || zeroRankStats(); });
+        if (contJobs.length) {
+          var nowC = performance.now();
+          var tC = (nowC - rankActiveStart) / rankActiveDur;
+          if (tC < 0) tC = 0;
+          if (tC > 1) tC = 1;
+          var eC = tC < 0.5 ? 4 * tC * tC * tC : 1 - Math.pow(-2 * tC + 2, 3) / 2;
+          paintJobs(contJobs, eC);
+          popJobs(contJobs);
+          startTween(contJobs, rankActiveStart, rankActiveDur);
+        }
+        return;
+      }
+    }
+    var jobs = buildJobs(function (pl) {
+      if (isEntryCountUp) return zeroRankStats();
+      if (rankActiveFrom && rankActiveFrom[pl.key]) return rankActiveFrom[pl.key];
+      return prevRankStats[pl.key] || zeroRankStats();
+    });
+    if (!jobs.length) { prevRankStats = newStatsAll; saveRankBaseline(prevRankStats); return; }
+    // Set the starting numbers right away — no flash of the final values.
+    paintJobs(jobs, 0);
+    popJobs(jobs);
+    startTween(jobs, performance.now(), isEntryCountUp ? 1400 : 1200);
   }
   function renderRanks() {
     var records = loadRecords();
@@ -3744,6 +3794,7 @@
       if (rankAnimRaf !== null) { cancelAnimationFrame(rankAnimRaf); rankAnimRaf = null; }
       prevRankStats = {};
       rankActiveFrom = null;
+      rankActiveNext = null;
       saveRankBaseline(prevRankStats);
       listEl.innerHTML = "";
       podiumEl.classList.add("hidden");
