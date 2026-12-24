@@ -1102,13 +1102,14 @@
         <div class="subject-avg" id="subjectHistoryAvg"></div>
         <div class="subject-go"><span>Enter</span></div>
       </button>
-      <div class="subject-card subj-science">
-        <span class="subject-tag">Coming Soon</span>
+      <button type="button" class="subject-card subj-science" id="subjectScienceBtn">
+        <span class="subject-tag">Now Available</span>
         <div class="subject-symbol">🔬</div>
         <h3 class="subject-title">Science</h3>
-        <p class="subject-desc">Experiments, facts, and quizzes about the world around us are on the way.</p>
-        <span class="subject-soon">Coming Soon</span>
-      </div>
+        <p class="subject-desc">Living things, matter, weather, space, and the world around us — experiments and discoveries!</p>
+        <div class="subject-avg" id="subjectScienceAvg"></div>
+        <div class="subject-go"><span>Enter</span></div>
+      </button>
     </div>
 
     <button type="button" class="review-entry hidden" id="reviewEntryCard">
@@ -1135,7 +1136,7 @@
       </div>
       <div class="pet-shop-title"><button type="button" class="pet-shop-toggle" id="petShopToggle" aria-expanded="false" aria-controls="petShop"><span>Kitten Shop 🛍️</span><span class="pet-shop-chev" aria-hidden="true">▾</span></button></div>
       <div class="pet-shop" id="petShop" hidden></div>
-      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and 1 🐾 for every correct answer in English lessons, Short Stories, and History lessons (retakes earn a little less). Save your coins to feed, bathe, and dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛</p>
+      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and 1 🐾 for every correct answer in English lessons, Short Stories, History lessons, and Science lessons (retakes earn a little less). Save your coins to feed, bathe, and dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛</p>
     </div>
 
   </div>
@@ -1386,6 +1387,31 @@
       <div class="pill-stat">Learn → Practice → Master</div>
     </div>
     <div class="subject-cards" id="historyCards"></div>
+  </div>
+
+  <!-- ======= SCIENCE VIEW (Science lessons) ======= -->
+  <div id="scienceView" class="hidden">
+    <div class="subjects-back-row">
+      <button type="button" class="back-btn" id="sciBackBtn">← Subjects</button>
+    </div>
+    <div class="hero">
+      <span class="hero-eyebrow">Science for Kids &amp; Students</span>
+      <h1>Discover <span class="grad">Science</span><br>One Lesson at a Time</h1>
+      <div class="hero-symbols">
+        <div class="mini-sym" style="background:#059669">🔬</div>
+        <div class="mini-sym" style="background:#16a34a">🌱</div>
+        <div class="mini-sym" style="background:#2563eb">🌍</div>
+        <div class="mini-sym" style="background:#ea580c">💡</div>
+      </div>
+    </div>
+    <div class="section-head">
+      <div>
+        <h2>Choose Your Lesson</h2>
+        <p>Read the lecture first, explore how the world works, then take the Quick Check practice.</p>
+      </div>
+      <div class="pill-stat">Learn → Practice → Master</div>
+    </div>
+    <div class="subject-cards" id="scienceCards"></div>
   </div>
 
   <!-- ======= LESSON VIEW (lecture + practice) ======= -->
@@ -1814,6 +1840,7 @@
         localStorage.removeItem("mathmaster_english_progress");
         localStorage.removeItem("mathmaster_english_stories");
         localStorage.removeItem("mathmaster_history_progress");
+        localStorage.removeItem("mathmaster_science_progress");
         localStorage.setItem("mathmaster_season_start", cur);
       } catch (e) {}
     }
@@ -2691,6 +2718,7 @@
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
     homeView.classList.remove("hidden");
     refreshHomeStats();
@@ -2702,6 +2730,7 @@
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
     subjectsView.classList.remove("hidden");
     refreshHomeStats();
@@ -2721,6 +2750,7 @@
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
     ranksView.classList.remove("hidden");
     updateSeasonCountdown();
@@ -2926,12 +2956,15 @@
     var mathAvg = mathSubjectScore();
     var eng = englishSubjectScore();
     var hist = historySubjectScore();
+    var sci = scienceSubjectScore();
     var mEl = document.getElementById("subjectMathAvg");
     if (mEl) mEl.textContent = mathAvg === null ? "" : "DepEd grade: " + mathAvg;
     var eEl = document.getElementById("subjectEnglishAvg");
     if (eEl) eEl.textContent = eng ? "Average: " + eng.score + "% • " + eng.doneCount + "/" + eng.totalLessons + " finished" : "";
     var hEl = document.getElementById("subjectHistoryAvg");
     if (hEl) hEl.textContent = hist ? "Average: " + hist.score + "% • " + hist.doneCount + "/" + hist.totalLessons + " finished" : "";
+    var sEl = document.getElementById("subjectScienceAvg");
+    if (sEl) sEl.textContent = sci ? "Average: " + sci.score + "% • " + sci.doneCount + "/" + sci.totalLessons + " finished" : "";
     renderStreak();
     refreshReviewEntry();
   }
@@ -3409,7 +3442,7 @@
       var k = key || (name || "").trim().toLowerCase();
       if (!k) return null;
       var p = byKey[k];
-      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, lesGames: 0, lesCorrect: 0, lesTotal: 0, lesPoints: 0, lesStars: 0, eng: {}, stories: {}, hist: {} }; order.push(k); }
+      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, lesGames: 0, lesCorrect: 0, lesTotal: 0, lesPoints: 0, lesStars: 0, eng: {}, stories: {}, hist: {}, sci: {} }; order.push(k); }
       if (name) p.name = name;
       return p;
     }
@@ -3472,6 +3505,24 @@
       var hGuest = guestP || ensureP("Guest Player", "__device");
       for (var hd2 in hAll.device) { if (hAll.device[hd2] && hAll.device[hd2].done) hGuest.hist[hd2] = hAll.device[hd2].best || 0; }
     }
+    var sAll = loadSciAll();
+    for (var sb in (sAll.byName || {})) {
+      if (!Object.prototype.hasOwnProperty.call(sAll.byName, sb)) continue;
+      var sProg2 = sAll.byName[sb];
+      var spp = ensureP(sb === "__device" ? "Guest Player" : sb, sb);
+      if (!spp) continue;
+      for (var sid2 in sProg2) { if (sProg2[sid2] && sProg2[sid2].done) spp.sci[sid2] = sProg2[sid2].best || 0; }
+    }
+    if (curKey) {
+      var sDev = sAll.device || {};
+      if (Object.keys(sDev).some(function (dk) { return sDev[dk] && sDev[dk].done; })) {
+        var sMe = ensureP(curName, curKey);
+        for (var sd in sDev) { if (sDev[sd] && sDev[sd].done) sMe.sci[sd] = Math.max(sMe.sci[sd] || 0, sDev[sd].best || 0); }
+      }
+    } else if (Object.keys(sAll.device || {}).some(function (dk) { return sAll.device[dk] && sAll.device[dk].done; })) {
+      var sGuest = guestP || ensureP("Guest Player", "__device");
+      for (var sd2 in sAll.device) { if (sAll.device[sd2] && sAll.device[sd2].done) sGuest.sci[sd2] = sAll.device[sd2].best || 0; }
+    }
     // Lesson-type aggregates (games/correct/points/stars from every English, Story, and
     // History attempt) so the shared rankings count lesson play the same way as Math.
     order.forEach(function (kk) {
@@ -3479,11 +3530,12 @@
       if (!pp2) return;
       var ea = kk === "__device" ? englishScoreFor("") : englishScoreFor(kk);
       var ha = kk === "__device" ? historyScoreFor("") : historyScoreFor(kk);
-      pp2.lesGames = (ea ? ea.games || 0 : 0) + (ha ? ha.games || 0 : 0);
-      pp2.lesCorrect = (ea ? ea.correct || 0 : 0) + (ha ? ha.correct || 0 : 0);
-      pp2.lesTotal = (ea ? ea.total || 0 : 0) + (ha ? ha.total || 0 : 0);
-      pp2.lesPoints = (ea ? ea.points || 0 : 0) + (ha ? ha.points || 0 : 0);
-      pp2.lesStars = (ea ? ea.stars || 0 : 0) + (ha ? ha.stars || 0 : 0);
+      var sa = kk === "__device" ? scienceScoreFor("") : scienceScoreFor(kk);
+      pp2.lesGames = (ea ? ea.games || 0 : 0) + (ha ? ha.games || 0 : 0) + (sa ? sa.games || 0 : 0);
+      pp2.lesCorrect = (ea ? ea.correct || 0 : 0) + (ha ? ha.correct || 0 : 0) + (sa ? sa.correct || 0 : 0);
+      pp2.lesTotal = (ea ? ea.total || 0 : 0) + (ha ? ha.total || 0 : 0) + (sa ? sa.total || 0 : 0);
+      pp2.lesPoints = (ea ? ea.points || 0 : 0) + (ha ? ha.points || 0 : 0) + (sa ? sa.points || 0 : 0);
+      pp2.lesStars = (ea ? ea.stars || 0 : 0) + (ha ? ha.stars || 0 : 0) + (sa ? sa.stars || 0 : 0);
     });
     // Attach this device's profile photo for YOURSELF only, so it shows in the online
     // rankings. (Another player's photo is only ever sent from their own device/name.)
@@ -3758,6 +3810,7 @@
       (total > 0 ? (" • " + correct + "/" + total + " correct") : " • no timed games") +
       (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") +
       (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") +
+      (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") +
       '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + starsVal + "</span>";
   }
   function applyRankJob(job, vals) {
@@ -3943,32 +3996,37 @@
       pl.engScore = engP ? engP.score : null;
       var histP = historyScoreFor(pl.key);
       pl.histScore = histP ? histP.score : null;
+      var sciP = scienceScoreFor(pl.key);
+      pl.sciScore = sciP ? sciP.score : null;
       var parts = [];
       if (pl.mathGrade !== null) parts.push(pl.mathGrade);
       if (engP) parts.push(engP.score);
       if (histP) parts.push(histP.score);
+      if (sciP) parts.push(sciP.score);
       pl.overall = parts.length ? Math.round(parts.reduce(function (a2, b2) { return a2 + b2; }, 0) / parts.length) : null;
       pl.avg = pl.overall === null ? 60 : pl.overall;
       // Lesson-type work (English lessons + Short Stories + History) earns Leaderboard
       // points and stars on EVERY attempt (credited %), and every attempt also counts
       // as a game with its correct answers — shown in the display totals below.
-      pl.score += (engP ? engP.points || 0 : 0) + (histP ? histP.points || 0 : 0);
-      pl.stars += (engP ? engP.stars || 0 : 0) + (histP ? histP.stars || 0 : 0);
-      pl.dispSessions = pl.sessions + (engP ? engP.games || 0 : 0) + (histP ? histP.games || 0 : 0);
-      pl.dispCorrect = pl.correct + (engP ? engP.correct || 0 : 0) + (histP ? histP.correct || 0 : 0);
-      pl.dispTotal = pl.total + (engP ? engP.total || 0 : 0) + (histP ? histP.total || 0 : 0);
+      pl.score += (engP ? engP.points || 0 : 0) + (histP ? histP.points || 0 : 0) + (sciP ? sciP.points || 0 : 0);
+      pl.stars += (engP ? engP.stars || 0 : 0) + (histP ? histP.stars || 0 : 0) + (sciP ? sciP.stars || 0 : 0);
+      pl.dispSessions = pl.sessions + (engP ? engP.games || 0 : 0) + (histP ? histP.games || 0 : 0) + (sciP ? sciP.games || 0 : 0);
+      pl.dispCorrect = pl.correct + (engP ? engP.correct || 0 : 0) + (histP ? histP.correct || 0 : 0) + (sciP ? sciP.correct || 0 : 0);
+      pl.dispTotal = pl.total + (engP ? engP.total || 0 : 0) + (histP ? histP.total || 0 : 0) + (sciP ? sciP.total || 0 : 0);
     });
     // The current player joins the rankings with English progress alone (no Math games yet).
     var curKey2 = savedName().trim().toLowerCase();
     if (curKey2 && !byKey[curKey2]) {
       var myEng2 = englishScoreFor(curKey2);
       var myHist2 = historyScoreFor(curKey2);
-      if (myEng2 || myHist2) {
+      var mySci2 = scienceScoreFor(curKey2);
+      if (myEng2 || myHist2 || mySci2) {
         var myParts = [];
         if (myEng2) myParts.push(myEng2.score);
         if (myHist2) myParts.push(myHist2.score);
+        if (mySci2) myParts.push(mySci2.score);
         var myOverall = Math.round(myParts.reduce(function (a3, b3) { return a3 + b3; }, 0) / myParts.length);
-        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, dispSessions: (myEng2 ? myEng2.games || 0 : 0) + (myHist2 ? myHist2.games || 0 : 0), dispCorrect: (myEng2 ? myEng2.correct || 0 : 0) + (myHist2 ? myHist2.correct || 0 : 0), dispTotal: (myEng2 ? myEng2.total || 0 : 0) + (myHist2 ? myHist2.total || 0 : 0), stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, overall: myOverall, avg: myOverall });
+        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, dispSessions: (myEng2 ? myEng2.games || 0 : 0) + (myHist2 ? myHist2.games || 0 : 0) + (mySci2 ? mySci2.games || 0 : 0), dispCorrect: (myEng2 ? myEng2.correct || 0 : 0) + (myHist2 ? myHist2.correct || 0 : 0) + (mySci2 ? mySci2.correct || 0 : 0), dispTotal: (myEng2 ? myEng2.total || 0 : 0) + (myHist2 ? myHist2.total || 0 : 0) + (mySci2 ? mySci2.total || 0 : 0), stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0) + (mySci2 ? mySci2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0) + (mySci2 ? mySci2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, sciScore: mySci2 ? mySci2.score : null, overall: myOverall, avg: myOverall });
       }
     }
     // No saved name yet, but English was finished on this device (lessons/stories done before the
@@ -3977,12 +4035,14 @@
     if (!curKey2 && !byKey["__device"]) {
       var guestEng = englishScoreFor("");
       var guestHist = historyScoreFor("");
-      if (guestEng || guestHist) {
+      var guestSci = scienceScoreFor("");
+      if (guestEng || guestHist || guestSci) {
         var guestParts = [];
         if (guestEng) guestParts.push(guestEng.score);
         if (guestHist) guestParts.push(guestHist.score);
+        if (guestSci) guestParts.push(guestSci.score);
         var guestOverall = Math.round(guestParts.reduce(function (a4, b4) { return a4 + b4; }, 0) / guestParts.length);
-        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, dispSessions: (guestEng ? guestEng.games || 0 : 0) + (guestHist ? guestHist.games || 0 : 0), dispCorrect: (guestEng ? guestEng.correct || 0 : 0) + (guestHist ? guestHist.correct || 0 : 0), dispTotal: (guestEng ? guestEng.total || 0 : 0) + (guestHist ? guestHist.total || 0 : 0), stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, overall: guestOverall, avg: guestOverall });
+        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, dispSessions: (guestEng ? guestEng.games || 0 : 0) + (guestHist ? guestHist.games || 0 : 0) + (guestSci ? guestSci.games || 0 : 0), dispCorrect: (guestEng ? guestEng.correct || 0 : 0) + (guestHist ? guestHist.correct || 0 : 0) + (guestSci ? guestSci.correct || 0 : 0), dispTotal: (guestEng ? guestEng.total || 0 : 0) + (guestHist ? guestHist.total || 0 : 0) + (guestSci ? guestSci.total || 0 : 0), stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0) + (guestSci ? guestSci.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0) + (guestSci ? guestSci.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, sciScore: guestSci ? guestSci.score : null, overall: guestOverall, avg: guestOverall });
       }
     }
     // Merge shared-server (online) players with the device-local list by player key.
@@ -3997,6 +4057,7 @@
           mathGrade: ("mathGrade" in op ? op.mathGrade : null),
           engScore: ("engScore" in op ? op.engScore : null),
           histScore: ("histScore" in op ? op.histScore : null),
+          sciScore: ("sciScore" in op ? op.sciScore : null),
           overall: ("overall" in op ? op.overall : null),
           avg: ("avg" in op ? op.avg : 60),
           photo: validLocalPhoto(op.photo)
@@ -4108,7 +4169,7 @@
         '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>" +
         '<div class="rr-main">' +
           '<div class="rr-name">' + escapeHtml(pl.name || "") + (isMe ? '<span class="you-badge">YOU</span>' : "") + "</div>" +
-          '<div class="rr-meta">' + ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) + (((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) === 1 ? " game" : " games") + (((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) > 0 ? (" • " + ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0) + "/" + ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
+          '<div class="rr-meta">' + ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) + (((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) === 1 ? " game" : " games") + (((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) > 0 ? (" • " + ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0) + "/" + ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
         "</div>" +
         '<div class="rr-tip"><span class="rr-rank">' + rank + '</span><span class="rr-suf">' + rrSuf + "</span></div>" +
       "</div>";
@@ -4631,6 +4692,7 @@
   var englishView = document.getElementById("englishView");
   var storiesView = document.getElementById("storiesView");
   var historyView = document.getElementById("historyView");
+  var scienceView = document.getElementById("scienceView");
   var lessonView = document.getElementById("lessonView");
   var lesCur = null, lesIdx = 0, lesScore = 0, lesMistakes = 0;
 
@@ -5203,12 +5265,421 @@
     }
   ];
 
+  // ---------- Science: professor-style lessons (Learn -> Practice -> Master) ----------
+  // Progress lives in its own by-name store (mathmaster_science_progress), mirroring History,
+  // so Science joins the landing average and the Leaderboard overall like Math, English, History.
+  var SCI_PROGRESS_KEY = "mathmaster_science_progress";
+  function loadSciAll() {
+    try {
+      var v = JSON.parse(localStorage.getItem(SCI_PROGRESS_KEY) || "{}");
+      if (!v || typeof v !== "object") return { byName: {}, device: {} };
+      if (!v.byName || typeof v.byName !== "object") v.byName = {};
+      if (!v.device || typeof v.device !== "object") v.device = {};
+      return v;
+    } catch (e) { return { byName: {}, device: {} }; }
+  }
+  function saveSciAll(all) { try { localStorage.setItem(SCI_PROGRESS_KEY, JSON.stringify(all)); } catch (e) {} }
+  function loadSciProgress() {
+    var all = loadSciAll(), k = engNameKey();
+    var mine = all.byName[k] || {};
+    if (k !== "__device") return mergeEngProg(all.device, mine);
+    return mine;
+  }
+  function saveSciProgress(p) {
+    var all = loadSciAll(), k = engNameKey();
+    if (k === "__device") all.device = p; else all.byName[k] = p;
+    saveSciAll(all);
+  }
+  // One player's Science average: mean of best scores over completed lessons (null if none).
+  function scienceScoreFor(nameKey) {
+    if (typeof SCI_LESSONS === "undefined" || !SCI_LESSONS) return null;
+    var all = loadSciAll();
+    var prog = all.byName[nameKey] || {};
+    var curKey = savedName().trim().toLowerCase();
+    if (nameKey && nameKey === curKey) prog = mergeEngProg(all.device, prog);
+    else if (!nameKey) prog = all.device || {};
+    var sum = 0, n = 0, pts = 0, sts = 0, games = 0, cor = 0, tot = 0;
+    for (var i = 0; i < SCI_LESSONS.length; i++) {
+      var pr = prog[SCI_LESSONS[i].id];
+      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.pts != null ? pr.pts : (pr.best || 0); sts += pr.sts != null ? pr.sts : lessonStarsFor(pr.best || 0); games += pr.attempts || 1; cor += pr.correct || 0; tot += pr.total || 0; }
+    }
+    if (!n) return null;
+    return { score: Math.round(sum / n), doneCount: n, totalLessons: SCI_LESSONS.length, points: pts, stars: sts, games: games, correct: cor, total: tot };
+  }
+  function scienceSubjectScore() {
+    return scienceScoreFor(savedName().trim().toLowerCase());
+  }
+
+  var SCI_LESSONS = [
+    {
+      id: "scientific-method", tag: "Beginner Lesson", symbol: "🔍", title: "How Science Works",
+      desc: "Ask, test, and discover: the steps scientists use to find answers.",
+      grad: "#0284c7",
+      intro: "Have you ever wondered why the sky is blue or why plants lean toward the sun? <strong>Science</strong> is how we find answers. Scientists follow a trail of steps called the <strong>scientific method</strong> — and you can use it too!",
+      sections: [
+        { h: "Step 1–2: Observe and ask a question", b: `<p>Everything starts with noticing something and asking <strong>why</strong> or <strong>how</strong>. Observing means using your senses to gather information. A good question can be tested, like: \"Do plants grow faster in sunlight or in shade?\"</p><div class="example-box">✅ Good testable question: \"Will a paper airplane fly farther if it is heavier?\" &nbsp;•&nbsp; ❌ Hard to test: \"Is the moon prettier than the sun?\"</div><p>After asking, make a <strong>hypothesis</strong> — a guess about the answer that you can test.</p>` },
+        { h: "Step 3: Experiment — change one thing at a time", b: `<p>In an experiment, scientists change <strong>one variable</strong> (the thing being tested) and keep everything else the same. This makes the test fair. The thing they measure and record is the result.</p><div class="example-box">✅ Two identical plants: one in sunlight, one in shade. Only the light changes. &nbsp;•&nbsp; ❌ Not fair: different pots, different water, different light.</div><p>Scientists also repeat experiments to make sure the results are the same each time.</p>` },
+        { h: "Step 4–5: Record data and draw a conclusion", b: `<p>During the experiment, scientists write down or draw what happens. These records are called <strong>data</strong>. Afterward they look at the data and write a <strong>conclusion</strong>: does it support the hypothesis or not?</p><div class="tip-box">⚠️ Tip: A conclusion that does not match the guess is NOT a failure. Every result teaches something new — even \"my guess was wrong\" is real science!</div>` },
+        { h: "Step 6: Share your results + lab safety rules", b: `<p>Last, scientists <strong>share</strong> what they found so other people can learn and repeat the test. When doing experiments, always follow safety rules.</p><div class="example-box">✅ Safety rules: ask permission first • never taste unknown things • keep experiments away from heat unless told • clean up spills right away • tell an adult about anything dangerous.</div><p>Scientists use tools like rulers, thermometers, magnifying glasses, and notebooks to observe carefully and record data.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Science = <strong>observe → ask → guess (hypothesis) → experiment fairly → record data → conclude → share</strong>. Change one variable at a time, repeat the test, and always follow safety rules.`,
+      practice: [
+        { q: "What is the first step of the scientific method?", opts: ["Make a conclusion", "Observe and ask a question", "Share the results", "Repeat the experiment"], ans: 1, why: "Science starts by observing something and asking a question about it." },
+        { q: "A hypothesis is…", opts: ["A final answer that cannot change", "A guess that can be tested", "A type of measuring tool", "A safety rule"], ans: 1, why: "A hypothesis is a testable guess about the answer to a question." },
+        { q: "To keep an experiment fair, you should…", opts: ["Change many things at once", "Change nothing at all", "Change one variable and keep the rest the same", "Ask only easy questions"], ans: 2, why: "Changing one variable at a time makes the test fair and clear." },
+        { q: "The facts scientists write down during an experiment are called…", opts: ["Data", "Hypotheses", "Conclusions", "Questions"], ans: 0, why: "Recorded observations and measurements are called data." },
+        { q: "Which is a safety rule in science experiments?", opts: ["Taste anything you find", "Never tell an adult about problems", "Tell an adult about anything dangerous", "Run around with glass tools"], ans: 2, why: "Always tell an adult right away about anything dangerous." }
+      ]
+    },
+    {
+      id: "living-things", tag: "Beginner Lesson", symbol: "🌱", title: "Living and Non-Living Things",
+      desc: "What makes something alive? Grow, breathe, eat, and move!",
+      grad: "#16a34a",
+      intro: "A puppy grows. A stone does not. How can we tell if something is <strong>alive</strong>? Living things share special traits — let's discover them!",
+      sections: [
+        { h: "Living things grow and change", b: `<p><strong>Living things</strong> grow and develop over time. A seed becomes a sprout, then a plant. A kitten becomes an adult cat. Living things also <strong>change</strong> as they grow older.</p><div class="example-box">✅ A baby chick grows into a hen. &nbsp;•&nbsp; ❌ A chair stays a chair — it does not grow.</div>` },
+        { h: "Living things need food, water, and air", b: `<p>All living things need <strong>food or get energy</strong>, plus <strong>water</strong> and <strong>air</strong> to survive. Plants make their own food from sunlight. People and animals eat food and drink water. Fish take oxygen from water using their gills.</p><div class="tip-box">⚠️ Tip: A plant without water slowly wilts and dies — it shows that living things cannot survive without what they need.</div>` },
+        { h: "Living things breathe and move", b: `<p>Living things <strong>breathe</strong> — even plants take in air through tiny pores in their leaves. Many living things <strong>move</strong> on their own: birds fly, fish swim, worms crawl. Plants move too! They grow toward sunlight.</p><div class="example-box">✅ Plants grow toward the light — they move by growing. &nbsp;•&nbsp; ❌ A toy car only moves when pushed; it does not move on its own.</div>` },
+        { h: "Living things reproduce and react", b: `<p>Living things can make more of their own kind — this is called <strong>reproduction</strong>. Dogs have puppies, flowers make seeds, and bacteria multiply. Living things also <strong>react</strong> to their surroundings: you blink when light is bright, and a mimosa plant folds its leaves when touched.</p><p>Non-living things — like rocks, chairs, and water — do not grow, eat, breathe, reproduce, or react on their own.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Living things <strong>grow, need food/water/air, breathe, move, reproduce, and react</strong>. Non-living things like stones and chairs do none of these.`,
+      practice: [
+        { q: "Which of these is a living thing?", opts: ["A stone", "A chair", "A mango tree", "A plastic bottle"], ans: 2, why: "A mango tree grows, needs water and sunlight, and makes seeds — it is alive." },
+        { q: "Which trait shows that something is alive?", opts: ["It is heavy", "It grows over time", "It has a color", "It can be stacked"], ans: 1, why: "Growing is a trait of living things; non-living things do not grow." },
+        { q: "What do ALL living things need to survive?", opts: ["Toys and books", "Food or energy, water, and air", "Cars and roads", "Plastic and metal"], ans: 1, why: "Every living thing needs energy, water, and air to stay alive." },
+        { q: "A mimosa plant folds its leaves when touched. This shows living things can…", opts: ["Grow", "React to surroundings", "Make seeds", "Breathe"], ans: 1, why: "Reacting to touch, light, or sound is a trait of living things." },
+        { q: "Which is NON-living?", opts: ["A frog", "A mushroom", "River water", "A grasshopper"], ans: 2, why: "Water is non-living — it does not grow, eat, or reproduce on its own." }
+      ]
+    },
+    {
+      id: "animals", tag: "Beginner Lesson", symbol: "🐶", title: "Animals and Their Homes",
+      desc: "Fur, feathers, fins, and scales — meet the animal groups!",
+      grad: "#d97706",
+      intro: "From tiny ants to giant blue whales, animals live almost everywhere. Each animal has a <strong>habitat</strong> — its natural home — and special body parts that help it survive there.",
+      sections: [
+        { h: "Animals need food, water, shelter, and air", b: `<p>Every animal needs a habitat that gives it <strong>food, water, shelter, and air</strong>. A fish's habitat is the water. A bird's habitat may be a tree. If a habitat loses these things, the animals living there are in danger.</p><div class="example-box">✅ Frog: lives in ponds — water to swim in, plants to hide in, insects to eat. &nbsp;•&nbsp; ❌ A fish cannot live in a dry desert.</div>` },
+        { h: "Mammals and birds", b: `<p><strong>Mammals</strong> have fur or hair and feed their babies with milk. Examples: dogs, cats, cows, bats, and dolphins. <strong>Birds</strong> have feathers, wings, and beaks. They lay eggs. Not all birds fly — penguins and ostriches cannot!</p><div class="tip-box">⚠️ Watch out: A bat looks like a bird, but it is a mammal because it has fur and feeds milk to its babies.</div>` },
+        { h: "Fish, reptiles, amphibians, and insects", b: `<p><strong>Fish</strong> live in water, breathe with gills, and have scales and fins. <strong>Reptiles</strong> have dry, scaly skin and lay eggs — lizards, snakes, turtles. <strong>Amphibians</strong> live both in water and on land — frogs and toads. <strong>Insects</strong> have six legs and three body parts — ants, bees, butterflies.</p><div class="example-box">✅ Count the legs: insect = 6 legs. A spider is NOT an insect — it has 8 legs!</div>` },
+        { h: "How animals survive: camouflage and defenses", b: `<p>Animals have amazing ways to stay safe. <strong>Camouflage</strong> helps an animal blend into its surroundings so predators cannot see it. Some animals have shells, spines, or bright colors that warn danger. Others run, fly, or swim away quickly.</p><p>Wild animals should be watched from a distance — never touch or disturb them, and never take wild animals from their homes.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Animals need <strong>food, water, shelter, and air</strong> in their habitat. Groups include <strong>mammals, birds, fish, reptiles, amphibians, and insects</strong>. Camouflage and other traits help animals survive.`,
+      practice: [
+        { q: "What is a habitat?", opts: ["A type of food", "The natural home of an animal", "A sleeping dream", "A kind of cage"], ans: 1, why: "A habitat is where an animal naturally lives and finds what it needs." },
+        { q: "A bat is a mammal because…", opts: ["It flies", "It has fur and feeds milk to its babies", "It sleeps in caves", "It eats insects"], ans: 1, why: "Mammals have hair/fur and nurse their babies with milk." },
+        { q: "How many legs does an insect have?", opts: ["Eight", "Six", "Four", "Ten"], ans: 1, why: "Insects have six legs and three body parts." },
+        { q: "A chameleon changes color to match a branch. This is called…", opts: ["Hibernation", "Camouflage", "Migration", "Pollination"], ans: 1, why: "Blending into surroundings to hide is camouflage." },
+        { q: "Which animal is an amphibian?", opts: ["Lizard", "Goldfish", "Frog", "Eagle"], ans: 2, why: "Frogs live in both water (as tadpoles) and on land." }
+      ]
+    },
+    {
+      id: "plants", tag: "Beginner Lesson", symbol: "🌿", title: "Plants: Parts and Needs",
+      desc: "Roots drink, leaves cook, flowers make seeds — plant power!",
+      grad: "#059669",
+      intro: "Plants cannot walk to find food — so how do they live? Every part of a plant has an important job. Let's explore how plants eat, drink, and make more plants.",
+      sections: [
+        { h: "The parts of a plant and their jobs", b: `<p><strong>Roots</strong> hold the plant in the soil and absorb water and minerals. The <strong>stem</strong> supports the plant and carries water up to the leaves. <strong>Leaves</strong> make food using sunlight. <strong>Flowers</strong> help the plant make seeds, and <strong>fruits</strong> protect the seeds inside.</p><div class="example-box">✅ Roots = drink &nbsp;•&nbsp; Stem = straw &nbsp;•&nbsp; Leaves = kitchen &nbsp;•&nbsp; Flower = seed maker</div>` },
+        { h: "How plants make food: photosynthesis", b: `<p>Leaves use sunlight, water, and air to make food in a process called <strong>photosynthesis</strong>. The food is sugar that gives the plant energy to grow. As a bonus, plants release <strong>oxygen</strong> — the air that people and animals breathe!</p><div class="tip-box">⚠️ Remember: photosynthesis needs three things — sunlight, water, and carbon dioxide from the air. Missing one slows the plant's food-making.</div>` },
+        { h: "What plants need to grow", b: `<p>Plants need <strong>sunlight, water, air, and nutrients from soil</strong> to grow healthy and strong. If a plant gets too little water or light, it grows slowly, looks pale, and may wilt. Some plants need lots of water (like banana), while others store water (like cactus in dry places).</p><div class="example-box">✅ A cactus stores water in its thick stem to survive in hot, dry deserts.</div>` },
+        { h: "How plants make more plants: seeds and pollination", b: `<p>After a flower is <strong>pollinated</strong> — when pollen from a flower reaches another flower, often carried by bees or carried by wind — the flower can grow into a fruit with <strong>seeds</strong>. When seeds land on good soil with water and sunlight, they <strong>germinate</strong> (sprout) and grow into new plants.</p><p>Some plants also grow from parts like stems or leaves — for example, a sweet potato can sprout from its root.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Roots absorb water, stems carry it, leaves make food by <strong>photosynthesis</strong> and release oxygen. Plants need <strong>sunlight, water, air, and soil nutrients</strong>. Flowers + pollination lead to seeds and new plants.`,
+      practice: [
+        { q: "Which part of the plant absorbs water from the soil?", opts: ["Leaf", "Flower", "Root", "Fruit"], ans: 2, why: "Roots absorb water and minerals from the soil." },
+        { q: "What is photosynthesis?", opts: ["Plants drinking water", "Leaves making food using sunlight, water, and air", "Flowers opening at night", "Roots growing deeper"], ans: 1, why: "Photosynthesis is how leaves make food and release oxygen." },
+        { q: "Which does a plant release during photosynthesis?", opts: ["Carbon dioxide", "Oxygen", "Smoke", "Steam"], ans: 1, why: "Plants release oxygen, which people and animals need for breathing." },
+        { q: "A plant kept in a dark room grows weak and pale. It is missing…", opts: ["Soil only", "Sunlight", "A pot", "Seeds"], ans: 1, why: "Leaves need sunlight to make food through photosynthesis." },
+        { q: "Pollination is when…", opts: ["Seeds sprout in soil", "Pollen reaches a flower, often carried by bees or wind", "Leaves make food", "Roots drink water"], ans: 1, why: "Pollination carries pollen to flowers so they can make seeds." }
+      ]
+    },
+    {
+      id: "matter", tag: "Beginner Lesson", symbol: "🧊", title: "States of Matter",
+      desc: "Solid, liquid, gas — and how matter changes form!",
+      grad: "#0891b2",
+      intro: "The ice in your drink, the water, and the steam rising from it — all are the same substance in different forms! Everything around us is made of <strong>matter</strong>.",
+      sections: [
+        { h: "The three states of matter", b: `<p><strong>Matter</strong> is anything that takes up space and has mass. Matter comes in three states. <strong>Solids</strong> keep their own shape (ice, stone, pencil). <strong>Liquids</strong> take the shape of their container but keep the same amount (water, juice). <strong>Gases</strong> spread out to fill any space (air, steam).</p><div class="example-box">✅ Ice cube = solid • Water in a glass = liquid • Air in a balloon = gas</div>` },
+        { h: "Melting and freezing", b: `<p>When heat is added, a solid can <strong>melt</strong> into a liquid — ice becomes water. When a liquid gets very cold, it <strong>freezes</strong> into a solid — water becomes ice in the freezer. Heating and cooling change matter from one state to another.</p><div class="tip-box">⚠️ Melting ice does not disappear — it only changed form. The melted water has the same amount of matter as the ice.</div>` },
+        { h: "Evaporation and condensation", b: `<p>When liquid water heats up, it can turn into invisible gas called water vapor — this is <strong>evaporation</strong>, like puddles drying under the sun. When water vapor cools, it turns back into liquid droplets — <strong>condensation</strong>. That is how dew forms on leaves in the morning and droplets appear on a cold glass.</p><div class="example-box">✅ Wet clothes dry under the sun = evaporation. &nbsp;•&nbsp; Foggy mirror after a hot shower = condensation.</div>` },
+        { h: "Properties of matter + mixtures", b: `<p>We describe matter by its <strong>properties</strong>: color, size, shape, texture (smooth or rough), and whether it sinks or floats. When two or more materials mix but stay themselves, like sand in water or mongo beans mixed with rice, it is a <strong>mixture</strong>. Mixtures can often be separated — by picking, filtering, or evaporation.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Matter is solid, liquid, or gas. Heat can <strong>melt</strong> solids and <strong>evaporate</strong> liquids; cooling can <strong>freeze</strong> and <strong>condense</strong> them. Matter has properties like color, texture, and shape.`,
+      practice: [
+        { q: "Which is a solid?", opts: ["Water", "Air", "Ice", "Steam"], ans: 2, why: "Ice keeps its shape, so it is a solid." },
+        { q: "Ice becoming water is called…", opts: ["Freezing", "Melting", "Evaporation", "Condensation"], ans: 1, why: "A solid turning into liquid with heat is melting." },
+        { q: "Puddles drying under the sun shows…", opts: ["Condensation", "Melting", "Evaporation", "Freezing"], ans: 2, why: "Liquid water turning into vapor is evaporation." },
+        { q: "Droplets forming on a cold glass of juice is…", opts: ["Condensation", "Melting", "Filtering", "Burning"], ans: 0, why: "Water vapor cooling into liquid droplets is condensation." },
+        { q: "Rice mixed with mongo beans is a…", opts: ["Solid only", "Gas", "Mixture that can be separated", "New metal"], ans: 2, why: "Materials mixed but still themselves form a mixture." }
+      ]
+    },
+    {
+      id: "senses-health", tag: "Beginner Lesson", symbol: "👁️", title: "Your Senses and Staying Healthy",
+      desc: "Five senses, strong bodies: sleep, food, exercise, and clean habits!",
+      grad: "#db2777",
+      intro: "Your body has five amazing \"detectors\" called <strong>senses</strong> that help you learn about the world. Taking care of them — and of your whole body — keeps you healthy and strong.",
+      sections: [
+        { h: "The five senses and their organs", b: `<p>We sense the world through five senses: <strong>sight</strong> (eyes), <strong>hearing</strong> (ears), <strong>smell</strong> (nose), <strong>taste</strong> (tongue), and <strong>touch</strong> (skin). Each sense organ sends messages to the <strong>brain</strong>, which tells you what you saw, heard, smelled, tasted, or felt.</p><div class="example-box">✅ Eyes → see a red apple &nbsp;•&nbsp; Nose → smell its sweetness &nbsp;•&nbsp; Tongue → taste it &nbsp;•&nbsp; Hand → feel its smooth skin — all reported to your brain!</div>` },
+        { h: "Caring for your sense organs", b: `<p>Protect your eyes: read in good light, rest them from screens, and don't rub them with dirty hands. Protect your ears: keep the volume low and never put objects inside. Keep your skin clean, and tell an adult when anything hurts or feels wrong.</p><div class="tip-box">⚠️ Never put sharp or pointed objects near your eyes or ears. If something feels painful, ask a grown-up for help right away.</div>` },
+        { h: "Eat the rainbow: food groups and nutrition", b: `<p>Food gives the body energy to grow, learn, and fight sickness. Eat foods from all groups: <strong>grow foods</strong> (meat, fish, eggs, beans) build the body; <strong>go foods</strong> (rice, bread, corn) give energy; <strong>glow foods</strong> (fruits and vegetables) keep you healthy and strong. Drink clean water and limit very sweet or salty snacks.</p><div class="example-box">✅ A balanced plate: rice + fish + malunggay + banana = go + grow + glow foods together!</div>` },
+        { h: "Healthy habits every day", b: `<p>Staying healthy is a daily habit: <strong>brush your teeth twice a day</strong>, take a bath, wash hands with soap before eating and after using the toilet, <strong>sleep 9–11 hours</strong>, exercise and play actively, and keep nails short and clean. These habits stop germs that cause sickness.</p><p>When you feel sick — fever, cough, stomachache — rest, drink water, and tell an adult so you can get proper care.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Five senses — <strong>sight, hearing, smell, taste, touch</strong> — send signals to the brain. Eat <strong>grow, go, and glow foods</strong>, drink clean water, brush teeth, wash hands, sleep well, and exercise to stay healthy.`,
+      practice: [
+        { q: "Which organ pair helps you hear sounds?", opts: ["Eyes", "Ears", "Nose", "Hands"], ans: 1, why: "The sense of hearing uses the ears." },
+        { q: "Messages from the senses are sent to the…", opts: ["Stomach", "Heart", "Brain", "Feet"], ans: 2, why: "The brain receives and interprets messages from the senses." },
+        { q: "Fruits and vegetables are called \"glow foods\" because they…", opts: ["Shine in the dark", "Keep the body healthy and help fight sickness", "Give the most energy", "Build big muscles"], ans: 1, why: "Glow foods protect health and help the body fight germs." },
+        { q: "Rice and bread mainly give the body…", opts: ["Glow protection", "Energy (go foods)", "New bones", "Better eyesight"], ans: 1, why: "Carbohydrate foods like rice are go foods that give energy." },
+        { q: "Which habit keeps germs away?", opts: ["Sharing toothbrushes", "Washing hands with soap before eating", "Skipping baths", "Sleeping very little"], ans: 1, why: "Handwashing with soap removes germs before they enter the body." }
+      ]
+    },
+    {
+      id: "ecosystems", tag: "Intermediate Lesson", symbol: "🦁", title: "Ecosystems and Food Chains",
+      desc: "Who eats whom? Producers, consumers, and decomposers connect life!",
+      grad: "#65a30d",
+      intro: "In a forest, a grass blade, a grasshopper, a frog, and a snake are all connected. An <strong>ecosystem</strong> is a community of living things plus the non-living parts of their home, all working together.",
+      sections: [
+        { h: "Living and non-living parts of an ecosystem", b: `<p>An ecosystem includes <strong>biotic</strong> (living) factors — plants, animals, fungi, bacteria — and <strong>abiotic</strong> (non-living) factors — sunlight, water, air, soil, and temperature. Both sides affect each other: plants need sunlight and water; animals need plants and shelter.</p><div class="example-box">✅ A pond ecosystem: water lilies + frogs + fish (biotic) with sunlight, water, and mud (abiotic).</div>` },
+        { h: "Producers, consumers, and decomposers", b: `<p><strong>Producers</strong> make their own food — green plants. <strong>Consumers</strong> eat other living things: herbivores eat plants, carnivores eat animals, omnivores eat both. <strong>Decomposers</strong> — fungi and bacteria — break down dead plants and animals and return nutrients to the soil.</p><div class="tip-box">⚠️ Decomposers are heroes of cleanliness: without them, forests and seas would pile up with dead matter and run out of fresh nutrients.</div>` },
+        { h: "Food chains and food webs", b: `<p>A <strong>food chain</strong> shows who eats whom: grass → grasshopper → frog → snake → eagle. Arrows point to who gets the energy (\"is eaten by\"). A <strong>food web</strong> connects many food chains, because most animals eat more than one thing. Energy flows from producers up through consumers.</p><div class="example-box">✅ In rice → rat → snake → eagle, the arrow rat → snake means the snake eats the rat and gets its energy.</div>` },
+        { h: "Balance in nature", b: `<p>Ecosystems stay balanced when every plant and animal has what it needs. If one species disappears, others that depend on it are affected — fewer snakes means more rats, which means more rice eaten! Protecting habitats keeps food webs healthy for everyone.</p><p>Human actions matter: cutting forests, polluting rivers, and hunting too many animals can break the balance.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> An ecosystem = biotic + abiotic factors working together. <strong>Producers</strong> make food, <strong>consumers</strong> eat, <strong>decomposers</strong> recycle. Food chains and webs show energy flowing through living things.`,
+      practice: [
+        { q: "Which is an abiotic (non-living) factor in an ecosystem?", opts: ["A frog", "Sunlight", "A mushroom", "A fish"], ans: 1, why: "Sunlight is non-living; frogs, mushrooms, and fish are biotic." },
+        { q: "Green plants are called producers because they…", opts: ["Eat insects", "Make their own food", "Break down dead matter", "Hunt small animals"], ans: 1, why: "Producers make their own food through photosynthesis." },
+        { q: "Fungi and bacteria that break down dead matter are…", opts: ["Producers", "Consumers", "Decomposers", "Predators"], ans: 2, why: "Decomposers recycle dead plants and animals into nutrients." },
+        { q: "In the chain grass → grasshopper → frog → snake, the snake gets energy by…", opts: ["Eating grass", "Eating the frog", "Drinking water", "Basking in the sun"], ans: 1, why: "Arrows show energy flow: snake eats frog, so frog's energy goes to snake." },
+        { q: "If all the snakes in a rice field disappear, most likely…", opts: ["Rats increase and eat more rice", "Rice plants stop growing", "Eagles multiply quickly", "Nothing changes"], ans: 0, why: "Without snakes to control them, rats multiply and damage rice — balance is broken." }
+      ]
+    },
+    {
+      id: "human-body", tag: "Intermediate Lesson", symbol: "❤️", title: "The Human Body Inside",
+      desc: "Bones, muscles, heart, and lungs — an amazing machine!",
+      grad: "#e11d48",
+      intro: "Your body is like a team of systems working together every second — even while you sleep! Let's meet the major systems that keep you moving, breathing, and growing.",
+      sections: [
+        { h: "Skeletal and muscular systems: frame and movers", b: `<p>Your <strong>skeleton</strong> (over 200 bones in adults) supports your body, protects organs like the brain and heart, and makes blood cells. Bones meet at <strong>joints</strong> that bend — elbows, knees, shoulders. <strong>Muscles</strong> pull on bones to move you. You have over 600 muscles!</p><div class="example-box">✅ Bending your elbow: the biceps muscle shortens and pulls the forearm bone up.</div>` },
+        { h: "Digestive and respiratory systems: fuel and air", b: `<p>The <strong>digestive system</strong> breaks food down: mouth (chewing + saliva) → esophagus → stomach (churns with acid) → small intestine (absorbs nutrients into blood) → large intestine (absorbs water). The <strong>respiratory system</strong> brings in oxygen: you breathe through nose/mouth → windpipe → lungs, and breathe out carbon dioxide.</p><div class="tip-box">⚠️ Smoking and dirty air harm the lungs. Clean air and exercise keep breathing strong!</div>` },
+        { h: "Circulatory system: the delivery network", b: `<p>The <strong>heart</strong> is a powerful muscle pump. It pushes blood through vessels all over the body: <strong>arteries</strong> carry oxygen-rich blood away from the heart, <strong>veins</strong> bring blood back, and tiny <strong>capillaries</strong> deliver oxygen and food to every cell and carry waste away.</p><div class="example-box">✅ Feel your pulse at your wrist — each thump is blood pushed by your heart!</div>` },
+        { h: "Nervous system: the control center", b: `<p>Your <strong>brain</strong> and <strong>spinal cord</strong> form the nervous system — the body's control center. Nerves rush messages everywhere in a split second: you touch a hot pan and pull your hand away before you even think. The skeleton protects the brain (skull) and spinal cord (backbone).</p><p>All systems work as a team: you smell food (nervous) → muscles move you to the table (muscular/skeletal) → lungs breathe (respiratory) → heart pumps faster (circulatory) → stomach digests (digestive).</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> <strong>Skeletal</strong> supports, <strong>muscular</strong> moves, <strong>digestive</strong> breaks down food, <strong>respiratory</strong> brings oxygen, <strong>circulatory</strong> delivers blood, and the <strong>nervous</strong> system controls everything.`,
+      practice: [
+        { q: "What does the skeletal system mainly do?", opts: ["Pump blood", "Support the body and protect organs", "Digest food", "Send messages"], ans: 1, why: "Bones support the body and protect the brain, heart, and lungs." },
+        { q: "Muscles move the body by…", opts: ["Pulling on bones", "Pushing air", "Making blood", "Chewing food"], ans: 0, why: "Muscles contract and pull bones to create movement." },
+        { q: "Where are nutrients from food absorbed into the blood?", opts: ["Stomach only", "Small intestine", "Lungs", "Heart"], ans: 1, why: "The small intestine absorbs nutrients into the bloodstream." },
+        { q: "Which vessels carry blood AWAY from the heart?", opts: ["Veins", "Capillaries", "Arteries", "Nerves"], ans: 2, why: "Arteries carry oxygen-rich blood away from the heart." },
+        { q: "You pull your hand away from a hot pan instantly. This quick action is controlled by the…", opts: ["Digestive system", "Nervous system", "Skeletal system", "Respiratory system"], ans: 1, why: "The brain and nerves send rapid signals for quick reactions." }
+      ]
+    },
+    {
+      id: "light-sound-heat", tag: "Intermediate Lesson", symbol: "💡", title: "Light, Sound, and Heat",
+      desc: "Reflection, shadows, vibrations, and conduction — energy in action!",
+      grad: "#ea580c",
+      intro: "Shadows follow you on sunny days, echoes bounce in empty halls, and a spoon in hot soup gets warm. These are <strong>forms of energy</strong> — light, sound, and heat — at work all around you.",
+      sections: [
+        { h: "Light travels in straight lines and bounces", b: `<p>Light travels in <strong>straight lines</strong> from its source. When light hits a smooth mirror, it <strong>reflects</strong> (bounces) back — that is how you see yourself. When light hits an object, the object blocks it and creates a <strong>shadow</strong> on the other side.</p><div class="example-box">✅ Shadow size trick: move the object closer to the flashlight → bigger shadow. Move it farther → smaller shadow.</div>` },
+        { h: "Transparent, translucent, and opaque", b: `<p>Materials let light pass in different ways. <strong>Transparent</strong> materials let almost all light through clearly (clear glass, clean water). <strong>Translucent</strong> materials let some light through but blurry (frosted glass, thin plastic). <strong>Opaque</strong> materials block all light (wood, cardboard, metal).</p><div class="tip-box">⚠️ Not every bright thing makes light: the Moon only reflects sunlight. The Sun is our natural source of light and heat.</div>` },
+        { h: "Sound is made by vibrations", b: `<p>Sound happens when something <strong>vibrates</strong> (moves quickly back and forth). The vibrations travel through air — or water and solids — as waves into your ears. A guitar string vibrates to make music; your vocal cords vibrate when you talk. Louder sounds come from stronger vibrations; pitch changes with how fast something vibrates.</p><div class="example-box">✅ Touch a speaker while music plays — you can feel the vibration. No vibration, no sound!</div>` },
+        { h: "Heat moves from hot to cold", b: `<p><strong>Heat</strong> is energy from moving particles. Heat always flows from hotter to colder things until they are equal. It moves by <strong>conduction</strong> through materials (a metal spoon in hot soup warms up), by <strong>convection</strong> through moving liquids and air (warm air rises), and by <strong>radiation</strong> through space (sunlight warms Earth).</p><p><strong>Conductors</strong> like metal let heat pass quickly; <strong>insulators</strong> like wood and plastic slow it down — that is why pan handles are often plastic.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Light travels straight, reflects, and forms shadows. Materials are <strong>transparent, translucent, or opaque</strong>. Sound comes from <strong>vibrations</strong>. Heat flows hot → cold by <strong>conduction, convection, and radiation</strong>.`,
+      practice: [
+        { q: "Light hitting a mirror bounces back. This is called…", opts: ["Reflection", "Absorption", "Vibration", "Shadow"], ans: 0, why: "Bouncing light off a surface is reflection." },
+        { q: "A shadow gets BIGGER when the object moves…", opts: ["Farther from the light", "Closer to the light", "Sideways only", "Shadow size never changes"], ans: 1, why: "Closer objects block more light and cast bigger shadows." },
+        { q: "Frosted glass that blurs light is…", opts: ["Transparent", "Opaque", "Translucent", "Reflective"], ans: 2, why: "Translucent materials pass some light but blur images." },
+        { q: "Sound is produced when something…", opts: ["Shines", "Vibrates", "Melts", "Freezes"], ans: 1, why: "Sounds are made by vibrations traveling through a medium." },
+        { q: "A metal spoon in hot soup becomes warm because heat moves by…", opts: ["Conduction", "Reflection", "Freezing", "Floating"], ans: 0, why: "Heat passing through solid metal is conduction." }
+      ]
+    },
+    {
+      id: "weather-water", tag: "Intermediate Lesson", symbol: "🌦️", title: "Weather and the Water Cycle",
+      desc: "Evaporation, condensation, rain — where does water go?",
+      grad: "#2563eb",
+      intro: "Why does it rain? Where do puddles go? The answer is a never-ending journey called the <strong>water cycle</strong> — and <strong>weather</strong> is what the air is doing right now.",
+      sections: [
+        { h: "Weather vs climate", b: `<p><strong>Weather</strong> is the condition of the air at a place and time — sunny, rainy, windy, hot or cold. <strong>Climate</strong> is the usual weather pattern of a place over many years. The Philippines has a <strong>tropical climate</strong>: hot all year, with a rainy season and a dry season.</p><div class="example-box">✅ Weather today: rainy afternoon. &nbsp;•&nbsp; Climate of the Philippines: hot and humid with wet and dry seasons.</div>` },
+        { h: "The water cycle: evaporation and transpiration", b: `<p>Heat from the Sun makes water from oceans, lakes, and rivers rise as vapor — <strong>evaporation</strong>. Plants also release water vapor from their leaves — <strong>transpiration</strong>. Together they fill the air with invisible water vapor.</p>` },
+        { h: "Condensation, clouds, and precipitation", b: `<p>High in the sky, the air is cold. Water vapor cools and becomes tiny droplets — <strong>condensation</strong> — forming <strong>clouds</strong>. When droplets grow heavy, water falls back as <strong>precipitation</strong>: rain, and in very cold places, snow or hail. Fallen water collects in rivers and groundwater, then the cycle repeats.</p><div class="tip-box">⚠️ Rain is NOT the clouds \"dripping\" like a broken pipe — droplets grow bigger and bigger until gravity pulls them down.</div>` },
+        { h: "Weather tools and storm signals", b: `<p>Scientists called meteorologists use tools: a <strong>thermometer</strong> measures temperature, a <strong>rain gauge</strong> measures rainfall, an <strong>anemometer</strong> measures wind speed, and a <strong>barometer</strong> measures air pressure. In the Philippines, <strong>PAGASA</strong> raises public storm warning signals (Signal No. 1 to 5) — always follow them and local announcements during typhoons.</p><div class="example-box">✅ Higher signal number = stronger winds expected. Signal No. 5 means extremely strong winds — stay indoors and keep safe!</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> The water cycle: <strong>evaporation + transpiration → condensation (clouds) → precipitation (rain) → collection</strong>. Weather is today's air condition; climate is the long-term pattern. PAGASA issues storm signals.`,
+      practice: [
+        { q: "Water vapor rising from oceans and lakes is…", opts: ["Condensation", "Evaporation", "Precipitation", "Collection"], ans: 1, why: "Liquid water turning to vapor by heat is evaporation." },
+        { q: "Clouds form when water vapor…", opts: ["Heats up and rises", "Cools and becomes tiny droplets", "Falls as rain", "Freezes into ice"], ans: 1, why: "Cooling vapor condenses into cloud droplets." },
+        { q: "Rain falling from clouds is called…", opts: ["Evaporation", "Transpiration", "Precipitation", "Condensation"], ans: 2, why: "Water falling from the sky in any form is precipitation." },
+        { q: "Which tool measures how fast the wind blows?", opts: ["Thermometer", "Rain gauge", "Anemometer", "Barometer"], ans: 2, why: "An anemometer measures wind speed." },
+        { q: "The Philippines' long-term pattern of hot weather with wet and dry seasons is its…", opts: ["Weather today", "Climate", "Water cycle", "Shadow"], ans: 1, why: "Climate is the long-term usual weather pattern of a place." }
+      ]
+    },
+    {
+      id: "earth-space", tag: "Intermediate Lesson", symbol: "🌍", title: "Earth, Sun, Moon, and Stars",
+      desc: "Day and night, Moon phases, seasons, and our solar-system neighbors!",
+      grad: "#4f46e5",
+      intro: "Why does the Sun rise in the east? Why does the Moon change shape? Our planet is always moving through space — and its motions explain day, night, seasons, and Moon phases.",
+      sections: [
+        { h: "Earth rotates: day and night", b: `<p>Earth spins on its axis once every <strong>24 hours</strong> — this is <strong>rotation</strong>. The side facing the Sun has day; the side facing away has night. Earth spins west to east, so the Sun appears to rise in the east and set in the west.</p><div class="example-box">✅ Spin a globe slowly: the part facing the lamp is \"day\" — turn it and that place gets night!</div>` },
+        { h: "Earth revolves: seasons", b: `<p>Earth also travels around the Sun once every <strong>365¼ days</strong> (one year) — this is <strong>revolution</strong>. Earth's axis is tilted, so as it orbits, different hemispheres tilt toward the Sun during the year. The tilted-toward side gets more direct sunlight: that is its warmer season.</p><div class="tip-box">⚠️ Seasons are caused by Earth's TILT, not by being closer to the Sun. When the northern hemisphere tilts toward the Sun, it is summer there — while the southern hemisphere has winter.</div>` },
+        { h: "The Moon and its phases", b: `<p>The Moon does not make its own light — it <strong>reflects sunlight</strong>. As the Moon orbits Earth (about 27⅓ days), we see different amounts of its sunlit side: <strong>new moon → crescent → first quarter → gibbous → full moon</strong> and back. This cycle of shapes is called the <strong>phases of the Moon</strong>.</p><div class="example-box">✅ Full moon = whole face lit. &nbsp;•&nbsp; New moon = dark side faces us; we cannot see it.</div>` },
+        { h: "The Sun, stars, and the solar system", b: `<p>The <strong>Sun</strong> is a star — a huge ball of hot glowing gases at the center of our solar system. It gives Earth light and heat. The planets orbit the Sun: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune. Stars look tiny and twinkle because they are very, very far away — but they are suns like ours!</p><p>Never look directly at the Sun — it can damage your eyes. Use safe ways like watching shadows or wearing proper eclipse glasses.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Earth's <strong>rotation</strong> (24 hours) causes day/night; its <strong>revolution</strong> (1 year) with a tilted axis causes seasons. The Moon <strong>reflects sunlight</strong> and shows phases. The Sun is our nearest star, center of the solar system.`,
+      practice: [
+        { q: "Day and night are caused by…", opts: ["The Moon orbiting Earth", "Earth rotating on its axis", "Earth revolving around the Sun", "Clouds covering the Sun"], ans: 1, why: "Earth spins once in 24 hours, giving day and night." },
+        { q: "The seasons are mainly caused by…", opts: ["Earth getting closer to the Sun", "The Moon's phases", "Earth's tilted axis as it revolves", "Ocean waves"], ans: 2, why: "Earth's tilt points different hemispheres toward the Sun during its orbit." },
+        { q: "The Moon shines because it…", opts: ["Makes its own light", "Reflects sunlight", "Burns like the Sun", "Is made of glass"], ans: 1, why: "Moonlight is reflected sunlight." },
+        { q: "When we see the Moon's whole round face, it is a…", opts: ["New moon", "Crescent moon", "Full moon", "Half moon"], ans: 2, why: "A full moon shows the entire sunlit face of the Moon." },
+        { q: "How long does Earth take to revolve around the Sun once?", opts: ["One day", "One month", "One year", "Ten years"], ans: 2, why: "One revolution takes about 365¼ days — one year." }
+      ]
+    },
+    {
+      id: "forces-motion", tag: "Expert Lesson", symbol: "⚽", title: "Pushes, Pulls, and Motion",
+      desc: "Friction, gravity, and magnets: the invisible forces that move the world!",
+      grad: "#7c3aed",
+      intro: "A ball rolls, a rolling toy car slows down, and a magnet snatches a paperclip. All of these happen because of <strong>forces</strong> — pushes and pulls that can start, stop, speed up, slow down, or change the direction of motion.",
+      sections: [
+        { h: "Forces: pushes and pulls", b: `<p>A <strong>force</strong> is a push or a pull. Forces can make things move, stop, speed up, slow down, or change shape and direction. You use forces when you kick a ball, open a door, or stretch a rubber band. A bigger force usually causes a bigger change.</p><div class="example-box">✅ Push a swing gently = small movement. Push harder = swings higher. Same swing, stronger force!</div>` },
+        { h: "Friction: the force that slows things down", b: `<p><strong>Friction</strong> is a force between two surfaces that rub against each other. It slows sliding things and can even stop them. Rougher surfaces have more friction; smoother, waxed, or wet surfaces have less. Friction is useful — it lets you walk without slipping and lets brakes stop a bicycle!</p><div class="tip-box">⚠️ Friction always works AGAINST motion. That is why a ball rolling on sand stops faster than one rolling on a smooth floor.</div>` },
+        { h: "Gravity: Earth's pull", b: `<p><strong>Gravity</strong> is a pulling force between objects with mass. Earth's gravity pulls everything toward its center — that is why a dropped ball falls down, not up, and why your feet stay on the ground. Bigger and heavier objects pull stronger. The Moon stays near Earth because Earth's gravity holds it in orbit.</p><div class="example-box">✅ Drop a feather and a stone together: both are pulled down, but air pushes the feather more, so it flutters down slowly.</div>` },
+        { h: "Speed and measuring motion", b: `<p><strong>Speed</strong> tells how fast something moves: distance traveled divided by time taken. Scientists measure distance with rulers and meter sticks, time with stopwatches, and mass with weighing scales. Racing cars, running athletes, and moving storms all have different speeds we can measure and compare.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> <strong>Forces</strong> are pushes/pulls that change motion. <strong>Friction</strong> opposes motion between surfaces; <strong>gravity</strong> pulls objects toward Earth. <strong>Speed = distance ÷ time</strong>.`,
+      practice: [
+        { q: "A force is…", opts: ["A kind of food", "A push or a pull", "A measuring tool", "A type of energy drink"], ans: 1, why: "Forces are pushes and pulls that can change motion." },
+        { q: "A ball rolling on sand stops faster than on a smooth floor because of…", opts: ["Gravity", "Friction", "Magnetism", "Speed"], ans: 1, why: "Rough sand creates more friction, slowing the ball quickly." },
+        { q: "Why does a dropped ball fall to the ground?", opts: ["Wind pushes it", "Earth's gravity pulls it down", "It is tired of flying", "The ground attracts it like a magnet"], ans: 1, why: "Gravity pulls objects toward Earth's center." },
+        { q: "Which surface would have the LEAST friction?", opts: ["Sandpaper", "Rough tree bark", "An icy floor", "A rubber mat"], ans: 2, why: "Smooth, slippery ice has very little friction." },
+        { q: "A car travels 100 meters in 10 seconds. Its speed is…", opts: ["10 m/s", "100 m/s", "1,000 m/s", "Cannot be found"], ans: 0, why: "Speed = distance ÷ time = 100 ÷ 10 = 10 meters per second." }
+      ]
+    },
+    {
+      id: "electricity-magnetism", tag: "Expert Lesson", symbol: "🧲", title: "Electricity and Magnets",
+      desc: "Circuits that light bulbs, conductors, and magnetic poles!",
+      grad: "#9333ea",
+      intro: "Flip a switch and a bulb glows. Hold a magnet near paperclips and they jump to it! Electricity and magnetism are connected forces of nature that power our modern world.",
+      sections: [
+        { h: "Electric circuits: complete loops of flowing electricity", b: `<p>An <strong>electric circuit</strong> is a complete loop where electricity flows from a source (battery), through wires, to a device like a bulb, and back. If the loop is complete (closed circuit), the bulb lights. Break the loop — an open switch or cut wire — and the current stops.</p><div class="example-box">✅ Battery + wire + bulb connected in a loop = light! &nbsp;•&nbsp; ❌ One wire disconnected = no light.</div>` },
+        { h: "Conductors and insulators", b: `<p>Materials that let electricity flow easily are <strong>conductors</strong>: copper wires, aluminum, and water with salts in it. Materials that block electricity are <strong>insulators</strong>: rubber, plastic, wood, and glass. Insulators protect us — wire coverings and switch handles are made of plastic for safety!</p><div class="tip-box">⚠️ NEVER use water near open electrical circuits or outlets, and never touch bare wires. Electricity can seriously hurt you.</div>` },
+        { h: "Magnets and their poles", b: `<p>A <strong>magnet</strong> attracts objects made of iron, nickel, or cobalt. Every magnet has a <strong>north pole</strong> and a <strong>south pole</strong>. Opposite poles attract (north–south stick together); like poles repel (north–north pushes apart). The area around a magnet where its force acts is its <strong>magnetic field</strong>.</p><div class="example-box">✅ Bring two north poles together: they push apart! &nbsp;•&nbsp; North pole + south pole: they snap together.</div>` },
+        { h: "Earth is a giant magnet + electricity from magnets", b: `<p>Earth itself behaves like a huge magnet — that is why a compass needle points north: it is attracted to Earth's magnetic pole. When a magnet and a coil of wire move near each other, they can create electricity — this is how generators make power for homes. Magnets and electricity are two sides of the same science!</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> A <strong>circuit</strong> needs a complete loop for electricity to flow. <strong>Conductors</strong> carry electricity; <strong>insulators</strong> block it. Magnets have <strong>north and south poles</strong> — opposites attract, likes repel. Earth is a giant magnet.`,
+      practice: [
+        { q: "For a bulb in a circuit to light up, the circuit must be…", opts: ["Open", "Complete (closed loop)", "Very short", "Made of wood"], ans: 1, why: "Electricity only flows in a complete, closed loop." },
+        { q: "Copper wire is used in circuits because copper is a…", opts: ["Insulator", "Conductor", "Magnet", "Battery"], ans: 1, why: "Conductors like copper let electricity flow easily." },
+        { q: "Plastic coverings on wires protect us because plastic is an…", opts: ["Conductor", "Insulator", "Magnet", "Electrode"], ans: 1, why: "Insulators block electricity and keep users safe." },
+        { q: "Two north poles of magnets brought close together will…", opts: ["Snap together", "Repel each other", "Melt", "Lose their magnetism"], ans: 1, why: "Like poles repel; opposite poles attract." },
+        { q: "A compass needle points north because…", opts: ["Wind blows it north", "Earth acts like a giant magnet", "The needle is heavy at one end", "Stars pull it"], ans: 1, why: "Earth's magnetic field attracts the compass needle." }
+      ]
+    },
+    {
+      id: "rocks-earth", tag: "Expert Lesson", symbol: "🌋", title: "Rocks, Soil, Volcanoes, and Earthquakes",
+      desc: "Inside our fiery planet: plates, eruptions, shakes, and precious soil!",
+      grad: "#dc2626",
+      intro: "The ground under your feet looks calm — but deep inside Earth, giant slabs of rock are slowly moving! Their movement builds mountains, shakes the ground, and sometimes makes volcanoes erupt.",
+      sections: [
+        { h: "Rocks: three kinds", b: `<p>Rocks are made of minerals. <strong>Igneous rocks</strong> form when melted rock cools and hardens — like granite and basalt. <strong>Sedimentary rocks</strong> form from layers of sand and mud pressed together over a long time — like sandstone and limestone. <strong>Metamorphic rocks</strong> change when heat and pressure squeeze existing rocks — like marble (from limestone).</p><div class="example-box">✅ Limestone → (heat + pressure) → Marble. &nbsp;•&nbsp; Layers of shells and sand → Sedimentary rock.</div>` },
+        { h: "Soil: Earth's life-support layer", b: `<p><strong>Soil</strong> is a mixture of weathered rock, humus (decayed plants and animals), water, and air. It holds plants and gives them nutrients. Different soils hold water differently: clay soil holds water well, sandy soil drains fast. Farmers enrich soil so crops grow well, and planting trees stops soil from washing away.</p>` },
+        { h: "Volcanoes: fire mountains", b: `<p>A <strong>volcano</strong> is an opening in Earth's crust where hot melted rock (<strong>magma</strong>) can rise and erupt as lava, ash, and gases. The Philippines sits in the Pacific \"Ring of Fire\" and has active volcanoes like Mayon and Taal. PHIVOLCS scientists watch volcanoes so people can stay safe.</p><div class="tip-box">⚠️ When authorities order an evacuation near a volcano, leave immediately. Ash is also dangerous — cover your nose and mouth with a mask.</div>` },
+        { h: "Earthquakes: shaking ground", b: `<p>Earth's outer layer is broken into huge moving slabs called <strong>tectonic plates</strong>. When they grind, collide, or slip suddenly, the energy shakes the ground — an <strong>earthquake</strong>. Scientists measure strength with the <strong>Magnitude scale</strong> (like the Richter scale) and intensity with the <strong>PHIVOLCS Earthquake Intensity Scale (PEIS)</strong>. The point on the surface above where the quake starts is the <strong>epicenter</strong>; underground, it is the <strong>focus</strong>.</p><div class="example-box">✅ During shaking: Duck (cover head), Cover under a sturdy table, Hold on until shaking stops. Stay away from windows!</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Rocks are <strong>igneous, sedimentary, or metamorphic</strong>. Soil = weathered rock + humus + water + air. Moving <strong>tectonic plates</strong> cause volcanoes and earthquakes; <strong>PHIVOLCS</strong> monitors them to keep people safe.`,
+      practice: [
+        { q: "Marble formed from limestone squeezed and heated is a…", opts: ["Igneous rock", "Sedimentary rock", "Metamorphic rock", "Soil"], ans: 2, why: "Heat and pressure change rocks into metamorphic rocks." },
+        { q: "Which is NOT part of soil?", opts: ["Weathered rock", "Humus", "Plastic pieces", "Air and water"], ans: 2, why: "Soil is rock bits + humus + water + air; plastic is pollution." },
+        { q: "Melted rock below Earth's surface is called…", opts: ["Lava", "Magma", "Ash", "Crust"], ans: 1, why: "Underground melted rock is magma; lava is magma that reaches the surface." },
+        { q: "Earthquakes happen mainly because…", opts: ["The wind shakes the ground", "Tectonic plates move and suddenly slip", "Volcanoes explode every day", "Heavy rain softens soil"], ans: 1, why: "Moving tectonic plates release energy that shakes the ground." },
+        { q: "What should you do FIRST during an earthquake indoors?", opts: ["Run outside quickly", "Duck, cover, and hold on", "Stand by the window", "Use the elevator"], ans: 1, why: "Duck under sturdy furniture, cover your head, and hold on until shaking stops." }
+      ]
+    },
+    {
+      id: "environment", tag: "Expert Lesson", symbol: "♻️", title: "Caring for Our Environment",
+      desc: "Reduce, reuse, recycle — protect forests, rivers, seas, and wildlife!",
+      grad: "#059669",
+      intro: "Earth is our only home. The air we breathe, the water we drink, and the food we eat all come from the <strong>environment</strong> — and our everyday choices decide whether it stays healthy.",
+      sections: [
+        { h: "Reduce, Reuse, Recycle", b: `<p>The three R's guide smart habits. <strong>Reduce</strong>: use less — bring a refillable tumbler instead of a new plastic bottle. <strong>Reuse</strong>: use things again — a glass jar becomes a pen holder. <strong>Recycle</strong>: turn used materials into new products — paper, cans, and plastic bottles can be recycled.</p><div class="example-box">✅ Segregate waste at home: biodegradable (food scraps), recyclable (bottles, cans, paper), and residual (trash). This helps recycling work!</div>` },
+        { h: "Protecting forests and wildlife", b: `<p>Forests give homes to animals, hold soil, make oxygen, and absorb flood water. Cutting too many trees causes floods, landslides, and lost animal homes. <strong>Reforestation</strong> (planting trees back) and protecting endangered species like the Philippine eagle help nature recover. Never buy products made from endangered animals.</p>` },
+        { h: "Saving water and clean air", b: `<p>Water is precious: turn off the tap while brushing, fix leaks, and reuse water for plants when possible. Air pollution from smoke and exhaust makes breathing hard and worsens weather — walking or biking short distances and planting trees help keep air clean.</p><div class="tip-box">⚠️ One dripping faucet can waste thousands of liters of water in a year. Report leaks and fix them fast!</div>` },
+        { h: "Be an Earth hero at home and school", b: `<p>Small actions add up: segregate trash, join clean-up drives, save electricity (turn off lights and fans when leaving), care for plants, and teach others. Community projects like mangrove planting protect coasts from big waves and give fish safe homes.</p><p>Every person who cares makes Earth healthier for the next generation — and that includes YOU.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> <strong>Reduce, Reuse, Recycle</strong>. Protect forests and wildlife, save water, keep air clean, and segregate waste. Small daily actions by everyone keep our environment healthy.`,
+      practice: [
+        { q: "Bringing your own tumbler instead of buying a new plastic bottle is…", opts: ["Recycling", "Reducing waste", "Reusing", "Polluting"], ans: 1, why: "Using less disposable plastic is reducing waste." },
+        { q: "Using an old glass jar as a pen holder is…", opts: ["Reducing", "Reusing", "Recycling", "Burning"], ans: 1, why: "Using an item again for another purpose is reusing." },
+        { q: "Planting trees back in a cut forest is called…", opts: ["Deforestation", "Reforestation", "Pollution", "Erosion"], ans: 1, why: "Reforestation restores forests that were cut down." },
+        { q: "Which waste is BIODEGRADABLE?", opts: ["Plastic bottle", "Aluminum can", "Banana peel", "Broken glass"], ans: 2, why: "Food scraps like banana peels break down naturally in soil." },
+        { q: "How can you save water at home?", opts: ["Leave the tap running while brushing", "Report and fix leaking faucets", "Pour water on the street", "Use a hose to play all day"], ans: 1, why: "Fixing leaks prevents wasting thousands of liters of water." }
+      ]
+    }
+  ];
+
+  function showScience() {
+    subjectsView.classList.add("hidden");
+    homeView.classList.add("hidden");
+    ranksView.classList.add("hidden");
+    englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
+    lessonView.classList.add("hidden");
+    scienceView.classList.remove("hidden");
+    renderScienceLessons();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderScienceLessons() {
+    var prog = loadSciProgress();
+    var html = "";
+    SCI_LESSONS.forEach(function (les) {
+      var pr = prog[les.id];
+      var done = !!(pr && pr.done);
+      var meta = done ? ("✅ Completed • Best " + pr.best + "% • " + starsTextEng(pr.best)) : "Not started yet. Read the lecture first.";
+      html += '<button type="button" class="subject-card" data-sci="' + les.id + '" style="background:' + les.grad + '">' +
+        '<span class="subject-tag">' + les.tag + '</span>' +
+        '<div class="subject-symbol">' + les.symbol + '</div>' +
+        '<h3 class="subject-title">' + les.title + '</h3>' +
+        '<p class="subject-desc">' + les.desc + '</p>' +
+        '<div class="lesson-meta">' + meta + '</div>' +
+        '<div class="subject-go"><span>' + (done ? "Review Lesson" : "Start Lesson") + '</span></div>' +
+        '</button>';
+    });
+    document.getElementById("scienceCards").innerHTML = html;
+    document.querySelectorAll("#scienceCards .subject-card").forEach(function (b) {
+      b.addEventListener("click", function () { soundClick(); openScienceLesson(b.dataset.sci); });
+    });
+  }
+
+  function openScienceLesson(id) {
+    var les = null;
+    SCI_LESSONS.forEach(function (L) { if (L.id === id) les = L; });
+    if (!les) return;
+    les.isScience = true;
+    lesCur = les;
+    document.getElementById("lessonBackBtn").textContent = "← Science";
+    document.getElementById("lessonHead").innerHTML =
+      '<span class="lec-kicker">' + les.tag + '</span><h2>' + les.title + '</h2><p class="lec-intro">' + les.intro + '</p>';
+    document.getElementById("lessonHead").classList.remove("hidden");
+    var html = "";
+    les.sections.forEach(function (sec, i) {
+      html += '<div class="lec-sec"><h3><span class="lec-num">' + (i + 1) + '</span>' + sec.h + '</h3>' + sec.b + '</div>';
+    });
+    html += '<div class="summary-box">' + les.summary + '</div>';
+    html += '<button type="button" class="big-action-btn" id="lesReadyBtn"><span>I understood it: Start Quick Check</span></button>';
+    var lecBox = document.getElementById("lectureBox");
+    lecBox.innerHTML = html;
+    lecBox.classList.remove("hidden");
+    document.getElementById("practiceBox").classList.add("hidden");
+    document.getElementById("lessonResult").classList.add("hidden");
+    lecBox.querySelector("#lesReadyBtn").addEventListener("click", function () { soundClick(); startPractice(); });
+    showLessonView();
+  }
+
   function showHistory() {
     subjectsView.classList.add("hidden");
     homeView.classList.add("hidden");
     ranksView.classList.add("hidden");
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
+    scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
     historyView.classList.remove("hidden");
     renderHistoryLessons();
@@ -5269,6 +5740,7 @@
     ranksView.classList.add("hidden");
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
     englishView.classList.remove("hidden");
     renderEnglishLessons();
@@ -5281,6 +5753,7 @@
     ranksView.classList.add("hidden");
     englishView.classList.add("hidden");
     historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
     storiesView.classList.remove("hidden");
     renderStories();
@@ -5293,6 +5766,7 @@
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
     lessonView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -5785,6 +6259,7 @@
     var pct = Math.round(lesScore / total * 100);
     var isStory = !!lesCur.isStory;
     var isHistory = !!lesCur.isHistory;
+    var isScience = !!lesCur.isScience;
     var prog, prev, credit;
     if (isStory) {
       prog = loadStoryProgress();
@@ -5798,6 +6273,12 @@
       credit = englishAttemptCredit(prev, pct);
       prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * pointsBoostFactor(), sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveHistProgress(prog);
+    } else if (isScience) {
+      prog = loadSciProgress();
+      prev = prog[lesCur.id] || { best: 0, done: false };
+      credit = englishAttemptCredit(prev, pct);
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * pointsBoostFactor(), sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
+      saveSciProgress(prog);
     } else {
       prog = loadEngProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
@@ -5827,22 +6308,24 @@
       '<div class="les-result-btns">' +
       '<button type="button" class="big-action-btn" id="lesRetryBtn" style="margin-top:0"><span>↻ Retake ' + (isStory ? "Questionnaire" : "Quick Check") + '</span></button>' +
       '<button type="button" class="ghost-action-btn" id="lesReviewBtn">' + (isStory ? "Read the Story Again" : "Review the Lecture") + '</button>' +
-      '<button type="button" class="ghost-action-btn" id="lesBackBtn2">← Back to ' + (isStory ? "Stories" : isHistory ? "History" : "Lessons") + '</button></div>';
+      '<button type="button" class="ghost-action-btn" id="lesBackBtn2">← Back to ' + (isStory ? "Stories" : isScience ? "Science" : isHistory ? "History" : "Lessons") + '</button></div>';
     res.classList.remove("hidden");
     if (pct >= 70) { soundWin(); launchConfetti(); }
     document.getElementById("lesRetryBtn").addEventListener("click", function () { soundClick(); startPractice(); });
     document.getElementById("lesReviewBtn").addEventListener("click", function () { soundClick(); document.getElementById("lessonResult").classList.add("hidden"); document.getElementById("lessonHead").classList.remove("hidden"); document.getElementById("lectureBox").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); });
-    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else if (isHistory) showHistory(); else showEnglish(); });
+    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else if (isScience) showScience(); else if (isHistory) showHistory(); else showEnglish(); });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   document.getElementById("subjectEnglishBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
   document.getElementById("subjectHistoryBtn").addEventListener("click", function () { soundClick(); showHistory(); });
+  document.getElementById("subjectScienceBtn").addEventListener("click", function () { soundClick(); showScience(); });
   document.getElementById("histBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
+  document.getElementById("sciBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("engBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("storiesEntryCard").addEventListener("click", function () { soundClick(); showStories(); });
   document.getElementById("storiesBackBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
-  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else if (lesCur && lesCur.isHistory) showHistory(); else showEnglish(); });
+  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else if (lesCur && lesCur.isScience) showScience(); else if (lesCur && lesCur.isHistory) showHistory(); else showEnglish(); });
   document.getElementById("petSnackBtn").addEventListener("click", function () { soundClick(); petAction("snack"); });
   document.getElementById("petFishBtn").addEventListener("click", function () { soundClick(); petAction("fish"); });
   document.getElementById("petBathBtn").addEventListener("click", function () { soundClick(); petAction("bath"); });
@@ -5935,7 +6418,7 @@
     return true;
   }
   function recordLessonMistake(q) {
-    var kind = lesCur.isStory ? "story" : lesCur.isHistory ? "history" : "lesson";
+    var kind = lesCur.isStory ? "story" : lesCur.isScience ? "science" : lesCur.isHistory ? "history" : "lesson";
     if (recordMistake({ kind: kind, refId: lesCur.id, qText: q.q, opts: q.opts.slice(), answer: q.opts[q.ans], why: q.why || "" })) lesMistakes++;
   }
   function mathQuestionPlainText(q) {
@@ -5962,7 +6445,7 @@
     renderReviewItem();
   }
   function closeReview() { reviewModalEl.classList.add("hidden"); refreshReviewEntry(); showSubjects(); }
-  function reviewKindLabel(it) { return it.kind === "math" ? "Math" : it.kind === "story" ? "Short Story" : it.kind === "history" ? "History" : "English Lesson"; }
+  function reviewKindLabel(it) { return it.kind === "math" ? "Math" : it.kind === "story" ? "Short Story" : it.kind === "science" ? "Science" : it.kind === "history" ? "History" : "English Lesson"; }
   function renderReviewProgress() {
     var f = document.getElementById("reviewProgressFill");
     if (f) f.style.transform = "scaleX(" + (reviewQueue.length ? reviewIdx / reviewQueue.length : 0) + ")";
