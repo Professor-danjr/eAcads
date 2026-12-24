@@ -371,7 +371,7 @@ async function beeHandle(env, method, body) {
     for (var i = 0; i < queue.length; i++) { if (!queue[i].roomId && queue[i].ticket !== ticket) { opp = queue[i]; break; } }
     if (opp) {
       var roomId = "r" + beeRand(1000000000).toString(36) + now.toString(36);
-      var room = { id: roomId, created: now, raceNo: 1, startTs: now + BEE_COUNTDOWN_MS, players: [{ name: opp.name, ticket: opp.ticket }, { name: name, ticket: ticket }], questions: beeGenQs(), prog: [beeNewProg(), beeNewProg()], wantRematch: [false, false], finished: false, result: null };
+      var room = { id: roomId, created: now, raceNo: 1, startTs: now + BEE_COUNTDOWN_MS, players: [{ name: opp.name, ticket: opp.ticket }, { name: name, ticket: ticket }], questions: beeGenQs(), prog: [beeNewProg(), beeNewProg()], wantRematch: [false, false], extended: false, finished: false, result: null };
       await beeSaveRoom(env, room);
       opp.roomId = roomId; opp.seat = 0;
       entry.roomId = roomId; entry.seat = 1;
@@ -392,6 +392,11 @@ async function beeHandle(env, method, body) {
         if (!q2[j].roomId) return { status: "waiting" };
         var rr = await beeLoadRoom(env, q2[j].roomId);
         if (!rr) return { status: "expired" };
+        // Late-delivery guard (v152): the waiting player (seat 0) learns about
+        // the match via polling — if less than 1.5s of countdown remains,
+        // push the go-time out once so they still see a fair countdown. The
+        // rival's client re-syncs from state polls, which carry startTs.
+        if (q2[j].seat === 0 && !rr.extended && !rr.finished && rr.startTs - now < 1500) { rr.startTs = now + 1500; rr.extended = true; await beeSaveRoom(env, rr); }
         return beeMatchPayload(rr, q2[j].seat);
       }
     }
@@ -445,6 +450,7 @@ async function beeHandle(env, method, body) {
       room2.finished = false;
       room2.result = null;
       room2.startTs = now + BEE_COUNTDOWN_MS;
+      room2.extended = false;
       room2.created = now;
     }
     var st4 = beePublic(room2, seat2);

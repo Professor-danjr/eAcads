@@ -6865,6 +6865,9 @@
   function beeApplyState(st) {
     if (!beeCur || !st || st.error) return;
     if (st.raceNo && beeCur.raceNo && st.raceNo > beeCur.raceNo) { beeStartRace(st); return; }
+    // Keep the countdown aligned if the server extended the go-time (late
+    // match delivery to the waiting player) — state polls carry startTs.
+    if (beeCur.countdown && st.startTs && st.serverNow) beeRaceStartTs = Date.now() + (st.startTs - st.serverNow);
     beeCur.mine = st.mine; beeCur.rival = st.rival;
     beeUpdateBars(st.mine, st.rival);
     if (st.finished) beeShowResult(st);
