@@ -3997,50 +3997,31 @@
     if (!shareStatsData) return;
     var st = shareStatsData;
     var playTxt = scoreShareUrl(st);
+    // Send the LINK — its link preview (og:image) is the score card itself,
+    // rendered on the fly by /api/og from the player's current standings.
     var shareText = playTxt + "\n\n🏆 I scored " + st.score + " points on eAcads! ⭐ " + st.stars + " stars — can you beat me?";
-    function doneMsg() { showCoinToast("📤 Score card ready — share it anywhere!"); }
-    function copyLinkQuietly() {
-      // Messenger's photo-share flow drops the share text, so put the link on
-      // the clipboard — one paste puts it in the "Write a message" box.
-      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(playTxt).catch(function () {}); } catch (e) {}
-    }
-    function downloadCard(cv) {
+    function downloadCard() {
+      var card = buildShareCard(st);
       var a = document.createElement("a");
-      a.href = cv.toDataURL("image/png");
+      a.href = card.toDataURL("image/png");
       a.download = "eacads-my-score.png";
       document.body.appendChild(a); a.click(); a.remove();
-      doneMsg();
+      showCoinToast("📤 Score card downloaded — share it anywhere!");
     }
     function copyLink() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(playTxt).then(function () {
           showCoinToast("🔗 Score link copied — paste it anywhere to share!");
-        }, function () { downloadCard(buildShareCard(st)); });
-      } else downloadCard(buildShareCard(st));
+        }, downloadCard);
+      } else downloadCard();
     }
-    function shareLink() {
-      if (navigator.share) {
-        navigator.share({ title: "My eAcads score", text: shareText, url: playTxt }).then(doneMsg, function (err) { if (!(err && err.name === "AbortError")) copyLink(); });
-        return;
-      }
-      copyLink();
+    if (navigator.share) {
+      navigator.share({ title: "My eAcads score", text: shareText, url: playTxt }).then(function () {
+        showCoinToast("🔗 Score link ready — share it anywhere!");
+      }, function (err) { if (!(err && err.name === "AbortError")) copyLink(); });
+      return;
     }
-    var card = buildShareCard(st);
-    if (card.toBlob) {
-      card.toBlob(function (blob) {
-        if (!blob) { shareLink(); return; }
-        var file = null;
-        try { file = new File([blob], "eacads-my-score.png", { type: "image/png" }); } catch (e) {}
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          copyLinkQuietly();
-          navigator.share({ files: [file], title: "My eAcads score", text: shareText }).then(function () {
-            showCoinToast("📤 Score card ready — link copied, paste it in the message box!");
-          }, function (err) { if (!(err && err.name === "AbortError")) shareLink(); });
-          return;
-        }
-        shareLink();
-      }, "image/png");
-    } else downloadCard(card);
+    copyLink();
   });
 
   // Podium photo upload — tap YOUR podium avatar box (+ button) to add/change your own photo.

@@ -1,11 +1,12 @@
 // Vercel Edge Middleware — live per-player Open Graph metadata for share links.
 // Requests to /s?name=DJ return the normal app HTML with og:title /
-// og:description (and <title>) built from the player's CURRENT standings,
-// looked up live from the eAcads rankings API, so a shared link's preview
-// always shows their latest score, stars, games and rank. The score/stars/
-// games/rank URL params (older links) are only a fallback when the player
-// is not found or the API is unreachable. Humans opening the link just get
-// the regular app. All other paths untouched.
+// og:description (and <title>) built from the player's CURRENT standings
+// (looked up live from the eAcads rankings API), and og:image / twitter:image
+// pointed at /api/og, which renders the player's score card PNG on the fly —
+// so a shared link's preview shows the card itself with their latest score.
+// The score/stars/games/rank URL params (older links) are only a fallback
+// when the player is not found or the API is unreachable. Humans opening
+// the link just get the regular app. All other paths untouched.
 export const config = { matcher: "/s" };
 
 const RANKINGS_API = "https://eacads.dansoftware.workers.dev/rankings";
@@ -27,13 +28,22 @@ function clampInt(v) {
   return n < 0 ? 0 : n;
 }
 
-function buildMeta(name, score, stars, games, rank, showRank) {
+function buildMeta(name, score, stars, games, rank, showRank, overall) {
   var title = name + " scored " + score + " points on eAcads!";
   var desc = "⭐ " + stars + (stars === 1 ? " star" : " stars");
   if (games > 0) desc += " • " + games + (games === 1 ? " game" : " games") + " played";
   if (showRank && rank >= 1) desc += " • #" + rank + " rank";
   desc += " — can you beat that? Play free at eacads.vercel.app";
-  return { title: title, desc: desc };
+  return {
+    title: title,
+    desc: desc,
+    name: name,
+    score: score,
+    stars: stars,
+    games: games,
+    rank: showRank ? rank : 0,
+    overall: (overall === null || overall === undefined) ? null : overall
+  };
 }
 
 // Find the player's current standing in the live rankings (already sorted
@@ -64,7 +74,8 @@ async function currentStanding(nameParam) {
           clampInt(p.stars),
           clampInt(p.sessions),
           i + 1,
-          true
+          true,
+          (p.overall === null || p.overall === undefined) ? null : clampInt(p.overall)
         );
       }
     }
@@ -72,6 +83,16 @@ async function currentStanding(nameParam) {
   } catch (e) {
     return null;
   }
+}
+
+function cardImageUrl(origin, meta) {
+  var q = "?name=" + encodeURIComponent(meta.name) +
+    "&score=" + meta.score +
+    "&stars=" + meta.stars +
+    "&games=" + meta.games +
+    "&rank=" + meta.rank;
+  if (meta.overall !== null) q += "&overall=" + meta.overall;
+  return origin + "/api/og" + q;
 }
 
 export default async function middleware(req) {
@@ -88,18 +109,23 @@ export default async function middleware(req) {
         clampInt(url.searchParams.get("stars")),
         clampInt(url.searchParams.get("games")),
         rankP,
-        rankP >= 1 && rankP <= 3
+        rankP >= 1 && rankP <= 3,
+        url.searchParams.has("overall") ? clampInt(url.searchParams.get("overall")) : null
       );
     }
     const res = await fetch(new URL("/index.html", url.origin));
     let html = await res.text();
     if (meta) {
+      var imgUrl = esc(cardImageUrl(url.origin, meta));
       html = html
         .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="' + esc(meta.title) + '">')
         .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="' + esc(meta.desc) + '">')
+        .replace(/<meta property="og:image"[^>]*>/, '<meta property="og:image" content="' + imgUrl + '">')
+        .replace(/<meta property="og:image:alt"[^>]*>/, '<meta property="og:image:alt" content="' + esc(meta.title) + '">')
         .replace(/<title>[^<]*<\/title>/, "<title>" + esc(meta.title) + "</title>")
         .replace(/<meta name="twitter:title"[^>]*>/, '<meta name="twitter:title" content="' + esc(meta.title) + '">')
-        .replace(/<meta name="twitter:description"[^>]*>/, '<meta name="twitter:description" content="' + esc(meta.desc) + '">');
+        .replace(/<meta name="twitter:description"[^>]*>/, '<meta name="twitter:description" content="' + esc(meta.desc) + '">')
+        .replace(/<meta name="twitter:image"[^>]*>/, '<meta name="twitter:image" content="' + imgUrl + '">');
     }
     return new Response(html, {
       headers: {
