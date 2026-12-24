@@ -3166,7 +3166,7 @@
       var k = key || (name || "").trim().toLowerCase();
       if (!k) return null;
       var p = byKey[k];
-      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, eng: {}, stories: {}, hist: {} }; order.push(k); }
+      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, lesGames: 0, lesCorrect: 0, lesTotal: 0, lesPoints: 0, lesStars: 0, eng: {}, stories: {}, hist: {} }; order.push(k); }
       if (name) p.name = name;
       return p;
     }
@@ -3229,6 +3229,19 @@
       var hGuest = guestP || ensureP("Guest Player", "__device");
       for (var hd2 in hAll.device) { if (hAll.device[hd2] && hAll.device[hd2].done) hGuest.hist[hd2] = hAll.device[hd2].best || 0; }
     }
+    // Lesson-type aggregates (games/correct/points/stars from every English, Story, and
+    // History attempt) so the shared rankings count lesson play the same way as Math.
+    order.forEach(function (kk) {
+      var pp2 = byKey[kk];
+      if (!pp2) return;
+      var ea = kk === "__device" ? englishScoreFor("") : englishScoreFor(kk);
+      var ha = kk === "__device" ? historyScoreFor("") : historyScoreFor(kk);
+      pp2.lesGames = (ea ? ea.games || 0 : 0) + (ha ? ha.games || 0 : 0);
+      pp2.lesCorrect = (ea ? ea.correct || 0 : 0) + (ha ? ha.correct || 0 : 0);
+      pp2.lesTotal = (ea ? ea.total || 0 : 0) + (ha ? ha.total || 0 : 0);
+      pp2.lesPoints = (ea ? ea.points || 0 : 0) + (ha ? ha.points || 0 : 0);
+      pp2.lesStars = (ea ? ea.stars || 0 : 0) + (ha ? ha.stars || 0 : 0);
+    });
     // Attach this device's profile photo for YOURSELF only, so it shows in the online
     // rankings. (Another player's photo is only ever sent from their own device/name.)
     // Total photo budget keeps the sync payload small.
@@ -3509,10 +3522,14 @@
       if (histP) parts.push(histP.score);
       pl.overall = parts.length ? Math.round(parts.reduce(function (a2, b2) { return a2 + b2; }, 0) / parts.length) : null;
       pl.avg = pl.overall === null ? 60 : pl.overall;
-      // Lesson-type work (English lessons + Short Stories + History) also earns
-      // Leaderboard points and stars from each credited best score.
+      // Lesson-type work (English lessons + Short Stories + History) earns Leaderboard
+      // points and stars on EVERY attempt (credited %), and every attempt also counts
+      // as a game with its correct answers — shown in the display totals below.
       pl.score += (engP ? engP.points || 0 : 0) + (histP ? histP.points || 0 : 0);
       pl.stars += (engP ? engP.stars || 0 : 0) + (histP ? histP.stars || 0 : 0);
+      pl.dispSessions = pl.sessions + (engP ? engP.games || 0 : 0) + (histP ? histP.games || 0 : 0);
+      pl.dispCorrect = pl.correct + (engP ? engP.correct || 0 : 0) + (histP ? histP.correct || 0 : 0);
+      pl.dispTotal = pl.total + (engP ? engP.total || 0 : 0) + (histP ? histP.total || 0 : 0);
     });
     // The current player joins the rankings with English progress alone (no Math games yet).
     var curKey2 = savedName().trim().toLowerCase();
@@ -3524,7 +3541,7 @@
         if (myEng2) myParts.push(myEng2.score);
         if (myHist2) myParts.push(myHist2.score);
         var myOverall = Math.round(myParts.reduce(function (a3, b3) { return a3 + b3; }, 0) / myParts.length);
-        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, overall: myOverall, avg: myOverall });
+        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, dispSessions: (myEng2 ? myEng2.games || 0 : 0) + (myHist2 ? myHist2.games || 0 : 0), dispCorrect: (myEng2 ? myEng2.correct || 0 : 0) + (myHist2 ? myHist2.correct || 0 : 0), dispTotal: (myEng2 ? myEng2.total || 0 : 0) + (myHist2 ? myHist2.total || 0 : 0), stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, overall: myOverall, avg: myOverall });
       }
     }
     // No saved name yet, but English was finished on this device (lessons/stories done before the
@@ -3538,7 +3555,7 @@
         if (guestEng) guestParts.push(guestEng.score);
         if (guestHist) guestParts.push(guestHist.score);
         var guestOverall = Math.round(guestParts.reduce(function (a4, b4) { return a4 + b4; }, 0) / guestParts.length);
-        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, overall: guestOverall, avg: guestOverall });
+        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, dispSessions: (guestEng ? guestEng.games || 0 : 0) + (guestHist ? guestHist.games || 0 : 0), dispCorrect: (guestEng ? guestEng.correct || 0 : 0) + (guestHist ? guestHist.correct || 0 : 0), dispTotal: (guestEng ? guestEng.total || 0 : 0) + (guestHist ? guestHist.total || 0 : 0), stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, overall: guestOverall, avg: guestOverall });
       }
     }
     // Merge shared-server (online) players with the device-local list by player key.
@@ -3563,7 +3580,7 @@
       var mergedPlayers = [], seenKeys = {};
       players.forEach(function (lp) {
         var op = onByKey[lp.key];
-        var chosen = (op && (op.sessions || 0) > (lp.sessions || 0)) ? normOp(op) : lp;
+        var chosen = (op && (op.sessions || 0) > ((lp.dispSessions != null ? lp.dispSessions : lp.sessions) || 0)) ? normOp(op) : lp;
         // Keep a profile photo from either copy (online photo may come from another device).
         if (!chosen.photo) chosen.photo = validLocalPhoto((op && op.photo) || lp.photo);
         mergedPlayers.push(chosen);
@@ -3577,7 +3594,7 @@
     }
     players.sort(function (a, b) {
       var ao = a.overall === null ? -1 : a.overall, bo = b.overall === null ? -1 : b.overall;
-      return ((b.score || 0) - (a.score || 0)) || ((b.stars || 0) - (a.stars || 0)) || (bo - ao) || (b.correct - a.correct) || (b.sessions - a.sessions) || a.name.localeCompare(b.name);
+      return ((b.score || 0) - (a.score || 0)) || ((b.stars || 0) - (a.stars || 0)) || (bo - ao) || (((b.dispCorrect != null ? b.dispCorrect : b.correct) || 0) - ((a.dispCorrect != null ? a.dispCorrect : a.correct) || 0)) || (((b.dispSessions != null ? b.dispSessions : b.sessions) || 0) - ((a.dispSessions != null ? a.dispSessions : a.sessions) || 0)) || a.name.localeCompare(b.name);
     });
 
     if (!players.length) {
@@ -3589,7 +3606,7 @@
     emptyEl.classList.add("hidden");
 
     var me = savedName().trim().toLowerCase() || "__device"; // unnamed guest entry (device bucket) is also "me"
-    players.forEach(function (ppS, idxS) { if (ppS.key === me) shareStatsData = { name: ppS.name, score: ppS.score || 0, stars: ppS.stars || 0, overall: ppS.overall, sessions: ppS.sessions || 0, correct: ppS.correct || 0, total: ppS.total || 0, rank: idxS + 1 }; });
+    players.forEach(function (ppS, idxS) { if (ppS.key === me) shareStatsData = { name: ppS.name, score: ppS.score || 0, stars: ppS.stars || 0, overall: ppS.overall, sessions: (ppS.dispSessions != null ? ppS.dispSessions : ppS.sessions) || 0, correct: (ppS.dispCorrect != null ? ppS.dispCorrect : ppS.correct) || 0, total: (ppS.dispTotal != null ? ppS.dispTotal : ppS.total) || 0, rank: idxS + 1 }; });
     if (shareBtnEl && shareStatsData && (shareStatsData.score > 0 || shareStatsData.overall !== null)) shareBtnEl.hidden = false;
 
     // depEdGrade() is defined once near starsFor() (also used by the Overall Average banner).
@@ -3623,8 +3640,8 @@
           '<div class="pod-score-l">Points</div>' +
           '<div class="pod-stars">⭐ ' + pp.stars + "</div>" +
           '<div class="pod-stats">' +
-            '<div><div class="pod-sv">' + pp.sessions + '</div><div class="pod-sl">Games</div></div>' +
-            '<div><div class="pod-sv">' + pp.correct + '</div><div class="pod-sl">Correct</div></div>' +
+            '<div><div class="pod-sv">' + (pp.dispSessions != null ? pp.dispSessions : pp.sessions) + '</div><div class="pod-sl">Games</div></div>' +
+            '<div><div class="pod-sv">' + (pp.dispCorrect != null ? pp.dispCorrect : pp.correct) + '</div><div class="pod-sl">Correct</div></div>' +
           "</div>" +
         "</div></div>";
     }
@@ -3658,7 +3675,7 @@
         '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>" +
         '<div class="rr-main">' +
           '<div class="rr-name">' + escapeHtml(pl.name || "") + (isMe ? '<span class="you-badge">YOU</span>' : "") + "</div>" +
-          '<div class="rr-meta">' + pl.sessions + (pl.sessions === 1 ? " game" : " games") + (pl.total > 0 ? (" • " + pl.correct + "/" + pl.total + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
+          '<div class="rr-meta">' + ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) + (((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) === 1 ? " game" : " games") + (((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) > 0 ? (" • " + ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0) + "/" + ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
         "</div>" +
         '<div class="rr-tip"><span class="rr-rank">' + rank + '</span><span class="rr-suf">' + rrSuf + "</span></div>" +
       "</div>";
@@ -3916,7 +3933,7 @@
       for (var id in src) {
         if (!Object.prototype.hasOwnProperty.call(src, id)) continue;
         var e = src[id] || {}, m = out[id] || { best: 0, done: false, attempts: 0 };
-        out[id] = { best: Math.max(m.best || 0, e.best || 0), done: !!(m.done || e.done), attempts: Math.max(m.attempts || 0, e.attempts || 0) };
+        out[id] = { best: Math.max(m.best || 0, e.best || 0), done: !!(m.done || e.done), attempts: Math.max(m.attempts || 0, e.attempts || 0), correct: Math.max(m.correct || 0, e.correct || 0), total: Math.max(m.total || 0, e.total || 0), pts: Math.max(m.pts || 0, e.pts || 0), sts: Math.max(m.sts || 0, e.sts || 0) };
       }
     }
     return out;
@@ -3943,10 +3960,10 @@
     var isCurrent = !nameKey || nameKey === curKey;
     if (nameKey && nameKey === curKey) prog = mergeEngProg(all.device, prog);
     else if (!nameKey) prog = all.device || {};
-    var sum = 0, n = 0, pts = 0, sts = 0;
+    var sum = 0, n = 0, pts = 0, sts = 0, games = 0, cor = 0, tot = 0;
     for (var i = 0; i < ENG_LESSONS.length; i++) {
       var pr = prog[ENG_LESSONS[i].id];
-      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.best || 0; sts += lessonStarsFor(pr.best || 0); }
+      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.pts != null ? pr.pts : (pr.best || 0); sts += pr.sts != null ? pr.sts : lessonStarsFor(pr.best || 0); games += pr.attempts || 1; cor += pr.correct || 0; tot += pr.total || 0; }
     }
     var totalItems = ENG_LESSONS.length;
     if (isCurrent && typeof ENG_STORIES !== "undefined" && ENG_STORIES) {
@@ -3954,11 +3971,11 @@
       var sProg = loadStoryProgress();
       for (var j = 0; j < ENG_STORIES.length; j++) {
         var sp = sProg[ENG_STORIES[j].id];
-        if (sp && sp.done) { sum += sp.best || 0; n++; pts += sp.best || 0; sts += lessonStarsFor(sp.best || 0); }
+        if (sp && sp.done) { sum += sp.best || 0; n++; pts += sp.pts != null ? sp.pts : (sp.best || 0); sts += sp.sts != null ? sp.sts : lessonStarsFor(sp.best || 0); games += sp.attempts || 1; cor += sp.correct || 0; tot += sp.total || 0; }
       }
     }
     if (!n) return null;
-    return { score: Math.round(sum / n), doneCount: n, totalLessons: totalItems, points: pts, stars: sts };
+    return { score: Math.round(sum / n), doneCount: n, totalLessons: totalItems, points: pts, stars: sts, games: games, correct: cor, total: tot };
   }
   function lessonStarsFor(pct) { return pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0; }
   function starsTextEng(pct) { var n = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0; return "★".repeat(n) + "☆".repeat(3 - n); }
@@ -4204,13 +4221,13 @@
     var curKey = savedName().trim().toLowerCase();
     if (nameKey && nameKey === curKey) prog = mergeEngProg(all.device, prog);
     else if (!nameKey) prog = all.device || {};
-    var sum = 0, n = 0, pts = 0, sts = 0;
+    var sum = 0, n = 0, pts = 0, sts = 0, games = 0, cor = 0, tot = 0;
     for (var i = 0; i < HIST_LESSONS.length; i++) {
       var pr = prog[HIST_LESSONS[i].id];
-      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.best || 0; sts += lessonStarsFor(pr.best || 0); }
+      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.pts != null ? pr.pts : (pr.best || 0); sts += pr.sts != null ? pr.sts : lessonStarsFor(pr.best || 0); games += pr.attempts || 1; cor += pr.correct || 0; tot += pr.total || 0; }
     }
     if (!n) return null;
-    return { score: Math.round(sum / n), doneCount: n, totalLessons: HIST_LESSONS.length, points: pts, stars: sts };
+    return { score: Math.round(sum / n), doneCount: n, totalLessons: HIST_LESSONS.length, points: pts, stars: sts, games: games, correct: cor, total: tot };
   }
   function historySubjectScore() {
     return historyScoreFor(savedName().trim().toLowerCase());
@@ -5163,19 +5180,19 @@
       prog = loadStoryProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
       credit = englishAttemptCredit(prev, pct);
-      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts };
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveStoryProgress(prog);
     } else if (isHistory) {
       prog = loadHistProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
       credit = englishAttemptCredit(prev, pct);
-      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts };
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveHistProgress(prog);
     } else {
       prog = loadEngProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
       credit = englishAttemptCredit(prev, pct);
-      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts };
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveEngProgress(prog);
     }
     queueOnlineSync();
@@ -5185,8 +5202,8 @@
     if (pawEarnedEng > 0) addPetCoins(pawEarnedEng);
     touchStreak();
     var newBestEng = (prog[lesCur.id] || {}).best || 0;
-    var ptsEarnedEng = Math.max(0, newBestEng - ((prev && prev.best) || 0));
-    var starsEarnedEng = Math.max(0, lessonStarsFor(newBestEng) - lessonStarsFor((prev && prev.best) || 0));
+    var ptsEarnedEng = credit.credited;
+    var starsEarnedEng = lessonStarsFor(credit.credited);
     var msg = pct >= 90 ? (isStory ? "Excellent! You understood the story well. 🎉" : "Excellent! You mastered this lesson. 🎉") : pct >= 70 ? (isStory ? "Great job! You followed the story nicely." : "Great job! You understand the lesson well.") : pct >= 50 ? (isStory ? "Good try! Read the story again, then retake the questionnaire." : "Good try! Review the examples again, then retake the Quick Check.") : (isStory ? "Keep practicing. Read the story once more and try again. You can do it!" : "Keep practicing. Read the lecture once more and try again. You can do it!");
     document.getElementById("practiceBox").classList.add("hidden");
     var res = document.getElementById("lessonResult");
