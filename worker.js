@@ -276,7 +276,7 @@ async function syncPlayers(env, snap) {
 
 
 // ---------- Quiz Bee: real-time 2-player race (rooms in D1 races table) ----------
-var BEE_QS = 10, BEE_MS = 60000;
+var BEE_QS = 10, BEE_MS = 60000, BEE_COUNTDOWN_MS = 3000;
 var beeTablesEnsured = false;
 async function ensureBeeTables(env) {
   if (beeTablesEnsured) return;
@@ -329,14 +329,16 @@ function beePublic(r, seat) {
     questions: r.questions.map(function (q) { return q.text; }),
     mine: r.prog[seat], rival: r.prog[1 - seat],
     finished: r.finished, result: r.result,
-    elapsedMs: Math.min(Math.max(0, Date.now() - r.startTs), BEE_MS)
+    elapsedMs: Math.min(Math.max(0, Date.now() - r.startTs), BEE_MS),
+    startTs: r.startTs, serverNow: Date.now()
   };
 }
 function beeMatchPayload(r, seat) {
   return {
     status: "matched", roomId: r.id, seat: seat, raceNo: r.raceNo,
     players: [r.players[0].name, r.players[1].name],
-    questions: r.questions.map(function (q) { return q.text; })
+    questions: r.questions.map(function (q) { return q.text; }),
+    startTs: r.startTs, serverNow: Date.now()
   };
 }
 async function beeGetQueue(env) {
@@ -369,7 +371,7 @@ async function beeHandle(env, method, body) {
     for (var i = 0; i < queue.length; i++) { if (!queue[i].roomId && queue[i].ticket !== ticket) { opp = queue[i]; break; } }
     if (opp) {
       var roomId = "r" + beeRand(1000000000).toString(36) + now.toString(36);
-      var room = { id: roomId, created: now, raceNo: 1, startTs: now, players: [{ name: opp.name, ticket: opp.ticket }, { name: name, ticket: ticket }], questions: beeGenQs(), prog: [beeNewProg(), beeNewProg()], wantRematch: [false, false], finished: false, result: null };
+      var room = { id: roomId, created: now, raceNo: 1, startTs: now + BEE_COUNTDOWN_MS, players: [{ name: opp.name, ticket: opp.ticket }, { name: name, ticket: ticket }], questions: beeGenQs(), prog: [beeNewProg(), beeNewProg()], wantRematch: [false, false], finished: false, result: null };
       await beeSaveRoom(env, room);
       opp.roomId = roomId; opp.seat = 0;
       entry.roomId = roomId; entry.seat = 1;
@@ -409,7 +411,7 @@ async function beeHandle(env, method, body) {
     var p = room2.prog[seat2];
     var q = room2.questions[o.qIndex] || null;
     var ok = false, correct = false;
-    if (q && !p.done && !p.timedOut && o.qIndex === p.answered && now - room2.startTs < BEE_MS) {
+    if (q && !p.done && !p.timedOut && o.qIndex === p.answered && now >= room2.startTs && now - room2.startTs < BEE_MS) {
       ok = true;
       correct = Math.floor(Number(o.value)) === q.answer;
       p.answered++;
@@ -442,7 +444,7 @@ async function beeHandle(env, method, body) {
       room2.wantRematch = [false, false];
       room2.finished = false;
       room2.result = null;
-      room2.startTs = now;
+      room2.startTs = now + BEE_COUNTDOWN_MS;
       room2.created = now;
     }
     var st4 = beePublic(room2, seat2);
