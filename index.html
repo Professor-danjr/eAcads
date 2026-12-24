@@ -3920,12 +3920,9 @@
     return "https://eacads.vercel.app";
   }
   function scoreShareUrl(st) {
-    var q = "?name=" + encodeURIComponent(String((st && st.name) || "Player").slice(0, 24)) +
-      "&score=" + Math.max(0, parseInt((st && st.score) || 0, 10) || 0) +
-      "&stars=" + Math.max(0, parseInt((st && st.stars) || 0, 10) || 0) +
-      "&games=" + Math.max(0, parseInt((st && st.sessions) || 0, 10) || 0);
-    if (st && st.rank) q += "&rank=" + Math.max(0, parseInt(st.rank, 10) || 0);
-    return "https://eacads.vercel.app/s" + q;
+    // Name-only link: the middleware resolves the player's CURRENT
+    // standings (and score-card og:image) from the name alone.
+    return "https://eacads.vercel.app/s?name=" + encodeURIComponent(String((st && st.name) || "Player").slice(0, 24));
   }
   // Short personal link printed on the card image; the middleware resolves
   // the player's current standings from the name alone.
