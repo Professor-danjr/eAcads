@@ -3979,11 +3979,15 @@
     var overallTxt = (st.overall === null || st.overall === undefined) ? "—" : st.overall + "%";
     x.fillText("⭐ " + (st.stars || 0) + "    Overall " + overallTxt + "    " + (st.sessions || 0) + (st.sessions === 1 ? " game" : " games") + " played", 112, 472);
     x.fillStyle = "rgba(255,255,255,0.92)"; x.font = "600 26px Arial, Helvetica, sans-serif";
-    x.fillText("Math • English • History — free practice for Filipino learners", 70, 566);
-    x.fillStyle = "rgba(255,255,255,0.75)";
+    x.fillText("Math • English • History — free practice for Filipino learners", 70, 552);
     var cardLink = "Play free: " + scoreCardUrl(st);
-    fitCanvasFont(x, cardLink, 1060, 27, "600");
-    x.fillText(cardLink, 70, 602);
+    fitCanvasFont(x, cardLink, 1000, 30, "800");
+    var linkW = x.measureText(cardLink).width + 44;
+    x.fillStyle = "#ffffff";
+    rrRound(x, 70, 574, linkW, 46, 23); x.fill();
+    x.fillStyle = "#4338ca"; x.textAlign = "center";
+    x.fillText(cardLink, 70 + linkW / 2, 605);
+    x.textAlign = "left";
     return c;
   }
   var fitResizeT = null;
@@ -3993,8 +3997,13 @@
     if (!shareStatsData) return;
     var st = shareStatsData;
     var playTxt = scoreShareUrl(st);
-    var shareText = "I scored " + st.score + " points on eAcads! ⭐ " + st.stars + " stars — can you beat me? Play free: " + playTxt;
+    var shareText = playTxt + "\n\n🏆 I scored " + st.score + " points on eAcads! ⭐ " + st.stars + " stars — can you beat me?";
     function doneMsg() { showCoinToast("📤 Score card ready — share it anywhere!"); }
+    function copyLinkQuietly() {
+      // Messenger's photo-share flow drops the share text, so put the link on
+      // the clipboard — one paste puts it in the "Write a message" box.
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(playTxt).catch(function () {}); } catch (e) {}
+    }
     function downloadCard(cv) {
       var a = document.createElement("a");
       a.href = cv.toDataURL("image/png");
@@ -4023,7 +4032,10 @@
         var file = null;
         try { file = new File([blob], "eacads-my-score.png", { type: "image/png" }); } catch (e) {}
         if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: "My eAcads score", text: shareText }).then(doneMsg, function (err) { if (!(err && err.name === "AbortError")) shareLink(); });
+          copyLinkQuietly();
+          navigator.share({ files: [file], title: "My eAcads score", text: shareText }).then(function () {
+            showCoinToast("📤 Score card ready — link copied, paste it in the message box!");
+          }, function (err) { if (!(err && err.name === "AbortError")) shareLink(); });
           return;
         }
         shareLink();
