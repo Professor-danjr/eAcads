@@ -6787,13 +6787,13 @@
     beeSubmitting = false;
     beeTimedOutSent = false;
     beeWaitingRematch = false;
-    // Server sets the go-time 3s ahead (startTs) so both players count down
+    // Server sets the go-time 5s ahead (startTs) so both players count down
     // together; align it to this device's clock using the server's own now.
     beeRaceStartTs = (m.startTs && m.serverNow) ? Date.now() + (m.startTs - m.serverNow) : Date.now();
     beeCur.countdown = beeRaceStartTs > Date.now();
     beeEl("beeMyName").textContent = m.players[m.seat] + " (You)";
     beeEl("beeRivalName").textContent = m.players[1 - m.seat];
-    beeEl("beeRaceMsg").textContent = beeCur.countdown ? "Opponent found! Get ready — race starts in 3… 2… 1!" : "Race! Answer all 10 as fast as you can — most correct when time ends wins.";
+    beeEl("beeRaceMsg").textContent = beeCur.countdown ? "Opponent found! Get ready — race starts in 5… 4… 3… 2… 1!" : "Race! Answer all 10 as fast as you can — most correct when time ends wins.";
     beeEl("beeRace").classList.toggle("bee-counting", beeCur.countdown);
     beeShow("beeRace");
     if (beeCur.countdown) { beeEl("beeProgressTxt").textContent = "Race starts soon"; beeSetInput(""); }

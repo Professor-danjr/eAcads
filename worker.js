@@ -276,7 +276,7 @@ async function syncPlayers(env, snap) {
 
 
 // ---------- Quiz Bee: real-time 2-player race (rooms in D1 races table) ----------
-var BEE_QS = 10, BEE_MS = 60000, BEE_COUNTDOWN_MS = 3000;
+var BEE_QS = 10, BEE_MS = 60000, BEE_COUNTDOWN_MS = 5000;
 var beeTablesEnsured = false;
 async function ensureBeeTables(env) {
   if (beeTablesEnsured) return;
