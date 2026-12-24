@@ -3919,6 +3919,14 @@
   function sharePlayUrl() {
     return "https://eacads.vercel.app";
   }
+  function scoreShareUrl(st) {
+    var q = "?name=" + encodeURIComponent(String((st && st.name) || "Player").slice(0, 24)) +
+      "&score=" + Math.max(0, parseInt((st && st.score) || 0, 10) || 0) +
+      "&stars=" + Math.max(0, parseInt((st && st.stars) || 0, 10) || 0) +
+      "&games=" + Math.max(0, parseInt((st && st.sessions) || 0, 10) || 0);
+    if (st && st.rank) q += "&rank=" + Math.max(0, parseInt(st.rank, 10) || 0);
+    return "https://eacads.vercel.app/s" + q;
+  }
   function buildShareCard(st) {
     var W = 1200, H = 630;
     var c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -3978,7 +3986,7 @@
     if (!shareStatsData) return;
     var st = shareStatsData;
     var card = buildShareCard(st);
-    var playTxt = sharePlayUrl();
+    var playTxt = scoreShareUrl(st);
     var shareText = "I scored " + st.score + " points on eAcads! ⭐ " + st.stars + " stars — can you beat me? Play free: " + playTxt;
     function doneMsg() { showCoinToast("📤 Score card ready — share it anywhere!"); }
     function downloadCard(cv) {

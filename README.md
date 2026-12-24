@@ -28,3 +28,8 @@ Beginner / Intermediate / Expert levels, optional timer, numpad answering, and a
 
 ## Online rankings note
 The shared online Leaderboard uses the Perchance server plugin, so it works on the Perchance page (perchance.org/math-dnsft) after the generator is saved in the editor. This standalone Vercel copy is static and has no server: rankings there are per-device (localStorage). Names and scores sync to the online rankings only from the Perchance page.
+
+
+## Share score links (/s) — per-player OG previews
+
+`middleware.js` (repo root) is auto-detected by Vercel. Share My Score links look like `https://eacads.vercel.app/s?name=Danijr&score=2352&stars=42&games=16&rank=1`. The middleware returns the normal app page with that player's score in the Open Graph title/description, so previews posted to Messenger/Facebook show their score. Keep `middleware.js` at the repo root; no extra config is needed.
