@@ -726,6 +726,13 @@
   .rr-tip { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; min-width: 82px; background: rgba(255,255,255,.18); clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%); padding-left: 16px; }
   .rr-rank { font-size: 27px; font-weight: 900; line-height: 1; text-shadow: 0 2px 8px rgba(0,0,0,.30); }
   .rr-suf { font-size: 12px; font-weight: 900; align-self: flex-start; margin-top: 9px; opacity: .85; }
+  /* Live count-up for changed Leaderboard numbers (points/stars/games/correct) */
+  .pod-score, .rr-num, .pod-sv { font-variant-numeric: tabular-nums; }
+  .rank-num-pop { animation: rankNumPop .8s ease-out; will-change: transform; }
+  @keyframes rankNumPop { 0% { transform: scale(1); } 35% { transform: scale(1.18); color: #fde68a; text-shadow: 0 0 14px rgba(253,224,71,.85); } 100% { transform: scale(1); } }
+  .pod-stats .pod-sv.rank-num-pop { animation-name: rankNumPopDark; }
+  @keyframes rankNumPopDark { 0% { transform: scale(1); } 35% { transform: scale(1.18); color: #b45309; } 100% { transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .rank-num-pop { animation: none; } }
   .rank-card.you { border: 2px solid #a855f7; box-shadow: 0 12px 28px rgba(15,23,42,.15); }
   .you-badge {
     display: inline-block; background: #f3e8ff; border: 1px solid #d8b4fe; color: #7e22ce;
@@ -3478,6 +3485,141 @@
   }
 
   var shareStatsData = null;
+
+  // Live Leaderboard numbers: when a player's Points/Stars/Games/Correct change
+  // (after their own game, or a live sync while the board is open), count from the
+  // previously shown values to the new ones with a short pulse on changed numbers.
+  function loadRankBaseline() {
+    try {
+      var raw = JSON.parse(localStorage.getItem("mathmaster_rank_baseline") || "{}");
+      var out = {};
+      for (var bk in raw) { var bv = raw[bk] || {}; out[bk] = { points: bv.points || 0, stars: bv.stars || 0, games: bv.games || 0, correct: bv.correct || 0 }; }
+      return out;
+    } catch (e) { return {}; }
+  }
+  function saveRankBaseline(map) { try { localStorage.setItem("mathmaster_rank_baseline", JSON.stringify(map || {})); } catch (e) {} }
+  var prevRankStats = loadRankBaseline();
+  var rankAnimRaf = null;
+  var rankAnimToken = 0;
+  var rankSessionSeen = false;
+  var rankActiveFrom = null;
+  function zeroRankStats() { return { points: 0, stars: 0, games: 0, correct: 0 }; }
+
+  function rankDisplayStats(pl) {
+    return {
+      points: pl.score || 0,
+      stars: pl.stars || 0,
+      games: ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0),
+      correct: ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0)
+    };
+  }
+  function rankMetaHtml(pl, games, correct, starsVal) {
+    var total = ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0);
+    return games + (games === 1 ? " game" : " games") +
+      (total > 0 ? (" • " + correct + "/" + total + " correct") : " • no timed games") +
+      (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") +
+      (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") +
+      '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + starsVal + "</span>";
+  }
+  function applyRankJob(job, vals) {
+    if (job.scoreEl && job.chPoints) job.scoreEl.textContent = vals.points;
+    if (job.starsEl && job.chStars) job.starsEl.textContent = "⭐ " + vals.stars;
+    if (job.svEls) {
+      if (job.chGames && job.svEls[0]) job.svEls[0].textContent = vals.games;
+      if (job.chCorrect && job.svEls[1]) job.svEls[1].textContent = vals.correct;
+    }
+    if (job.metaEl && (job.chGames || job.chCorrect || job.chStars)) job.metaEl.innerHTML = rankMetaHtml(job.pl, vals.games, vals.correct, vals.stars);
+  }
+  function animateRankNumbers(list) {
+    rankAnimToken++;
+    var myToken = rankAnimToken;
+    if (rankAnimRaf !== null) { cancelAnimationFrame(rankAnimRaf); rankAnimRaf = null; }
+    if (!list || !list.length) { prevRankStats = {}; rankActiveFrom = null; saveRankBaseline(prevRankStats); return; }
+    var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var ranksEl = document.getElementById("ranksView");
+    var isHidden = !ranksEl || ranksEl.classList.contains("hidden");
+    var isFirstEntry = !rankSessionSeen && !isHidden;
+    if (!isHidden) rankSessionSeen = true;
+    var wrapByKey = {};
+    var wraps = document.querySelectorAll("[data-pkey]");
+    for (var w = 0; w < wraps.length; w++) wrapByKey[wraps[w].getAttribute("data-pkey") || ""] = wraps[w];
+    var newStats = {}, jobs = [], jobOrder = 0;
+    for (var i = 0; i < list.length; i++) {
+      var pl = list[i];
+      var ns = rankDisplayStats(pl);
+      newStats[pl.key] = ns;
+      var prev;
+      if (isFirstEntry) prev = zeroRankStats();
+      else if (rankActiveFrom && rankActiveFrom[pl.key]) prev = rankActiveFrom[pl.key];
+      else prev = prevRankStats[pl.key] || zeroRankStats();
+      if (reduced || isHidden) continue;
+      var job = {
+        pl: pl, prev: prev, next: ns, order: 0,
+        chPoints: ns.points !== prev.points, chStars: ns.stars !== prev.stars,
+        chGames: ns.games !== prev.games, chCorrect: ns.correct !== prev.correct,
+        scoreEl: null, starsEl: null, svEls: null, metaEl: null
+      };
+      if (!job.chPoints && !job.chStars && !job.chGames && !job.chCorrect) continue;
+      var wrap = wrapByKey[pl.key || ""];
+      if (!wrap) continue;
+      job.scoreEl = wrap.querySelector(".pod-score, .rr-num");
+      job.starsEl = wrap.querySelector(".pod-stars");
+      job.svEls = wrap.querySelectorAll(".pod-sv");
+      job.metaEl = wrap.querySelector(".rr-meta");
+      jobs.push(job);
+    }
+    if (!jobs.length) { prevRankStats = newStats; saveRankBaseline(prevRankStats); return; }
+    // Set the starting (previous) numbers right away — no flash of the final values.
+    jobs.forEach(function (job) {
+      applyRankJob(job, job.prev);
+      if (job.scoreEl && job.chPoints) job.scoreEl.classList.add("rank-num-pop");
+      if (job.starsEl && job.chStars) job.starsEl.classList.add("rank-num-pop");
+      if (job.svEls) {
+        if (job.chGames && job.svEls[0]) job.svEls[0].classList.add("rank-num-pop");
+        if (job.chCorrect && job.svEls[1]) job.svEls[1].classList.add("rank-num-pop");
+      }
+      if (job.metaEl && (job.chGames || job.chCorrect)) job.metaEl.classList.add("rank-num-pop");
+    });
+    rankActiveFrom = {};
+    jobs.forEach(function (job) { rankActiveFrom[job.pl.key] = job.prev; });
+    var startTs = performance.now();
+    var DUR = isFirstEntry ? 1400 : 1200;
+    function finishAll() {
+      jobs.forEach(function (job) {
+        applyRankJob(job, job.next);
+        if (job.scoreEl) job.scoreEl.classList.remove("rank-num-pop");
+        if (job.starsEl) job.starsEl.classList.remove("rank-num-pop");
+        if (job.svEls) for (var k2 = 0; k2 < job.svEls.length; k2++) job.svEls[k2].classList.remove("rank-num-pop");
+        if (job.metaEl) job.metaEl.classList.remove("rank-num-pop");
+      });
+      // Settle the baseline only now: a re-render mid-animation restarts the tween
+      // from the last settled values instead of jumping straight to the finals.
+      rankActiveFrom = null;
+      prevRankStats = newStats;
+      saveRankBaseline(prevRankStats);
+      fitPointsText();
+    }
+    function frame(now) {
+      if (myToken !== rankAnimToken) return;
+      var allDone = true;
+      jobs.forEach(function (job) {
+        var t = (now - startTs) / DUR;
+        if (t < 0) { allDone = false; return; }
+        if (t >= 1) { applyRankJob(job, job.next); return; }
+        allDone = false;
+        var e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        applyRankJob(job, {
+          points: Math.round(job.prev.points + (job.next.points - job.prev.points) * e),
+          stars: Math.round(job.prev.stars + (job.next.stars - job.prev.stars) * e),
+          games: Math.round(job.prev.games + (job.next.games - job.prev.games) * e),
+          correct: Math.round(job.prev.correct + (job.next.correct - job.prev.correct) * e)
+        });
+      });
+      if (allDone) { rankAnimRaf = null; finishAll(); return; }
+      rankAnimRaf = requestAnimationFrame(frame);
+    }
+    rankAnimRaf = requestAnimationFrame(frame);
+  }
   function renderRanks() {
     var records = loadRecords();
     var listEl = document.getElementById("ranksList");
@@ -3598,6 +3740,11 @@
     });
 
     if (!players.length) {
+      rankAnimToken++;
+      if (rankAnimRaf !== null) { cancelAnimationFrame(rankAnimRaf); rankAnimRaf = null; }
+      prevRankStats = {};
+      rankActiveFrom = null;
+      saveRankBaseline(prevRankStats);
       listEl.innerHTML = "";
       podiumEl.classList.add("hidden");
       emptyEl.classList.remove("hidden");
@@ -3631,7 +3778,7 @@
         ? '<button type="button" class="pod-avatar pod-avatar-btn' + (phB ? " has-photo" : "") + '" data-pname="' + encodeURIComponent(pp.name || "") + '" title="' + (phB ? "Change photo" : "Add photo") + '" aria-label="' + (phB ? "Change photo" : "Add photo") + '" style="background:' + avatarColor(pp.name || "") + '">' + avatarInnerX + '<span class="pod-add' + (phB ? " corner" : "") + '"><span>+</span></span></button>'
         : '<div class="pod-avatar pod-avatar-static" aria-label="' + escapeHtml(pp.name || "") + '" style="background:' + avatarColor(pp.name || "") + ';cursor:default">' + avatarInnerX + "</div>";
       var starFieldX = prank === 1 ? '<canvas class="pod-star-canvas" aria-hidden="true"></canvas>' : "";
-      return '<div class="pod-wrap pw-' + prank + '">' +
+      return '<div class="pod-wrap pw-' + prank + '" data-pkey="' + escapeHtml(pp.key || "") + '">' +
         '<div class="pod-num">' + prank + "</div>" +
         '<div class="pod-banner">' + starFieldX + (pIsMe ? '<div class="pod-you you-badge">YOU</div>' : "") +
           avatarHtmlX +
@@ -3670,7 +3817,7 @@
       var rowPhoto = photoFor(pl);
       var rrBg = RR_COLORS[(rank - 4) % RR_COLORS.length];
       var rrSuf = (rank % 100 >= 11 && rank % 100 <= 13) ? "TH" : (rank % 10 === 1 ? "ST" : rank % 10 === 2 ? "ND" : rank % 10 === 3 ? "RD" : "TH");
-      html += '<div class="rank-row2' + (isMe ? " you" : "") + '" style="background:' + rrBg + '">' +
+      html += '<div class="rank-row2' + (isMe ? " you" : "") + '" data-pkey="' + escapeHtml(pl.key || "") + '" style="background:' + rrBg + '">' +
         '<div class="rr-avg"><span class="rr-num">' + pl.score + '</span><span class="rr-lab">PTS</span></div>' +
         '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>" +
         '<div class="rr-main">' +
@@ -3685,6 +3832,7 @@
     if (moreBtnX) moreBtnX.addEventListener("click", function () { soundClick(); showSubjects(); });
     fitPointsText();
     initPodStarCanvas();
+    animateRankNumbers(players);
   }
 
   // ---------- Shareable score card ----------
