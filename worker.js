@@ -274,6 +274,184 @@ async function syncPlayers(env, snap) {
   }
 }
 
+
+// ---------- Quiz Bee: real-time 2-player race (rooms in D1 races table) ----------
+var BEE_QS = 10, BEE_MS = 60000;
+var beeTablesEnsured = false;
+async function ensureBeeTables(env) {
+  if (beeTablesEnsured) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS races (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)").run();
+  beeTablesEnsured = true;
+}
+function beeRand(n) { return Math.floor(Math.random() * n); }
+function beeGenQs() {
+  var qs = [], seen = {}, guard = 0;
+  var ops = ["+", "-", "×", "÷"];
+  while (qs.length < BEE_QS && guard++ < 300) {
+    var op = ops[beeRand(4)], a, b, ans, text;
+    if (op === "+") { a = 12 + beeRand(87); b = 12 + beeRand(87); ans = a + b; text = a + " + " + b + " = ?"; }
+    else if (op === "-") { a = 20 + beeRand(80); b = 5 + beeRand(Math.max(1, a - 10)); ans = a - b; text = a + " − " + b + " = ?"; }
+    else if (op === "×") { a = 3 + beeRand(9); b = 3 + beeRand(9); ans = a * b; text = a + " × " + b + " = ?"; }
+    else { b = 3 + beeRand(9); var c = 3 + beeRand(12); a = b * c; ans = c; text = a + " ÷ " + b + " = ?"; }
+    if (seen[text]) continue;
+    seen[text] = 1;
+    qs.push({ text: text, answer: ans });
+  }
+  return qs;
+}
+function beeNewProg() { return { answered: 0, correct: 0, done: false, timedOut: false, finishMs: null }; }
+function beeResultOf(r) {
+  var p0 = r.prog[0], p1 = r.prog[1];
+  if (p0.correct !== p1.correct) return p0.correct > p1.correct ? 0 : 1;
+  if (p0.done && !p1.done) return 0;
+  if (p1.done && !p0.done) return 1;
+  if (p0.done && p1.done && p0.finishMs !== p1.finishMs) return p0.finishMs < p1.finishMs ? 0 : 1;
+  return -1;
+}
+function beeFinalize(r, now) {
+  if (r.finished) return;
+  var el = now - r.startTs;
+  for (var i = 0; i < 2; i++) {
+    var p = r.prog[i];
+    if (!p.done && !p.timedOut && el >= BEE_MS) { p.timedOut = true; p.finishMs = BEE_MS; }
+  }
+  if ((r.prog[0].done || r.prog[0].timedOut) && (r.prog[1].done || r.prog[1].timedOut)) {
+    r.finished = true;
+    r.result = { winner: beeResultOf(r), correct: [r.prog[0].correct, r.prog[1].correct], finishMs: [r.prog[0].finishMs, r.prog[1].finishMs], answered: [r.prog[0].answered, r.prog[1].answered] };
+  }
+}
+function beePublic(r, seat) {
+  beeFinalize(r, Date.now());
+  return {
+    roomId: r.id, raceNo: r.raceNo, seat: seat,
+    players: [r.players[0].name, r.players[1].name],
+    questions: r.questions.map(function (q) { return q.text; }),
+    mine: r.prog[seat], rival: r.prog[1 - seat],
+    finished: r.finished, result: r.result,
+    elapsedMs: Math.min(Math.max(0, Date.now() - r.startTs), BEE_MS)
+  };
+}
+function beeMatchPayload(r, seat) {
+  return {
+    status: "matched", roomId: r.id, seat: seat, raceNo: r.raceNo,
+    players: [r.players[0].name, r.players[1].name],
+    questions: r.questions.map(function (q) { return q.text; })
+  };
+}
+async function beeGetQueue(env) {
+  var res = await env.DB.prepare("SELECT value FROM meta WHERE key = ?").bind("bee_queue").all();
+  var v = res.results && res.results[0] ? String(res.results[0].value) : "[]";
+  try { var a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+async function beeSetQueue(env, q) {
+  await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("bee_queue", JSON.stringify(q.slice(-200))).run();
+}
+async function beeLoadRoom(env, id) {
+  var res = await env.DB.prepare("SELECT data FROM races WHERE id = ?").bind(id).all();
+  if (!res.results || !res.results[0]) return null;
+  try { return JSON.parse(res.results[0].data); } catch (e) { return null; }
+}
+async function beeSaveRoom(env, r) {
+  await env.DB.prepare("INSERT INTO races (id, data, updated) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated = excluded.updated").bind(r.id, JSON.stringify(r), Date.now()).run();
+}
+async function beeHandle(env, method, body) {
+  await ensureBeeTables(env);
+  var o = body && typeof body === "object" ? body : {};
+  var now = Date.now();
+  if (method === "join") {
+    var queue = await beeGetQueue(env);
+    queue = queue.filter(function (q) { return q.roomId || (now - q.ts < 90000); });
+    var name = String(o.name || "Player").replace(/[<>]/g, "").replace(/\\s+/g, " ").trim().slice(0, 24) || "Player";
+    var ticket = "t" + beeRand(1000000000).toString(36) + now.toString(36) + beeRand(1000000).toString(36);
+    var entry = { ticket: ticket, name: name, ts: now, roomId: null, seat: -1 };
+    var opp = null;
+    for (var i = 0; i < queue.length; i++) { if (!queue[i].roomId && queue[i].ticket !== ticket) { opp = queue[i]; break; } }
+    if (opp) {
+      var roomId = "r" + beeRand(1000000000).toString(36) + now.toString(36);
+      var room = { id: roomId, created: now, raceNo: 1, startTs: now, players: [{ name: opp.name, ticket: opp.ticket }, { name: name, ticket: ticket }], questions: beeGenQs(), prog: [beeNewProg(), beeNewProg()], wantRematch: [false, false], finished: false, result: null };
+      await beeSaveRoom(env, room);
+      opp.roomId = roomId; opp.seat = 0;
+      entry.roomId = roomId; entry.seat = 1;
+      queue.push(entry);
+      await beeSetQueue(env, queue);
+      var out = beeMatchPayload(room, 1);
+      out.ticket = ticket;
+      return out;
+    }
+    queue.push(entry);
+    await beeSetQueue(env, queue);
+    return { ticket: ticket, status: "waiting" };
+  }
+  if (method === "status") {
+    var q2 = await beeGetQueue(env);
+    for (var j = 0; j < q2.length; j++) {
+      if (q2[j].ticket === String(o.ticket || "")) {
+        if (!q2[j].roomId) return { status: "waiting" };
+        var rr = await beeLoadRoom(env, q2[j].roomId);
+        if (!rr) return { status: "expired" };
+        return beeMatchPayload(rr, q2[j].seat);
+      }
+    }
+    return { status: "expired" };
+  }
+  if (method === "leave") {
+    var q3 = await beeGetQueue(env);
+    q3 = q3.filter(function (q) { return q.ticket !== String(o.ticket || ""); });
+    await beeSetQueue(env, q3);
+    return { ok: true };
+  }
+  var room2 = await beeLoadRoom(env, String(o.roomId || ""));
+  var seat2 = o.seat === 0 || o.seat === 1 ? o.seat : -1;
+  if (!room2 || seat2 < 0) return { error: "no_room" };
+  if (method === "answer") {
+    beeFinalize(room2, now);
+    var p = room2.prog[seat2];
+    var q = room2.questions[o.qIndex] || null;
+    var ok = false, correct = false;
+    if (q && !p.done && !p.timedOut && o.qIndex === p.answered && now - room2.startTs < BEE_MS) {
+      ok = true;
+      correct = Math.floor(Number(o.value)) === q.answer;
+      p.answered++;
+      if (correct) p.correct++;
+      if (p.answered >= room2.questions.length) { p.done = true; p.finishMs = now - room2.startTs; }
+    }
+    var st = beePublic(room2, seat2);
+    await beeSaveRoom(env, room2);
+    st.ok = ok; st.correct = correct; st.correctAnswer = q ? q.answer : null;
+    return st;
+  }
+  if (method === "state") {
+    var st2 = beePublic(room2, seat2);
+    await beeSaveRoom(env, room2);
+    return st2;
+  }
+  if (method === "timeout") {
+    var p2 = room2.prog[seat2];
+    if (!p2.done && !p2.timedOut) { p2.timedOut = true; p2.finishMs = Math.min(Math.max(0, now - room2.startTs), BEE_MS); }
+    var st3 = beePublic(room2, seat2);
+    await beeSaveRoom(env, room2);
+    return st3;
+  }
+  if (method === "rematch") {
+    room2.wantRematch[seat2] = true;
+    if (room2.wantRematch[0] && room2.wantRematch[1]) {
+      room2.raceNo++;
+      room2.questions = beeGenQs();
+      room2.prog = [beeNewProg(), beeNewProg()];
+      room2.wantRematch = [false, false];
+      room2.finished = false;
+      room2.result = null;
+      room2.startTs = now;
+      room2.created = now;
+    }
+    var st4 = beePublic(room2, seat2);
+    await beeSaveRoom(env, room2);
+    return st4;
+  }
+  return { error: "bad_method" };
+}
+
 export default {
   async fetch(request, env) {
     var url = new URL(request.url);
@@ -291,6 +469,13 @@ export default {
         var snap = JSON.parse(text);
         await syncPlayers(env, snap);
         return jsonRes(computeRankings(await loadPlayers(env)));
+      }
+      if (path.indexOf("/bee/") === 0 && request.method === "POST") {
+        var btext = await request.text();
+        if (btext.length > 100000) return jsonRes({ error: "too large" }, 413);
+        var bbody = {};
+        try { bbody = JSON.parse(btext || "{}"); } catch (e) { bbody = {}; }
+        return jsonRes(await beeHandle(env, path.slice(5), bbody));
       }
       if (path === "/") {
         return jsonRes({ ok: true, service: "eAcads rankings" });

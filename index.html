@@ -1037,7 +1037,37 @@
     .numpad { grid-template-columns: repeat(3, 52px); gap: 6px; }
   }
   /* Readable white text on colored buttons (kept in sync with the generator stylesheet) */
-  .big-action-btn, .listen-btn, .pet-buy-btn, .btn-next, .btn-green, .sound-pill, .timer-chip, .subject-card, .op-card, .review-entry-count, .combo-badge { color: #fff !important; }
+
+  /* ---------- Quiz Bee (real-time race) ---------- */
+  .bee-entry { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: linear-gradient(135deg, #f59e0b, #f97316); border: none; border-radius: 18px; padding: 16px 20px; margin: 16px 0 4px; cursor: pointer; box-shadow: 0 8px 20px rgba(249,115,22,.35); }
+  .bee-entry-icon { font-size: 34px; line-height: 1; }
+  .bee-entry-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .bee-entry-text strong { font-size: 19px; }
+  .bee-entry-text small { font-size: 13px; opacity: .92; }
+  .bee-entry-go { background: rgba(255,255,255,.25); padding: 8px 14px; border-radius: 999px; font-weight: 800; flex: none; }
+  .bee-box { max-width: 500px; }
+  .bee-note { color: #475569; font-size: 14px; text-align: center; margin: 12px 0; }
+  .bee-spinner { width: 44px; height: 44px; margin: 18px auto 6px; border-radius: 50%; border: 5px solid #fde68a; border-top-color: #f59e0b; animation: bee-spin .9s linear infinite; }
+  @keyframes bee-spin { to { transform: rotate(360deg); } }
+  .bee-waiting { text-align: center; font-weight: 800; color: #92400e; margin: 6px 0 14px; }
+  .bee-top { display: flex; justify-content: space-between; font-weight: 800; color: #334155; margin: 6px 0; }
+  .bee-timerbar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  .bee-timerfill { height: 100%; background: #f59e0b; transform-origin: left; transform: scaleX(1); }
+  .bee-vs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .bee-vs-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #334155; }
+  .bee-vs-name { min-width: 84px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bee-vsbar { flex: 1; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bee-vfill { height: 100%; transform-origin: left; transform: scaleX(0); }
+  .bee-vfill.me { background: #2563eb; }
+  .bee-vfill.rival { background: #dc2626; }
+  .bee-vs-score { min-width: 56px; text-align: right; color: #475569; }
+  .bee-q { font-size: clamp(28px, 7vw, 40px); font-weight: 800; text-align: center; padding: 10px 0 4px; color: #1e293b; }
+  .bee-num-btn { height: 52px; border-radius: 14px; border: 2px solid #e2e8f0; background: #fff; font-size: 22px; font-weight: 800; color: #1e293b; cursor: pointer; }
+  .bee-num-btn:active { transform: scale(.94); background: #fef3c7; }
+  .bee-num-btn.util { font-size: 16px; color: #64748b; }
+  .bee-result-title { font-size: 32px; font-weight: 900; text-align: center; margin: 12px 0 4px; color: #1e293b; }
+  .bee-result-sub, .bee-final { text-align: center; color: #475569; font-weight: 700; margin: 4px 0; }
+  .big-action-btn, .listen-btn, .pet-buy-btn, .btn-next, .btn-green, .sound-pill, .timer-chip, .subject-card, .op-card, .review-entry-count, .bee-entry, .combo-badge { color: #fff !important; }
 </style>
 </head>
 <body>
@@ -1156,6 +1186,12 @@
         <div class="mini-sym" style="background:#0d9488">÷</div>
       </div>
     </div>
+
+    <button type="button" class="bee-entry" id="beeEntryBtn">
+      <span class="bee-entry-icon" aria-hidden="true">🐝</span>
+      <span class="bee-entry-text"><strong>Quiz Bee — Real-Time Race</strong><small>Race another player: same 10 questions, 60 seconds. Most correct answers wins!</small></span>
+      <span class="bee-entry-go">Race ➜</span>
+    </button>
 
     <div class="section-head">
       <div>
@@ -1636,6 +1672,68 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- ======= QUIZ BEE MODAL (real-time 2-player race) ======= -->
+<div id="beeModal" class="modal-overlay hidden">
+  <div class="modal-box bee-box" role="dialog" aria-modal="true" aria-labelledby="beeTitle">
+    <button type="button" class="modal-close" id="beeCloseBtn" aria-label="Close Quiz Bee">✕</button>
+    <div class="modal-head">
+      <div class="modal-badge" style="background:#f59e0b">🐝</div>
+      <div>
+        <h2 id="beeTitle">Quiz Bee</h2>
+        <p>Real-time race: 10 questions • 60 seconds • most correct wins!</p>
+      </div>
+    </div>
+    <div id="beeLobby">
+      <p class="bee-note" id="beePlayerLine"></p>
+      <div id="beeNameRow" class="hidden"><input id="beeNameInput" class="text-input" type="text" maxlength="24" placeholder="Your race name" aria-label="Your race name" autocomplete="off"></div>
+      <button type="button" class="big-action-btn" id="beeFindBtn" style="margin-top:14px"><span>🐝 Find an Opponent</span></button>
+      <p class="bee-note" id="beeLobbyMsg">Winner gets 20 Paw Coins 🐾. The server checks every answer — pure speed and accuracy!</p>
+    </div>
+    <div id="beeWait" class="hidden">
+      <div class="bee-spinner" aria-hidden="true"></div>
+      <p class="bee-waiting" id="beeWaitText">Waiting for an opponent…</p>
+      <div class="modal-actions"><button type="button" class="btn-back" id="beeCancelBtn">Cancel</button></div>
+    </div>
+    <div id="beeRace" class="hidden">
+      <div class="bee-top"><span id="beeClock">1:00</span><span id="beeProgressTxt"></span></div>
+      <div class="bee-timerbar"><div class="bee-timerfill" id="beeTimerFill"></div></div>
+      <div class="bee-vs">
+        <div class="bee-vs-row"><span class="bee-vs-name" id="beeMyName">You</span><div class="bee-vsbar"><div class="bee-vfill me" id="beeMyFill"></div></div><span class="bee-vs-score" id="beeMyScore">0/10</span></div>
+        <div class="bee-vs-row"><span class="bee-vs-name" id="beeRivalName">Rival</span><div class="bee-vsbar"><div class="bee-vfill rival" id="beeRivalFill"></div></div><span class="bee-vs-score" id="beeRivalScore">0/10</span></div>
+      </div>
+      <div class="bee-q" id="beeQuestion">—</div>
+      <div id="beeAnswerDisplay" class="answer-input answer-placeholder" role="textbox" aria-label="Your answer" aria-readonly="true">Your answer</div>
+      <div class="numpad" id="beeNumpad">
+        <button type="button" class="bee-num-btn" data-key="1">1</button>
+        <button type="button" class="bee-num-btn" data-key="2">2</button>
+        <button type="button" class="bee-num-btn" data-key="3">3</button>
+        <button type="button" class="bee-num-btn" data-key="4">4</button>
+        <button type="button" class="bee-num-btn" data-key="5">5</button>
+        <button type="button" class="bee-num-btn" data-key="6">6</button>
+        <button type="button" class="bee-num-btn" data-key="7">7</button>
+        <button type="button" class="bee-num-btn" data-key="8">8</button>
+        <button type="button" class="bee-num-btn" data-key="9">9</button>
+        <button type="button" class="bee-num-btn util" data-key="clear">Clear</button>
+        <button type="button" class="bee-num-btn" data-key="0">0</button>
+        <button type="button" class="bee-num-btn util" data-key="back">⌫</button>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn-green" id="beeSubmitBtn" disabled>Submit Answer</button></div>
+      <p class="bee-note" id="beeRaceMsg"></p>
+    </div>
+    <div id="beeResult" class="hidden">
+      <div class="bee-result-title" id="beeResultTitle">🏆 You win!</div>
+      <div class="bee-result-sub" id="beeResultSub"></div>
+      <div class="bee-final" id="beeFinalLine"></div>
+      <p class="bee-note" id="beeResultMsgTop"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-back" id="beeLeaveBtn">Back</button>
+        <button type="button" class="btn-next" id="beeRematchBtn">↻ Rematch</button>
+      </div>
+      <p class="bee-note" id="beeResultMsg"></p>
+    </div>
   </div>
 </div>
 
@@ -6565,6 +6663,258 @@
   document.getElementById("reviewCloseBtn").addEventListener("click", function () { soundClick(); closeReview(); });
   reviewModalEl.addEventListener("click", function (e) { if (e.target === reviewModalEl) closeReview(); });
   refreshReviewEntry();
+
+
+  // ---------- Quiz Bee: real-time 2-player race (10 questions, 60 seconds) ----------
+  // Transport: Perchance server socket RPC when available (editor/production page),
+  // otherwise the Cloudflare Worker /bee/* endpoints (Vercel standalone copy).
+  // The server generates the questions and validates every answer, so both
+  // players race on identical questions with authoritative scoring.
+  var BEE_TIME_MS = 60000;
+  var beeCur = null; // {ticket, roomId, seat, players:[a,b], questions:[texts], raceNo}
+  var beePollTimer = null, beeClockTimer = null;
+  var beeRaceStartTs = 0, beeInput = "", beeSubmitting = false, beeTimedOutSent = false, beeRewardedKey = "", beeWaitingRematch = false;
+  function beeCall(method, payload) {
+    if (ranksSocket && ranksSocket.rpc) {
+      return Promise.resolve(ranksSocket.opened).then(function () {
+        return ranksSocket.rpc["bee_" + method](JSON.stringify(payload));
+      }).then(function (r) { return JSON.parse(r); }).catch(function () {
+        return fetch(RANKINGS_API_URL + "/bee/" + method, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
+      });
+    }
+    return fetch(RANKINGS_API_URL + "/bee/" + method, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
+  }
+  function beeEl(id) { return document.getElementById(id); }
+  function beeShow(screen) {
+    ["beeLobby", "beeWait", "beeRace", "beeResult"].forEach(function (id) { beeEl(id).classList.toggle("hidden", id !== screen); });
+  }
+  function beeStopTimers() {
+    if (beePollTimer) { clearInterval(beePollTimer); beePollTimer = null; }
+    if (beeClockTimer) { clearInterval(beeClockTimer); beeClockTimer = null; }
+  }
+  function beeOpen() {
+    connectOnlineRanks();
+    beeModal.classList.remove("hidden");
+    beeShow("beeLobby");
+    var nm = savedName().trim();
+    if (nm) {
+      beeEl("beeNameRow").classList.add("hidden");
+      beeEl("beePlayerLine").textContent = "Racing as " + nm + " — tap Find an Opponent and we'll match you right away!";
+    } else {
+      beeEl("beeNameRow").classList.remove("hidden");
+      beeEl("beePlayerLine").textContent = "You have no saved name yet — pick a race name:";
+    }
+    beeEl("beeLobbyMsg").textContent = "Winner gets 20 Paw Coins 🐾. The server checks every answer — pure speed and accuracy!";
+  }
+  function beeClose() {
+    beeStopTimers();
+    if (beeCur) {
+      if (beeCur.roomId && !beeCur.raceOver) {
+        beeCall("timeout", { roomId: beeCur.roomId, seat: beeCur.seat }).catch(function () {});
+      } else if (beeCur.ticket && !beeCur.roomId) {
+        beeCall("leave", { ticket: beeCur.ticket }).catch(function () {});
+      }
+    }
+    beeCur = null;
+    beeModal.classList.add("hidden");
+  }
+  function beeFind() {
+    var nm = savedName().trim() || beeEl("beeNameInput").value.trim() || "Guest";
+    beeEl("beeFindBtn").disabled = true;
+    beeShow("beeWait");
+    beeEl("beeWaitText").textContent = "Waiting for an opponent…";
+    beeCall("join", { name: nm }).then(function (m) {
+      beeEl("beeFindBtn").disabled = false;
+      if (!m || m.error || !m.ticket) { beeShow("beeLobby"); beeEl("beeLobbyMsg").textContent = "Could not connect. Check your internet and try again."; return; }
+      beeCur = { ticket: m.ticket, roomId: null, seat: -1, raceOver: false };
+      if (m.status === "matched") { beeStartRace(m); return; }
+      beeStartWaitPoll();
+    }).catch(function () {
+      beeEl("beeFindBtn").disabled = false;
+      beeShow("beeLobby");
+      beeEl("beeLobbyMsg").textContent = "Could not connect. Check your internet and try again.";
+    });
+  }
+  function beeStartWaitPoll() {
+    if (beePollTimer) clearInterval(beePollTimer);
+    beePollTimer = setInterval(function () {
+      if (!beeCur || beeCur.roomId) return;
+      beeCall("status", { ticket: beeCur.ticket }).then(function (m) {
+        if (m && m.status === "matched") beeStartRace(m);
+        else if (m && m.status === "expired") {
+          beeStopTimers();
+          beeShow("beeLobby");
+          beeEl("beeLobbyMsg").textContent = "Matchmaking timed out — tap Find an Opponent to try again.";
+        }
+      }).catch(function () {});
+    }, 900);
+  }
+  function beeStartRace(m) {
+    beeStopTimers();
+    beeCur = {
+      ticket: beeCur ? beeCur.ticket : m.ticket,
+      roomId: m.roomId, seat: m.seat,
+      players: m.players, questions: m.questions,
+      raceNo: m.raceNo || 1, raceOver: false
+    };
+    beeInput = "";
+    beeSubmitting = false;
+    beeTimedOutSent = false;
+    beeWaitingRematch = false;
+    beeRaceStartTs = Date.now();
+    beeEl("beeMyName").textContent = m.players[m.seat] + " (You)";
+    beeEl("beeRivalName").textContent = m.players[1 - m.seat];
+    beeEl("beeRaceMsg").textContent = "Race! Answer all 10 as fast as you can — most correct when time ends wins.";
+    beeShow("beeRace");
+    beeRenderQuestion(0);
+    beeUpdateBars({ answered: 0, correct: 0 }, { answered: 0, correct: 0 });
+    beeClockTimer = setInterval(beeTickClock, 150);
+    beeTickClock();
+    beePollTimer = setInterval(beePollState, 700);
+  }
+  function beeTickClock() {
+    if (!beeCur || beeCur.raceOver) return;
+    var remain = BEE_TIME_MS - (Date.now() - beeRaceStartTs);
+    if (remain < 0) remain = 0;
+    var secs = Math.ceil(remain / 1000);
+    beeEl("beeClock").textContent = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
+    beeEl("beeTimerFill").style.transform = "scaleX(" + (remain / BEE_TIME_MS) + ")";
+    if (remain <= 0 && !beeTimedOutSent) {
+      beeTimedOutSent = true;
+      beeEl("beeRaceMsg").textContent = "Time's up! Waiting for your rival…";
+      beeCall("timeout", { roomId: beeCur.roomId, seat: beeCur.seat }).then(function (st) { beeApplyState(st); }).catch(function () {});
+    }
+  }
+  function beeCurrentIdx() {
+    if (!beeCur || !beeCur.mine) return 0;
+    return beeCur.mine.answered;
+  }
+  function beeRenderQuestion(i) {
+    var q = beeCur.questions[i];
+    beeEl("beeQuestion").textContent = q !== undefined ? q : "—";
+    beeEl("beeProgressTxt").textContent = "Question " + (i + 1) + " of " + beeCur.questions.length;
+    beeSetInput("");
+  }
+  function beeSetInput(v) {
+    beeInput = v;
+    var d = beeEl("beeAnswerDisplay");
+    d.textContent = v === "" ? "Your answer" : v;
+    d.classList.toggle("answer-placeholder", v === "");
+    beeEl("beeSubmitBtn").disabled = v === "" || beeSubmitting || !beeCur || beeCur.raceOver;
+  }
+  function beeUpdateBars(mine, rival) {
+    var total = beeCur && beeCur.questions ? beeCur.questions.length : 10;
+    beeEl("beeMyFill").style.transform = "scaleX(" + ((mine ? mine.answered : 0) / total) + ")";
+    beeEl("beeRivalFill").style.transform = "scaleX(" + ((rival ? rival.answered : 0) / total) + ")";
+    beeEl("beeMyScore").textContent = (mine ? mine.correct : 0) + "/" + total;
+    beeEl("beeRivalScore").textContent = (rival ? rival.correct : 0) + "/" + total;
+  }
+  function beeApplyState(st) {
+    if (!beeCur || !st || st.error) return;
+    if (st.raceNo && beeCur.raceNo && st.raceNo > beeCur.raceNo) { beeStartRace(st); return; }
+    beeCur.mine = st.mine; beeCur.rival = st.rival;
+    beeUpdateBars(st.mine, st.rival);
+    if (st.finished) beeShowResult(st);
+  }
+  function beePollState() {
+    if (!beeCur || !beeCur.roomId) return;
+    beeCall("state", { roomId: beeCur.roomId, seat: beeCur.seat }).then(function (st) { beeApplyState(st); }).catch(function () {});
+  }
+  function beeSubmit() {
+    if (!beeCur || beeSubmitting || beeCur.raceOver || beeInput === "") return;
+    var idx = beeCurrentIdx();
+    var val = parseInt(beeInput, 10);
+    beeSubmitting = true;
+    beeEl("beeSubmitBtn").disabled = true;
+    beeCall("answer", { roomId: beeCur.roomId, seat: beeCur.seat, qIndex: idx, value: val }).then(function (resp) {
+      beeSubmitting = false;
+      if (!resp || resp.error) { beeEl("beeRaceMsg").textContent = "Connection hiccup — check your answer and submit again."; beeSetInput(beeInput); return; }
+      beeCur.mine = resp.mine; beeCur.rival = resp.rival;
+      beeUpdateBars(resp.mine, resp.rival);
+      if (resp.finished) { beeShowResult(resp); return; }
+      if (resp.correct) { beeEl("beeRaceMsg").textContent = "✅ Correct! Next one — go, go, go!"; soundWin(); }
+      else beeEl("beeRaceMsg").textContent = "❌ The answer was " + resp.correctAnswer + ". Next!";
+      var ni = resp.mine.answered;
+      if (resp.mine.done) {
+        beeEl("beeRaceMsg").textContent = "You finished all 10! Waiting for your rival…";
+        beeSetInput("");
+        beeEl("beeQuestion").textContent = "🏁 Done!";
+      } else {
+        beeRenderQuestion(ni);
+      }
+    }).catch(function () {
+      beeSubmitting = false;
+      beeEl("beeRaceMsg").textContent = "Connection hiccup — tap Submit again.";
+      beeSetInput(beeInput);
+    });
+  }
+  function beeFmtMs(ms) {
+    if (ms === null || ms === undefined) return "time's up";
+    var s = ms / 1000;
+    return (Math.round(s * 10) / 10) + "s";
+  }
+  function beeShowResult(st) {
+    if (!beeCur || beeCur.raceOver) return;
+    beeCur.raceOver = true;
+    beeStopTimers();
+    var res = st.result || {};
+    var win = res.winner;
+    var mySeat = beeCur.seat;
+    var title = win === -1 ? "🤝 It's a draw!" : win === mySeat ? "🏆 You win!" : "🐝 Rival wins";
+    beeEl("beeResultTitle").textContent = title;
+    var corr = res.correct || [st.mine.correct, st.rival.correct];
+    beeEl("beeResultSub").textContent = "You: " + corr[mySeat] + " correct • " + beeCur.players[1 - mySeat] + ": " + corr[1 - mySeat] + " correct";
+    var fm = res.finishMs || [null, null];
+    var an = res.answered || [st.mine.answered, st.rival.answered];
+    beeEl("beeFinalLine").textContent = "You answered " + an[mySeat] + "/10 in " + beeFmtMs(fm[mySeat]) + " • Rival: " + an[1 - mySeat] + "/10 in " + beeFmtMs(fm[1 - mySeat]);
+    var key = beeCur.roomId + ":" + beeCur.raceNo;
+    if (win === mySeat && beeRewardedKey !== key) {
+      beeRewardedKey = key;
+      addPetCoins(20);
+      beeEl("beeResultMsgTop").textContent = "🐾 +20 Paw Coins for winning!";
+      soundWin();
+      launchConfetti();
+    } else {
+      beeEl("beeResultMsgTop").textContent = win === -1 ? "So close! Rematch to settle it?" : "Good race! Tap Rematch for another round.";
+    }
+    beeEl("beeResultMsg").textContent = "";
+    beeEl("beeRematchBtn").disabled = false;
+    beeShow("beeResult");
+  }
+  function beeRematch() {
+    if (!beeCur || !beeCur.roomId) return;
+    beeEl("beeRematchBtn").disabled = true;
+    beeWaitingRematch = true;
+    beeEl("beeResultMsg").textContent = "Waiting for your rival to accept the rematch…";
+    beeCall("rematch", { roomId: beeCur.roomId, seat: beeCur.seat }).then(function (st) {
+      if (st && st.raceNo && st.raceNo > beeCur.raceNo) { beeStartRace(st); return; }
+      beePollTimer = setInterval(beePollState, 700);
+    }).catch(function () { beePollTimer = setInterval(beePollState, 700); });
+  }
+  var beeModal = beeEl("beeModal");
+  beeEl("beeEntryBtn").addEventListener("click", function () { soundClick(); beeOpen(); });
+  beeEl("beeFindBtn").addEventListener("click", function () { soundClick(); beeFind(); });
+  beeEl("beeCancelBtn").addEventListener("click", function () { soundClick(); if (beeCur && beeCur.ticket && !beeCur.roomId) beeCall("leave", { ticket: beeCur.ticket }).catch(function () {}); beeCur = null; beeStopTimers(); beeShow("beeLobby"); });
+  beeEl("beeCloseBtn").addEventListener("click", function () { soundClick(); beeClose(); });
+  beeEl("beeLeaveBtn").addEventListener("click", function () { soundClick(); beeClose(); });
+  beeEl("beeRematchBtn").addEventListener("click", function () { soundClick(); beeRematch(); });
+  beeEl("beeSubmitBtn").addEventListener("click", function () { soundClick(); beeSubmit(); });
+  beeModal.addEventListener("click", function (e) { if (e.target === beeModal) beeClose(); });
+  document.querySelectorAll(".bee-num-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!beeCur || beeCur.raceOver) return;
+      var k = b.getAttribute("data-key");
+      if (k === "back") beeSetInput(beeInput.slice(0, -1));
+      else if (k === "clear") beeSetInput("");
+      else if (beeInput.length < 5) beeSetInput(beeInput + k);
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (beeModal.classList.contains("hidden") || beeEl("beeRace").classList.contains("hidden") || !beeCur || beeCur.raceOver) return;
+    if (/^[0-9]$/.test(e.key) && beeInput.length < 5) beeSetInput(beeInput + e.key);
+    else if (e.key === "Backspace") beeSetInput(beeInput.slice(0, -1));
+    else if (e.key === "Enter") beeSubmit();
+  });
 
   checkSeasonRollover();
   startSeasonCountdown();
