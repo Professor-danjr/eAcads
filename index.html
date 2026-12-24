@@ -3927,6 +3927,11 @@
     if (st && st.rank) q += "&rank=" + Math.max(0, parseInt(st.rank, 10) || 0);
     return "https://eacads.vercel.app/s" + q;
   }
+  // Short personal link printed on the card image; the middleware resolves
+  // the player's current standings from the name alone.
+  function scoreCardUrl(st) {
+    return "https://eacads.vercel.app/s?name=" + encodeURIComponent(String((st && st.name) || "Player").slice(0, 24));
+  }
   function buildShareCard(st) {
     var W = 1200, H = 630;
     var c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -3975,8 +3980,10 @@
     x.fillText("⭐ " + (st.stars || 0) + "    Overall " + overallTxt + "    " + (st.sessions || 0) + (st.sessions === 1 ? " game" : " games") + " played", 112, 472);
     x.fillStyle = "rgba(255,255,255,0.92)"; x.font = "600 26px Arial, Helvetica, sans-serif";
     x.fillText("Math • English • History — free practice for Filipino learners", 70, 566);
-    x.fillStyle = "rgba(255,255,255,0.75)"; x.font = "600 24px Arial, Helvetica, sans-serif";
-    x.fillText("Play free at " + sharePlayUrl(), 70, 602);
+    x.fillStyle = "rgba(255,255,255,0.75)";
+    var cardLink = "Play free: " + scoreCardUrl(st);
+    fitCanvasFont(x, cardLink, 1060, 27, "600");
+    x.fillText(cardLink, 70, 602);
     return c;
   }
   var fitResizeT = null;
