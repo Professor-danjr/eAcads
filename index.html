@@ -2720,6 +2720,19 @@
   function pointsBoostUntil() { try { var v = parseInt(localStorage.getItem(STREAK_BOOST_KEY) || "0", 10); return isNaN(v) ? 0 : v; } catch (e) { return 0; } }
   function pointsBoostActive() { return pointsBoostUntil() > Date.now(); }
   function pointsBoostFactor() { return pointsBoostActive() ? 2 : 1; }
+  var STREAK_REWARD_KEY = "mathmaster_streak_reward";
+  // Grants today's check-in reward once per day (guarded by the reward-day
+  // key). Returns the reward, or null if today was already claimed.
+  function grantDailyReward() {
+    var today = streakDayStr(new Date());
+    var done = ""; try { done = localStorage.getItem(STREAK_REWARD_KEY) || ""; } catch (e) {}
+    if (done === today) return null;
+    var reward = streakRewardFor(new Date());
+    if (reward.boost) { try { localStorage.setItem(STREAK_BOOST_KEY, String(Date.now() + 86400000)); } catch (e) {} }
+    if (reward.coins > 0) addPetCoins(reward.coins);
+    try { localStorage.setItem(STREAK_REWARD_KEY, today); } catch (e) {}
+    return reward;
+  }
   function renderStreak() {
     // Daily check-in pop-up: appears once per day (first open after
     // midnight) until the player taps Check In. Non-cancellable by design.
@@ -2728,14 +2741,20 @@
       if (!modal) return;
       var today = streakDayStr(new Date());
       var s = loadStreak();
-      if (s.lastDay === today) { try { localStorage.setItem(STREAK_POPUP_KEY, today); } catch (e) {} modal.classList.add("hidden"); return; }
-      if (localStorage.getItem(STREAK_POPUP_KEY) === today) { modal.classList.add("hidden"); return; }
+      // The pop-up shows until today's reward has been claimed — even if the
+      // streak already counted today via a quiz/lesson (e.g. played before
+      // the rewards update existed). Claiming via Check In or first activity.
+      var rewardDay = ""; try { rewardDay = localStorage.getItem(STREAK_REWARD_KEY) || ""; } catch (e) {}
+      if (rewardDay === today) { try { localStorage.setItem(STREAK_POPUP_KEY, today); } catch (e) {} modal.classList.add("hidden"); return; }
       var yesterday = streakDayStr(new Date(Date.now() - 86400000));
       var titleEl = document.getElementById("streakModalTitle");
       var textEl = document.getElementById("streakModalText");
       if (!s.streak) {
         titleEl.textContent = "Start Your Streak!";
         textEl.textContent = "Tap Check In to start your daily streak. Come back every day to keep it going!";
+      } else if (s.lastDay === today) {
+        titleEl.textContent = "🔥 " + s.streak + "-Day Streak!";
+        textEl.textContent = "You already kept your streak going today — tap Check In to claim your reward!";
       } else if (s.lastDay === yesterday) {
         titleEl.textContent = "🔥 " + s.streak + "-Day Streak!";
         textEl.textContent = "Check in today to keep your streak going!";
@@ -2772,19 +2791,23 @@
   function touchStreak() {
     var s = loadStreak();
     var today = streakDayStr(new Date());
-    if (s.lastDay === today) return s;
+    if (s.lastDay === today) {
+      // Streak already counted today — make sure today's reward was claimed
+      // (covers activity finished before the rewards update existed).
+      var claimed = grantDailyReward();
+      if (claimed && claimed.boost) showCoinToast("⭐ Sunday jackpot! 🐾 +100 Paw Coins — Points ×2 for 24 hours!");
+      return s;
+    }
     var yesterday = streakDayStr(new Date(Date.now() - 86400000));
     s.streak = s.lastDay === yesterday ? (s.streak || 0) + 1 : 1;
     s.lastDay = today;
     if (s.streak > (s.best || 0)) s.best = s.streak;
     saveStreak(s);
     // Daily check-in reward (once per day, when the streak actually moves):
-    var reward = streakRewardFor(new Date());
-    if (reward.boost) { try { localStorage.setItem(STREAK_BOOST_KEY, String(Date.now() + 86400000)); } catch (e) {} }
-    if (reward.coins > 0) addPetCoins(reward.coins);
+    var reward = grantDailyReward();
     renderStreak();
-    if (reward.boost) showCoinToast("⭐ Sunday jackpot! 🐾 +100 Paw Coins — Points ×2 for 24 hours!");
-    else if (s.streak >= 2) showCoinToast("🔥 " + s.streak + "-day streak! 🐾 +" + reward.coins + " Paw Coins!");
+    if (reward && reward.boost) showCoinToast("⭐ Sunday jackpot! 🐾 +100 Paw Coins — Points ×2 for 24 hours!");
+    else if (s.streak >= 2 && reward) showCoinToast("🔥 " + s.streak + "-day streak! 🐾 +" + reward.coins + " Paw Coins!");
     return s;
   }
   (function initStreakPopup() {
