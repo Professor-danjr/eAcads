@@ -3920,14 +3920,13 @@
     return "https://eacads.vercel.app";
   }
   function scoreShareUrl(st) {
-    // Name-only link: the middleware resolves the player's CURRENT
-    // standings (and score-card og:image) from the name alone.
-    return "https://eacads.vercel.app/s?name=" + encodeURIComponent(String((st && st.name) || "Player").slice(0, 24));
+    // Plain root link — the preview is the generic site OG; the share
+    // text above it carries the player's current score.
+    return sharePlayUrl();
   }
-  // Short personal link printed on the card image; the middleware resolves
-  // the player's current standings from the name alone.
+  // Root link printed on the card image.
   function scoreCardUrl(st) {
-    return "https://eacads.vercel.app/s?name=" + encodeURIComponent(String((st && st.name) || "Player").slice(0, 24));
+    return sharePlayUrl();
   }
   function buildShareCard(st) {
     var W = 1200, H = 630;
