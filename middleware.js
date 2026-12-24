@@ -122,6 +122,10 @@ export default async function middleware(req) {
         .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="' + esc(meta.desc) + '">')
         .replace(/<meta property="og:image"[^>]*>/, '<meta property="og:image" content="' + imgUrl + '">')
         .replace(/<meta property="og:image:alt"[^>]*>/, '<meta property="og:image:alt" content="' + esc(meta.title) + '">')
+        // Point canonical + og:url at THIS /s URL — otherwise Facebook
+        // follows the root canonical and scrapes the generic homepage tags.
+        .replace(/<meta property="og:url"[^>]*>/, '<meta property="og:url" content="' + esc(url.href) + '">')
+        .replace(/<link rel="canonical"[^>]*>/, '<link rel="canonical" href="' + esc(url.href) + '">')
         .replace(/<title>[^<]*<\/title>/, "<title>" + esc(meta.title) + "</title>")
         .replace(/<meta name="twitter:title"[^>]*>/, '<meta name="twitter:title" content="' + esc(meta.title) + '">')
         .replace(/<meta name="twitter:description"[^>]*>/, '<meta name="twitter:description" content="' + esc(meta.desc) + '">')
