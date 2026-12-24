@@ -3987,28 +3987,41 @@
     var st = shareStatsData;
     var playTxt = scoreShareUrl(st);
     var shareText = "I scored " + st.score + " points on eAcads! ⭐ " + st.stars + " stars — can you beat me? Play free: " + playTxt;
-    function downloadCard() {
-      var card = buildShareCard(st);
+    function doneMsg() { showCoinToast("📤 Score card ready — share it anywhere!"); }
+    function downloadCard(cv) {
       var a = document.createElement("a");
-      a.href = card.toDataURL("image/png");
+      a.href = cv.toDataURL("image/png");
       a.download = "eacads-my-score.png";
       document.body.appendChild(a); a.click(); a.remove();
-      showCoinToast("📤 Score card saved — share it anywhere!");
+      doneMsg();
     }
     function copyLink() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(playTxt).then(function () {
           showCoinToast("🔗 Score link copied — paste it anywhere to share!");
-        }, downloadCard);
-      } else downloadCard();
+        }, function () { downloadCard(buildShareCard(st)); });
+      } else downloadCard(buildShareCard(st));
     }
-    if (navigator.share) {
-      navigator.share({ title: "My eAcads score", text: shareText, url: playTxt }).then(function () {
-        showCoinToast("🔗 Score link ready — share it anywhere!");
-      }, function (err) { if (!(err && err.name === "AbortError")) copyLink(); });
-      return;
+    function shareLink() {
+      if (navigator.share) {
+        navigator.share({ title: "My eAcads score", text: shareText, url: playTxt }).then(doneMsg, function (err) { if (!(err && err.name === "AbortError")) copyLink(); });
+        return;
+      }
+      copyLink();
     }
-    copyLink();
+    var card = buildShareCard(st);
+    if (card.toBlob) {
+      card.toBlob(function (blob) {
+        if (!blob) { shareLink(); return; }
+        var file = null;
+        try { file = new File([blob], "eacads-my-score.png", { type: "image/png" }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "My eAcads score", text: shareText }).then(doneMsg, function (err) { if (!(err && err.name === "AbortError")) shareLink(); });
+          return;
+        }
+        shareLink();
+      }, "image/png");
+    } else downloadCard(card);
   });
 
   // Podium photo upload — tap YOUR podium avatar box (+ button) to add/change your own photo.
