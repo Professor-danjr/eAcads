@@ -220,6 +220,8 @@
   .pet-info { flex: 1; min-width: 0; }
   .pet-name { font-size: 19px; font-weight: 900; }
   .pet-mood { color: #64748b; font-weight: 700; font-size: 13.5px; margin: 2px 0 10px; }
+  .pet-boost { display: inline-block; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; font-weight: 900; font-size: 12.5px; border-radius: 999px; padding: 3px 10px; margin-top: 8px; }
+  .pet-boost-hint { font-size: 12px; font-weight: 800; color: #94a3b8; margin-top: 8px; }
   .pet-meter { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12.5px; font-weight: 800; color: #475569; }
   .pet-meter .pm-lab { width: 114px; flex: none; white-space: nowrap; }
   .pet-meter .pm-track { flex: 1; height: 10px; border-radius: 999px; background: #e2e8f0; overflow: hidden; display: block; }
@@ -1166,7 +1168,7 @@
       </div>
       <div class="pet-shop-title"><button type="button" class="pet-shop-toggle" id="petShopToggle" aria-expanded="false" aria-controls="petShop"><span>Kitten Shop 🛍️</span><span class="pet-shop-chev" aria-hidden="true">▾</span></button></div>
       <div class="pet-shop" id="petShop" hidden></div>
-      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and 1 🐾 for every correct answer in English lessons, Short Stories, History lessons, and Science lessons (retakes earn a little less). Save your coins to feed, bathe, and dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛</p>
+      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and 1 🐾 for every correct answer in English lessons, Short Stories, History lessons, and Science lessons (retakes earn a little less). Save your coins to feed, bathe, and dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛 Keep all of Mochi's bars at 80% or higher and your Leaderboard points get a ⭐ Points ×2 bonus!</p>
     </div>
 
   </div>
@@ -2727,6 +2729,7 @@
     // get no bonus), a Mixed Challenge bonus (×1.5 — the biggest points in
     // the game), Combo Fever weights, and the Sunday x2 boost if active.
     var score = 0;
+    var boostFactorF = 1;
     if (session.timeLimitSec > 0) {
       var countFactor = Math.min(2, 1 + Math.max(0, total - 10) * 0.01);
       var timeFactor = 1;
@@ -2737,8 +2740,10 @@
         else if (paceRatio < 1) timeFactor = 2 - paceRatio;
       }
       score = Math.round(comboWeighted * (POINTS_PER_CORRECT[session.level] || 10) * countFactor * timeFactor * (session.op === "mixed" ? MIXED_BONUS : 1));
-      // Sunday jackpot: Points x2 while the 24-hour boost is active.
-      score = Math.round(score * pointsBoostFactor());
+      // Sunday jackpot x2 while active, and the happy-kitten x2 while every
+      // Mochi bar is at 80% or higher (they stack, up to x4 in total).
+      boostFactorF = totalPointsBoostFactor();
+      score = Math.round(score * boostFactorF);
     }
 
     var record = {
@@ -2760,7 +2765,7 @@
     // (session is already null after closeQuiz — use the saved record.)
     var pawEarnedMath = record.timeLimitSec > 0 ? Math.floor(record.correct / 2) : 0;
     if (pawEarnedMath > 0) addPetCoins(pawEarnedMath);
-    if (record.score > 0 && pointsBoostActive()) showCoinToast("⭐ Points ×2 applied: +" + record.score + " pts!");
+    if (record.score > 0 && boostFactorF > 1) showCoinToast("⭐ Points ×" + boostFactorF + " applied: +" + record.score + " pts!");
     if ((record.bestCombo || 0) >= 4) showCoinToast("🔥 Combo Fever! Best streak: " + record.bestCombo + " in a row — points multiplied!");
     touchStreak();
     showRanks();
@@ -3120,6 +3125,19 @@
     all[petKeyFor()] = pet;
     savePetAll(all);
   }
+  // Happy-kitten bonus (v150): while every bar is at 80% or above, earned
+  // Leaderboard points are doubled. Decay is fullness -0.5/min and dirt/
+  // happiness 0.25/min, so even a perfect 100/100/100 kitten falls below
+  // the 80% line in about 40 minutes (fullness binds first) — a reward for
+  // an active care session, not a permanent buff. x2 rather than x3: x3
+  // would triple points whenever the state is maintained and stack to x6
+  // with the Sunday jackpot. Rounded values are used so the check matches
+  // the percentages shown on the bars.
+  function kittenBoostActiveFor(pet) {
+    return Math.round(pet.fullness) >= 80 && Math.round(100 - pet.dirt) >= 80 && Math.round(pet.happiness) >= 80;
+  }
+  function kittenBoostFactor() { return kittenBoostActiveFor(loadPet()) ? 2 : 1; }
+  function totalPointsBoostFactor() { return pointsBoostFactor() * kittenBoostFactor(); }
   function petMood(pet) {
     if (pet.dirt >= 60) return { id: "dirty", label: "Needs a bath 🛁" };
     if (pet.fullness < 30) return { id: "hungry", label: "Hungry — feed me please 🥣" };
@@ -3227,6 +3245,7 @@
     if (!body) return;
     var pet = loadPet();
     var mood = petMood(pet);
+    var kittenBoost = kittenBoostActiveFor(pet);
     var coinsEl = document.getElementById("petCoins");
     if (coinsEl) coinsEl.textContent = "🐾 " + pet.coins;
     body.innerHTML = '<div class="pet-svgwrap" id="petSvgWrap" role="button" tabindex="0" title="Tap to pet ' + pet.name + '" aria-label="Pet ' + pet.name + '">' + petSvg(pet, mood.id) + '</div>' +
@@ -3235,6 +3254,7 @@
       petMeter("Fullness", "🥣", Math.round(pet.fullness), "#f59e0b") +
       petMeter("Cleanliness", "🛁", Math.round(100 - pet.dirt), "#38bdf8") +
       petMeter("Happiness", "💛", Math.round(pet.happiness), "#f472b6") +
+      (kittenBoost ? '<div class="pet-boost">⭐ Points ×2 — Mochi is happy!</div>' : '<div class="pet-boost-hint">Keep every bar at 80%+ for ⭐ Points ×2!</div>') +
       '<div class="pet-msg" aria-live="polite">' + petMsgText + '</div></div>';
     renderPetShop(pet);
     savePet(pet);
@@ -6359,29 +6379,30 @@
     var isHistory = !!lesCur.isHistory;
     var isScience = !!lesCur.isScience;
     var prog, prev, credit;
+    var boostFactorP = totalPointsBoostFactor();
     if (isStory) {
       prog = loadStoryProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
       credit = englishAttemptCredit(prev, pct);
-      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * pointsBoostFactor(), sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * boostFactorP, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveStoryProgress(prog);
     } else if (isHistory) {
       prog = loadHistProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
       credit = englishAttemptCredit(prev, pct);
-      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * pointsBoostFactor(), sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * boostFactorP, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveHistProgress(prog);
     } else if (isScience) {
       prog = loadSciProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
       credit = englishAttemptCredit(prev, pct);
-      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * pointsBoostFactor(), sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * boostFactorP, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveSciProgress(prog);
     } else {
       prog = loadEngProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
       credit = englishAttemptCredit(prev, pct);
-      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * pointsBoostFactor(), sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * boostFactorP, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveEngProgress(prog);
     }
     queueOnlineSync();
@@ -6391,7 +6412,7 @@
     if (pawEarnedEng > 0) addPetCoins(pawEarnedEng);
     touchStreak();
     var newBestEng = (prog[lesCur.id] || {}).best || 0;
-    var ptsEarnedEng = credit.credited * pointsBoostFactor();
+    var ptsEarnedEng = credit.credited * boostFactorP;
     var starsEarnedEng = lessonStarsFor(credit.credited);
     var msg = pct >= 90 ? (isStory ? "Excellent! You understood the story well. 🎉" : "Excellent! You mastered this lesson. 🎉") : pct >= 70 ? (isStory ? "Great job! You followed the story nicely." : "Great job! You understand the lesson well.") : pct >= 50 ? (isStory ? "Good try! Read the story again, then retake the questionnaire." : "Good try! Review the examples again, then retake the Quick Check.") : (isStory ? "Keep practicing. Read the story once more and try again. You can do it!" : "Keep practicing. Read the lecture once more and try again. You can do it!");
     document.getElementById("practiceBox").classList.add("hidden");
@@ -6399,7 +6420,7 @@
     res.innerHTML = '<div class="les-result"><div class="big-score">' + pct + '%</div><div class="big-stars">' + starsTextEng(pct) + '</div>' +
       '<p><strong>' + lesScore + ' out of ' + total + ' correct</strong></p><p>' + msg + '</p>' +
       '<p>Best score in this ' + (isStory ? "story" : "lesson") + ': <strong>' + prog[lesCur.id].best + '%</strong></p>' +
-      (ptsEarnedEng > 0 ? '<p>🏆 <strong>+' + ptsEarnedEng + ' Leaderboard points</strong>' + (starsEarnedEng > 0 ? ' • ⭐ <strong>+' + starsEarnedEng + (starsEarnedEng === 1 ? ' star' : ' stars') + '</strong>' : '') + (pointsBoostActive() ? ' ⭐ <strong>Points ×2 applied!</strong>' : '') + '</p>' : '') +
+      (ptsEarnedEng > 0 ? '<p>🏆 <strong>+' + ptsEarnedEng + ' Leaderboard points</strong>' + (starsEarnedEng > 0 ? ' • ⭐ <strong>+' + starsEarnedEng + (starsEarnedEng === 1 ? ' star' : ' stars') + '</strong>' : '') + (boostFactorP > 1 ? ' ⭐ <strong>Points ×' + boostFactorP + ' applied!</strong>' : '') + '</p>' : '') +
       (pawEarnedEng > 0 ? '<p>🐾 <strong>+' + pawEarnedEng + ' Paw Coins</strong></p>' : '') +
       (lesMistakes > 0 ? '<p>🔍 <strong>' + lesMistakes + (lesMistakes === 1 ? ' mistake' : ' mistakes') + '</strong> saved to Mistake Review — find it on the home page.</p>' : '') +
       (credit.factor < 1 ? '<p>Attempt #' + credit.attempts + ': retake scores count at ' + Math.round(credit.factor * 100) + '% toward your best score.</p>' : '') + '</div>' +
