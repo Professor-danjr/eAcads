@@ -1,8 +1,8 @@
 // eAcads online rankings API — Cloudflare Worker + D1 database.
 // Setup: bind a D1 database as variable name "DB", run schema.sql once.
 // Routes: GET /rankings -> {total, players:[...]} ; POST /sync {players:[...]} -> same rankings JSON.
-// Site-wide seasonal theme: GET /season -> {theme} (null when never set by dev);
-// POST /season {theme, dev:1} -> {theme} (dev sets the theme for every user).
+// Site-wide seasonal theme: GET /season -> {theme, expires} (theme null when never set by dev);
+// POST /season {theme, dev:1, expires} -> {theme, expires} (dev sets the theme for every user; expires auto-removes it after its last day).
 
 var ENG_IDS = ["pos", "sva", "articles", "plurals", "compare", "sentences", "greetings", "polite-requests", "conversations", "formal-speaking"];
 var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river", "lost-kitten", "wooden-boat", "big-umbrella", "library-book"];
@@ -45,16 +45,27 @@ async function seasonGet(env) {
   var res = await env.DB.prepare("SELECT value FROM meta WHERE key = ?").bind("season_theme").all();
   var v = res.results && res.results[0] ? String(res.results[0].value) : null;
   if (v !== null && v !== "" && SEASON_THEMES_W.indexOf(v) < 0) v = null;
-  return { theme: v };
+  var eres = await env.DB.prepare("SELECT value FROM meta WHERE key = ?").bind("season_theme_expires").all();
+  var estr = eres.results && eres.results[0] ? String(eres.results[0].value) : "";
+  var exp = parseInt(eres.results && eres.results[0] ? String(eres.results[0].value) : "", 10) || 0;
+  return { theme: v, expires: exp > 0 ? exp : null };
 }
 async function seasonSet(env, body) {
   var o = body && typeof body === "object" ? body : {};
   if (o.dev !== 1 && o.dev !== true) return { error: "dev only", status: 403 };
   var t = typeof o.theme === "string" ? o.theme.trim().toLowerCase() : "";
   if (t !== "" && SEASON_THEMES_W.indexOf(t) < 0) return { error: "bad theme", status: 400 };
+  var exp = 0;
+  if (o.expires !== null && o.expires !== undefined && o.expires !== "") {
+    if (typeof o.expires !== "number" || !isFinite(o.expires)) return { error: "bad expires", status: 400 };
+    exp = Math.floor(o.expires);
+    if (!(exp > 0) || exp > 4102444800000) return { error: "bad expires", status: 400 };
+  }
+  if (!t || t === "auto") exp = 0;
   await ensureBeeTables(env);
   await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("season_theme", t).run();
-  return { theme: t };
+  await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("season_theme_expires", exp > 0 ? String(exp) : "").run();
+  return { theme: t, expires: exp > 0 ? exp : null };
 }
 
 var CORS = {

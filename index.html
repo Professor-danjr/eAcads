@@ -4082,7 +4082,7 @@
     ranksSocket.addEventListener("message", function (ev) {
       try {
         var d = String(ev.data || "");
-        if (d.indexOf("season:") === 0) { applyGlobalSeason(d.slice(7)); return; }
+        if (d.indexOf("season:") === 0) { var sparts = d.slice(7).split("|"); applyGlobalSeason(sparts[0], sparts.length > 1 ? parseInt(sparts[1], 10) || 0 : 0); return; }
         applyOnlinePlayers(JSON.parse(d));
       } catch (e) {}
     });
@@ -7655,7 +7655,23 @@
     return "";
   }
   function seasonalSelectionNow() { return seasonalMode === "auto" ? "auto" : seasonalThemeId; }
-  function seasonalThemePersist(id) { try { localStorage.setItem(SEASONAL_KEY, id || "off"); } catch (e) {} }
+  var SEASONAL_EXPIRES_KEY = "eacads_seasonal_theme_expires";
+  var seasonalExpiresAt = 0;
+  var SEASONAL_LAST_DAY = { christmas: [12, 26], newyear: [1, 7], valentine: [2, 16], anniversary: [12, 23], halloween: [10, 31] };
+  function seasonalExpiryFor(id, from) {
+    var ld = SEASONAL_LAST_DAY[id];
+    if (!ld) return 0;
+    var base = from ? new Date(from.getTime()) : new Date();
+    for (var y = base.getFullYear() - 1; y <= base.getFullYear() + 1; y++) {
+      var end = new Date(y, ld[0] - 1, ld[1], 23, 59, 59, 999);
+      if (end.getTime() >= base.getTime()) return end.getTime();
+    }
+    return 0;
+  }
+  function seasonalThemePersist(id, expiresAt) {
+    try { localStorage.setItem(SEASONAL_KEY, id || "off"); } catch (e) {}
+    try { if (expiresAt > 0) localStorage.setItem(SEASONAL_EXPIRES_KEY, String(expiresAt)); else localStorage.removeItem(SEASONAL_EXPIRES_KEY); } catch (e) {}
+  }
   function seasonFxResize() {
     if (!seasonFxCanvas) return;
     seasonFxCanvas.width = window.innerWidth;
@@ -7810,7 +7826,7 @@
       row.classList.toggle("active", ractive);
     });
   }
-  function setSeasonalTheme(id, persistIt, refreshPet) {
+  function setSeasonalTheme(id, persistIt, refreshPet, expiresAt) {
     var next = SEASONAL_THEMES.indexOf(id) >= 0 ? id : "";
     SEASONAL_THEMES.forEach(function (t) { document.body.classList.remove("season-" + t); });
     document.body.classList.remove("christmas");
@@ -7819,7 +7835,8 @@
       if (next === "christmas") document.body.classList.add("christmas");
     }
     seasonalThemeId = next;
-    if (persistIt) seasonalThemePersist(next);
+    seasonalExpiresAt = expiresAt > 0 ? expiresAt : 0;
+    if (persistIt) seasonalThemePersist(next, seasonalExpiresAt);
     seasonFxStart(next);
     updateSeasonalPanel();
     if (refreshPet && typeof renderPet === "function") renderPet();
@@ -7829,24 +7846,47 @@
   var globalSeasonUrlOverride = false;
   var seasonPublishPending = false;
   var lastLocalSeasonToggleAt = 0;
-  function applyGlobalSeason(theme) {
+  function seasonalCheckExpiry() {
+    if (globalSeasonUrlOverride) return;
+    if (seasonalMode !== "manual" || !seasonalExpiresAt || Date.now() <= seasonalExpiresAt) return;
+    seasonalExpiresAt = 0;
+    seasonalMode = "auto";
+    var t = seasonalThemeForDate(new Date());
+    if (t !== seasonalThemeId) setSeasonalTheme(t, false, true, 0);
+    else updateSeasonalPanel();
+  }
+  function applyGlobalSeason(theme, expiresAt) {
     if (theme === "none" || theme === null || theme === undefined) return;
     if (theme === "auto") {
       globalSeasonId = "auto";
+      seasonalExpiresAt = 0;
       if (globalSeasonUrlOverride) return;
       if (seasonPublishPending || (lastLocalSeasonToggleAt && Date.now() - lastLocalSeasonToggleAt < 2500)) return;
       seasonalMode = "auto";
       var autoTheme = seasonalThemeForDate(new Date());
-      if (autoTheme !== seasonalThemeId) setSeasonalTheme(autoTheme, false, true);
+      if (autoTheme !== seasonalThemeId) setSeasonalTheme(autoTheme, false, true, 0);
       else updateSeasonalPanel();
       return;
     }
     var next = SEASONAL_THEMES.indexOf(theme) >= 0 ? theme : "";
+    var exp = expiresAt > 0 ? Math.floor(expiresAt) : 0;
+    if (next && exp > 0 && Date.now() > exp) {
+      globalSeasonId = "auto";
+      seasonalExpiresAt = 0;
+      if (globalSeasonUrlOverride) return;
+      if (seasonPublishPending || (lastLocalSeasonToggleAt && Date.now() - lastLocalSeasonToggleAt < 2500)) return;
+      seasonalMode = "auto";
+      var calTheme = seasonalThemeForDate(new Date());
+      if (calTheme !== seasonalThemeId) setSeasonalTheme(calTheme, false, true, 0);
+      else updateSeasonalPanel();
+      return;
+    }
     globalSeasonId = next;
     if (globalSeasonUrlOverride) return;
     if (seasonPublishPending || (lastLocalSeasonToggleAt && Date.now() - lastLocalSeasonToggleAt < 2500)) return;
     seasonalMode = "manual";
-    if (next !== seasonalThemeId) setSeasonalTheme(next, false, true);
+    if (next !== seasonalThemeId) setSeasonalTheme(next, false, true, exp);
+    else { seasonalExpiresAt = exp; updateSeasonalPanel(); }
   }
   function fetchGlobalSeason() {
     if (globalSeasonUrlOverride) return;
@@ -7856,7 +7896,7 @@
         if (!ranksSocket) return;
         var goFetch = function () {
           try {
-            ranksSocket.rpc.getSeason("").then(function (reply) { applyGlobalSeason(typeof reply === "string" ? reply : "none"); }).catch(function () {});
+            ranksSocket.rpc.getSeason("").then(function (reply) { if (typeof reply === "string") { var rp = reply.split("|"); applyGlobalSeason(rp[0], rp.length > 1 ? parseInt(rp[1], 10) || 0 : 0); } else applyGlobalSeason("none"); }).catch(function () {});
           } catch (e) {}
         };
         if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(goFetch).catch(function () {});
@@ -7864,12 +7904,13 @@
       } else if (RANKINGS_API_URL) {
         fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/season")
           .then(function (r) { if (!r.ok) throw new Error("season api " + r.status); return r.json(); })
-          .then(function (p) { if (p && (typeof p.theme === "string" || p.theme === null)) applyGlobalSeason(p.theme === null ? "none" : p.theme); })
+          .then(function (p) { if (p && (typeof p.theme === "string" || p.theme === null)) applyGlobalSeason(p.theme === null ? "none" : p.theme, p.expires || 0); })
           .catch(function () {});
       }
     } catch (e) {}
   }
   function publishGlobalSeason(theme) {
+    var pubExpires = theme === "auto" ? 0 : (seasonalExpiresAt || seasonalExpiryFor(theme, new Date()));
     seasonPublishPending = true;
     try {
       if (ranksSocketAvailable()) {
@@ -7879,7 +7920,7 @@
           if (!ranksSocket) { if (n < 3) setTimeout(function () { attempt(n + 1); }, 700); else seasonPublishPending = false; return; }
           var goPub = function () {
             try {
-              ranksSocket.proveDev().then(function () { return ranksSocket.rpc.setSeason(theme); }).then(function (reply) {
+              ranksSocket.proveDev().then(function () { return ranksSocket.rpc.setSeason(pubExpires > 0 ? theme + "|" + pubExpires : theme); }).then(function (reply) {
                 if (reply === theme && theme === seasonalSelectionNow()) { seasonPublishPending = false; lastLocalSeasonToggleAt = 0; }
                 else if (n < 3 && theme === seasonalSelectionNow()) setTimeout(function () { attempt(n + 1); }, 700);
                 else if (theme === seasonalSelectionNow()) seasonPublishPending = false;
@@ -7902,7 +7943,7 @@
           fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/season", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ theme: theme, dev: 1 })
+            body: JSON.stringify({ theme: theme, dev: 1, expires: pubExpires || null })
           }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (p) {
             if (p && p.theme === theme && theme === seasonalSelectionNow()) { seasonPublishPending = false; lastLocalSeasonToggleAt = 0; globalSeasonId = p.theme; }
             else if (n < 3 && theme === seasonalSelectionNow()) setTimeout(function () { cfAttempt(n + 1); }, 700);
@@ -7973,10 +8014,10 @@
         soundClick();
         if (id === "auto") {
           seasonalMode = "auto";
-          setSeasonalTheme(seasonalThemeForDate(new Date()), true, true); // radio: exactly one on, the others off
+          setSeasonalTheme(seasonalThemeForDate(new Date()), true, true, 0); // radio: exactly one on, the others off
         } else {
           seasonalMode = "manual";
-          setSeasonalTheme(id, true, true); // radio: exactly one theme on, the others off
+          setSeasonalTheme(id, true, true, seasonalExpiryFor(id, new Date())); // radio: exactly one theme on, the others off; auto-removes after its last day
         }
         lastLocalSeasonToggleAt = Date.now();
         seasonPublishPending = true;
@@ -7984,12 +8025,22 @@
       });
     });
     var urlSeason = seasonalThemeFromUrl();
-    if (urlSeason === "auto") { seasonalMode = "auto"; setSeasonalTheme(seasonalThemeForDate(new Date()), true, false); }
-    else if (urlSeason) setSeasonalTheme(urlSeason === "off" ? "" : urlSeason, true, false);
-    else setSeasonalTheme(seasonalThemeStoredOrDefault(), false, false);
+    if (urlSeason === "auto") { seasonalMode = "auto"; setSeasonalTheme(seasonalThemeForDate(new Date()), true, false, 0); }
+    else if (urlSeason) setSeasonalTheme(urlSeason === "off" ? "" : urlSeason, true, false, 0);
+    else {
+      var storedSelSeason = "", storedExpSeason = 0;
+      try { storedSelSeason = localStorage.getItem(SEASONAL_KEY) || ""; } catch (e) {}
+      try { storedExpSeason = parseInt(localStorage.getItem(SEASONAL_EXPIRES_KEY) || "0", 10) || 0; } catch (e) {}
+      if (SEASONAL_THEMES.indexOf(storedSelSeason) >= 0 && storedExpSeason > 0 && Date.now() > storedExpSeason) {
+        seasonalMode = "auto";
+        setSeasonalTheme(seasonalThemeForDate(new Date()), false, false, 0);
+      } else {
+        setSeasonalTheme(seasonalThemeStoredOrDefault(), false, false, SEASONAL_THEMES.indexOf(storedSelSeason) >= 0 ? storedExpSeason : 0);
+      }
+    }
     globalSeasonUrlOverride = !!urlSeason;
     fetchGlobalSeason();
-    setInterval(function () { fetchGlobalSeason(); }, 30000);
+    setInterval(function () { fetchGlobalSeason(); seasonalCheckExpiry(); }, 30000);
     window.addEventListener("focus", fetchGlobalSeason);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) fetchGlobalSeason(); });
     if (devLinkRequested()) {
