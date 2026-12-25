@@ -1120,14 +1120,19 @@
   body.season-anniversary .subj-math { background: #4f46e5; } body.season-anniversary .subj-english { background: #db2777; } body.season-anniversary .subj-history { background: #0d9488; } body.season-anniversary .subj-science { background: #d97706; }
   body.season-anniversary .card-add { background: #6366f1; } body.season-anniversary .card-sub { background: #4f46e5; } body.season-anniversary .card-mul { background: #db2777; } body.season-anniversary .card-div { background: #0d9488; } body.season-anniversary .card-pct { background: #d97706; } body.season-anniversary .card-pemdas { background: #4338ca; } body.season-anniversary .card-missing { background: #0891b2; } body.season-anniversary .card-word { background: #059669; }
   body.season-anniversary .mixed-banner { background: #1e1b4b; } body.season-anniversary .stories-entry-card { background: #4f46e5 !important; }
-  .newyear-only, .valentine-only, .anniversary-only { display: none; }
+  body.season-halloween .subj-math { background: #3b0764; } body.season-halloween .subj-english { background: #571c0e; } body.season-halloween .subj-history { background: #7c2d12; } body.season-halloween .subj-science { background: #14532d; }
+  body.season-halloween .card-add { background: #7c2d12; } body.season-halloween .card-sub { background: #431407; } body.season-halloween .card-mul { background: #ea580c; } body.season-halloween .card-div { background: #581c0e; } body.season-halloween .card-pct { background: #f97316; } body.season-halloween .card-pemdas { background: #1e1b2e; } body.season-halloween .card-missing { background: #365314; } body.season-halloween .card-word { background: #9a3412; }
+  body.season-halloween .mixed-banner { background: #170a1f; } body.season-halloween .stories-entry-card { background: #7c2d12 !important; }
+  .newyear-only, .valentine-only, .anniversary-only, .halloween-only { display: none; }
   body.season-newyear .newyear-only { display: block; }
   body.season-valentine .valentine-only { display: block; }
   body.season-anniversary .anniversary-only { display: block; }
+  body.season-halloween .halloween-only { display: block; }
   .season-fx { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
   .newyear-banner { background: linear-gradient(135deg,#172554,#854d0e); box-shadow: 0 10px 22px rgba(23,37,84,.35); }
   .valentine-banner { background: linear-gradient(135deg,#db2777,#e11d48); box-shadow: 0 10px 22px rgba(219,39,119,.28); }
   .anniversary-banner { background: linear-gradient(135deg,#4f46e5,#db2777 55%,#0d9488); box-shadow: 0 10px 22px rgba(79,70,229,.28); }
+  .halloween-banner { background: linear-gradient(135deg,#170a1f,#7c2d12); box-shadow: 0 10px 22px rgba(23,10,31,.35); }
   .season-logo-icon { position: absolute; top: -24px; right: -14px; font-size: 38px; line-height: 1; transform: rotate(14deg); pointer-events: none; }
   .dev-link { background: none; border: none; color: #94a3b8; font-size: 11px; text-decoration: underline; cursor: pointer; font-family: inherit; padding: 0; }
   .dev-link:hover { color: #64748b; }
@@ -1155,7 +1160,7 @@
   <!-- ======= TOP BAR ======= -->
   <div class="topbar">
     <div class="logo">
-      <span class="logo-rel"><img class="logo-img" src="https://user.uploads.dev/file/cdd70aba395ef7ad12d2aa071e9fb9ba.png" alt="eAcads" width="713" height="288"><span class="christmas-only christmas-hat" aria-hidden="true">🎅</span><span class="season-logo-icon newyear-only" aria-hidden="true">🎉</span><span class="season-logo-icon valentine-only" aria-hidden="true">💖</span><span class="season-logo-icon anniversary-only" aria-hidden="true">🎂</span></span>
+      <span class="logo-rel"><img class="logo-img" src="https://user.uploads.dev/file/cdd70aba395ef7ad12d2aa071e9fb9ba.png" alt="eAcads" width="713" height="288"><span class="christmas-only christmas-hat" aria-hidden="true">🎅</span><span class="season-logo-icon newyear-only" aria-hidden="true">🎉</span><span class="season-logo-icon valentine-only" aria-hidden="true">💖</span><span class="season-logo-icon anniversary-only" aria-hidden="true">🎂</span><span class="season-logo-icon halloween-only" aria-hidden="true">🎃</span></span>
     </div>
     <div class="top-stats">
       <div class="pill-stat">⭐ <span id="totalStarsEl">0</span> Stars</div>
@@ -1183,6 +1188,7 @@
     <div class="christmas-banner newyear-banner newyear-only">🎉 Happy New Year! 🎆<br><span class="christmas-sub">A brand-new year to learn, practice, and shine. ⭐</span></div>
     <div class="christmas-banner valentine-banner valentine-only">💖 Happy Valentine's Day! 💌<br><span class="christmas-sub">Spread kindness, share a smile, and keep learning. 🌸</span></div>
     <div class="christmas-banner anniversary-banner anniversary-only">🎂 Happy eAcads Anniversary! 🎈<br><span class="christmas-sub">Thank you for learning and growing with eAcads. 💜</span></div>
+    <div class="christmas-banner halloween-banner halloween-only">🎃 Happy Halloween! 👻<br><span class="christmas-sub">Trick or treat — stay safe and keep learning. 🍭</span></div>
     <div class="section-head">
       <div>
         <h2>Choose Your Subject</h2>
@@ -1454,6 +1460,11 @@
     <h2 class="dev-page-title">Seasonal Themes</h2>
     <p class="dev-page-note">Only one theme can be active at a time. Turning one switch on switches the others off.</p>
     <p id="devThemeStatusEl" class="dev-theme-status">No theme active</p>
+    <div class="dev-row" data-season-row="auto">
+      <span class="dev-row-icon" aria-hidden="true">🗓️</span>
+      <span class="dev-row-name">Auto (Calendar)</span>
+      <span class="dev-active-badge">Active</span>
+    </div>
     <div class="dev-row" data-season-row="christmas">
       <span class="dev-row-icon" aria-hidden="true">🎄</span>
       <span class="dev-row-name">Christmas</span>
@@ -1472,6 +1483,11 @@
     <div class="dev-row" data-season-row="anniversary">
       <span class="dev-row-icon" aria-hidden="true">🎂</span>
       <span class="dev-row-name">eAcads Anniversary</span>
+      <span class="dev-active-badge">Active</span>
+    </div>
+    <div class="dev-row" data-season-row="halloween">
+      <span class="dev-row-icon" aria-hidden="true">🎃</span>
+      <span class="dev-row-name">Halloween</span>
       <span class="dev-active-badge">Active</span>
     </div>
     <p class="dev-page-note">Only one theme can be active at a time. Switch a theme on in Settings and it applies to all users on the site link.</p>
@@ -2018,6 +2034,11 @@
     <div id="devSettingsSection" class="dev-settings-section" hidden>
       <div class="field-label">Seasonal Themes</div>
       <p class="field-hint">Developer only. One theme at a time — turning one on switches the others off.</p>
+      <div class="dev-row" data-season-row="auto">
+        <span class="dev-row-icon" aria-hidden="true">🗓️</span>
+        <span class="dev-row-name">Auto (Calendar)</span>
+        <button type="button" class="dev-switch" role="switch" aria-checked="false" aria-label="Auto calendar theme" data-season-switch="auto"><span class="dev-knob"></span></button>
+      </div>
       <div class="dev-row" data-season-row="christmas">
         <span class="dev-row-icon" aria-hidden="true">🎄</span>
         <span class="dev-row-name">Christmas</span>
@@ -2037,6 +2058,11 @@
         <span class="dev-row-icon" aria-hidden="true">🎂</span>
         <span class="dev-row-name">eAcads Anniversary</span>
         <button type="button" class="dev-switch" role="switch" aria-checked="false" aria-label="eAcads Anniversary theme" data-season-switch="anniversary"><span class="dev-knob"></span></button>
+      </div>
+      <div class="dev-row" data-season-row="halloween">
+        <span class="dev-row-icon" aria-hidden="true">🎃</span>
+        <span class="dev-row-name">Halloween</span>
+        <button type="button" class="dev-switch" role="switch" aria-checked="false" aria-label="Halloween theme" data-season-switch="halloween"><span class="dev-knob"></span></button>
       </div>
       <p class="field-hint" style="margin-top:10px;margin-bottom:0">Applied for everyone on this site right away.</p>
     </div>
@@ -3455,6 +3481,7 @@
       else if (document.body.classList.contains("season-newyear")) headGear = '<g transform="rotate(8 100 40)"><path d="M78 42 L100 4 L122 42 Z" fill="#f59e0b"/><path d="M86 26 L114 26 L109 35 L91 35 Z" fill="#7c3aed"/><path d="M92 16 L108 16 L110 20 L90 20 Z" fill="#0d9488"/><circle cx="100" cy="4" r="7" fill="#facc15"/><rect x="74" y="40" width="52" height="8" rx="4" fill="#ffffff"/></g>';
       else if (document.body.classList.contains("season-valentine")) headGear = '<g transform="translate(132,22) rotate(8)"><path d="M0 14 C-18 0 -24 -8 -24 -16 C-24 -26 -16 -30 -8 -30 C-3 -30 0 -27 0 -23 C0 -27 3 -30 8 -30 C16 -30 24 -26 24 -16 C24 -8 18 0 0 14 Z" fill="#ec4899" stroke="#be185d" stroke-width="2"/></g>';
       else if (document.body.classList.contains("season-anniversary")) headGear = '<g><path d="M146 44 Q140 56 147 66" stroke="#64748b" stroke-width="2" fill="none"/><ellipse cx="146" cy="22" rx="15" ry="19" fill="#4f46e5"/><path d="M142 40 L150 40 L146 46 Z" fill="#4338ca"/><ellipse cx="140" cy="15" rx="4" ry="6" fill="#ffffff" opacity="0.55"/></g>';
+      else if (document.body.classList.contains("season-halloween")) headGear = '<g transform="rotate(-8 100 40)"><rect x="97" y="8" width="6" height="10" rx="2" fill="#365314"/><ellipse cx="100" cy="34" rx="26" ry="20" fill="#ea580c" stroke="#9a3412" stroke-width="2"/><path d="M88 26 L94 32 L88 38 Z" fill="#431407"/><path d="M112 26 L106 32 L112 38 Z" fill="#431407"/><path d="M89 41 Q100 50 111 41 L107 46 Q100 51 93 46 Z" fill="#431407"/></g>';
     }
     var shadesId = pet.shades || "";
     var glasses = "";
@@ -7583,11 +7610,12 @@
 
   // ----- Seasonal themes (developer-triggered — only one active at a time) -----
   // Trigger via the Developer link in the footer, or open ?season=christmas|newyear|valentine|anniversary|off
-  var SEASONAL_THEMES = ["christmas", "newyear", "valentine", "anniversary"];
-  var SEASONAL_NAMES = { christmas: "Christmas", newyear: "New Year", valentine: "Valentine's Day", anniversary: "eAcads Anniversary" };
+  var SEASONAL_THEMES = ["christmas", "newyear", "valentine", "anniversary", "halloween"];
+  var SEASONAL_NAMES = { christmas: "Christmas", newyear: "New Year", valentine: "Valentine's Day", anniversary: "eAcads Anniversary", halloween: "Halloween" };
   var SEASONAL_KEY = "eacads_seasonal_theme";
   var DEFAULT_SEASONAL_THEME = "christmas";
   var seasonalThemeId = "";
+  var seasonalMode = "manual";
   var seasonFxCanvas = null, seasonFxCtx = null, seasonFxMode = "", seasonFxParts = [], seasonFxRaf = 0, seasonFxLastBurst = 0;
   var seasonFxReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function seasonalThemeFromUrl() {
@@ -7606,6 +7634,7 @@
     if (raw === "new-year" || raw === "new_year") raw = "newyear";
     if (raw === "valentines" || raw === "valentine-day" || raw === "valentines-day") raw = "valentine";
     if (raw === "eacads-anniversary") raw = "anniversary";
+    if (raw === "auto") return "auto";
     if (raw === "off" || raw === "none") return "off";
     return SEASONAL_THEMES.indexOf(raw) >= 0 ? raw : "";
   }
@@ -7616,6 +7645,16 @@
     if (SEASONAL_THEMES.indexOf(stored) >= 0) return stored;
     return DEFAULT_SEASONAL_THEME;
   }
+  function seasonalThemeForDate(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    if (m === 12 && day === 23) return "anniversary";
+    if (m === 12 && day >= 1 && day <= 26) return "christmas";
+    if ((m === 12 && day >= 27) || (m === 1 && day <= 7)) return "newyear";
+    if (m === 10 && day >= 25 && day <= 31) return "halloween";
+    if (m === 2 && day >= 10 && day <= 16) return "valentine";
+    return "";
+  }
+  function seasonalSelectionNow() { return seasonalMode === "auto" ? "auto" : seasonalThemeId; }
   function seasonalThemePersist(id) { try { localStorage.setItem(SEASONAL_KEY, id || "off"); } catch (e) {} }
   function seasonFxResize() {
     if (!seasonFxCanvas) return;
@@ -7629,6 +7668,7 @@
     if (mode === "valentine") return { x: Math.random() * w, y: Math.random() * h, s: 5 + Math.random() * 8, v: 0.35 + Math.random() * 0.75, p: Math.random() * 6.28, rot: (Math.random() - 0.5) * 0.7, col: seasonFxPick(["#f472b6", "#ec4899", "#e11d48", "#fb7185"]) };
     if (mode === "newyear") return { kind: "confetti", x: Math.random() * w, y: Math.random() * h, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8, v: 0.7 + Math.random() * 1.4, p: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.12, col: seasonFxPick(["#f59e0b", "#facc15", "#a78bfa", "#38bdf8", "#f472b6"]) };
     if (mode === "anniversary") return { x: Math.random() * w, y: Math.random() * h, r: 13 + Math.random() * 13, v: 0.45 + Math.random() * 0.8, p: Math.random() * 6.28, col: seasonFxPick(["#6366f1", "#ec4899", "#14b8a6", "#f59e0b", "#38bdf8"]) };
+    if (mode === "halloween") return { x: Math.random() * w, y: Math.random() * h, s: 8 + Math.random() * 9, v: 0.5 + Math.random() * 0.9, p: Math.random() * 6.28, col: seasonFxPick(["#1e1b2e", "#3b0764", "#431407", "#713f12"]) };
     return { x: Math.random() * w, y: Math.random() * h, r: 1.4 + Math.random() * 2.2, v: 0.5 + Math.random() * 1.1, p: Math.random() * 6.28 };
   }
   function seasonFxHeartPath(g, s) {
@@ -7659,7 +7699,7 @@
     seasonFxCanvas.hidden = false;
     seasonFxMode = mode;
     seasonFxResize();
-    var count = mode === "valentine" ? 34 : mode === "anniversary" ? 22 : mode === "newyear" ? 85 : 90;
+    var count = mode === "valentine" ? 34 : mode === "anniversary" ? 22 : mode === "halloween" ? 34 : mode === "newyear" ? 85 : 90;
     for (var i = 0; i < count; i++) seasonFxParts.push(seasonFxSpawn(mode));
     seasonFxLastBurst = 0;
     seasonFxRaf = requestAnimationFrame(seasonFxTick);
@@ -7715,6 +7755,25 @@
         }
       }
       g.globalAlpha = 1;
+    } else if (seasonFxMode === "halloween") {
+      for (var hi = 0; hi < seasonFxParts.length; hi++) {
+        var bat = seasonFxParts[hi];
+        bat.y += bat.v; bat.p += 0.09; bat.x += Math.sin(bat.p) * 1.1;
+        if (bat.y > h + 30) { bat.y = -30; bat.x = Math.random() * w; }
+        if (bat.x > w + 30) bat.x = -30; else if (bat.x < -30) bat.x = w + 30;
+        var flap = Math.sin(bat.p * 2) * bat.s * 0.45;
+        g.save(); g.translate(bat.x, bat.y); g.globalAlpha = 0.88; g.fillStyle = bat.col;
+        g.beginPath();
+        g.moveTo(-bat.s, -flap);
+        g.quadraticCurveTo(-bat.s * 0.45, bat.s * 0.55, 0, bat.s * 0.1);
+        g.quadraticCurveTo(bat.s * 0.45, bat.s * 0.55, bat.s, -flap);
+        g.quadraticCurveTo(bat.s * 0.4, -bat.s * 0.25, 0, -bat.s * 0.15);
+        g.quadraticCurveTo(-bat.s * 0.4, -bat.s * 0.25, -bat.s, -flap);
+        g.closePath(); g.fill();
+        g.beginPath(); g.ellipse(0, -bat.s * 0.1, bat.s * 0.28, bat.s * 0.34, 0, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+      g.globalAlpha = 1;
     } else if (seasonFxMode === "anniversary") {
       for (var ai = 0; ai < seasonFxParts.length; ai++) {
         var bf = seasonFxParts[ai];
@@ -7736,14 +7795,19 @@
   }
   function updateSeasonalPanel() {
     var status = document.getElementById("devThemeStatusEl");
-    if (status) status.textContent = seasonalThemeId ? "Active theme: " + (SEASONAL_NAMES[seasonalThemeId] || seasonalThemeId) : "No theme active";
+    if (status) status.textContent = seasonalMode === "auto"
+      ? "Auto (Calendar): " + (seasonalThemeId ? (SEASONAL_NAMES[seasonalThemeId] || seasonalThemeId) : "No theme today")
+      : (seasonalThemeId ? "Active theme: " + (SEASONAL_NAMES[seasonalThemeId] || seasonalThemeId) : "No theme active");
     document.querySelectorAll("[data-season-switch]").forEach(function (sw) {
-      var active = sw.getAttribute("data-season-switch") === seasonalThemeId;
+      var attr = sw.getAttribute("data-season-switch");
+      var active = attr === "auto" ? seasonalMode === "auto" : (seasonalMode !== "auto" && attr === seasonalThemeId);
       sw.classList.toggle("on", active);
       sw.setAttribute("aria-checked", active ? "true" : "false");
     });
     document.querySelectorAll("[data-season-row]").forEach(function (row) {
-      row.classList.toggle("active", row.getAttribute("data-season-row") === seasonalThemeId);
+      var rattr = row.getAttribute("data-season-row");
+      var ractive = rattr === "auto" ? seasonalMode === "auto" : (seasonalMode !== "auto" && rattr === seasonalThemeId);
+      row.classList.toggle("active", ractive);
     });
   }
   function setSeasonalTheme(id, persistIt, refreshPet) {
@@ -7767,10 +7831,21 @@
   var lastLocalSeasonToggleAt = 0;
   function applyGlobalSeason(theme) {
     if (theme === "none" || theme === null || theme === undefined) return;
+    if (theme === "auto") {
+      globalSeasonId = "auto";
+      if (globalSeasonUrlOverride) return;
+      if (seasonPublishPending || (lastLocalSeasonToggleAt && Date.now() - lastLocalSeasonToggleAt < 2500)) return;
+      seasonalMode = "auto";
+      var autoTheme = seasonalThemeForDate(new Date());
+      if (autoTheme !== seasonalThemeId) setSeasonalTheme(autoTheme, false, true);
+      else updateSeasonalPanel();
+      return;
+    }
     var next = SEASONAL_THEMES.indexOf(theme) >= 0 ? theme : "";
     globalSeasonId = next;
     if (globalSeasonUrlOverride) return;
     if (seasonPublishPending || (lastLocalSeasonToggleAt && Date.now() - lastLocalSeasonToggleAt < 2500)) return;
+    seasonalMode = "manual";
     if (next !== seasonalThemeId) setSeasonalTheme(next, false, true);
   }
   function fetchGlobalSeason() {
@@ -7799,42 +7874,42 @@
     try {
       if (ranksSocketAvailable()) {
         var attempt = function (n) {
-          if (theme !== seasonalThemeId) { seasonPublishPending = false; return; }
+          if (theme !== seasonalSelectionNow()) { seasonPublishPending = false; return; }
           connectOnlineRanks();
           if (!ranksSocket) { if (n < 3) setTimeout(function () { attempt(n + 1); }, 700); else seasonPublishPending = false; return; }
           var goPub = function () {
             try {
               ranksSocket.proveDev().then(function () { return ranksSocket.rpc.setSeason(theme); }).then(function (reply) {
-                if (reply === theme && theme === seasonalThemeId) { seasonPublishPending = false; lastLocalSeasonToggleAt = 0; }
-                else if (n < 3 && theme === seasonalThemeId) setTimeout(function () { attempt(n + 1); }, 700);
-                else if (theme === seasonalThemeId) seasonPublishPending = false;
+                if (reply === theme && theme === seasonalSelectionNow()) { seasonPublishPending = false; lastLocalSeasonToggleAt = 0; }
+                else if (n < 3 && theme === seasonalSelectionNow()) setTimeout(function () { attempt(n + 1); }, 700);
+                else if (theme === seasonalSelectionNow()) seasonPublishPending = false;
               }).catch(function () {
-                if (n < 3 && theme === seasonalThemeId) setTimeout(function () { attempt(n + 1); }, 700);
-                else if (theme === seasonalThemeId) seasonPublishPending = false;
+                if (n < 3 && theme === seasonalSelectionNow()) setTimeout(function () { attempt(n + 1); }, 700);
+                else if (theme === seasonalSelectionNow()) seasonPublishPending = false;
               });
             } catch (e) {
-              if (n < 3 && theme === seasonalThemeId) setTimeout(function () { attempt(n + 1); }, 700);
-              else if (theme === seasonalThemeId) seasonPublishPending = false;
+              if (n < 3 && theme === seasonalSelectionNow()) setTimeout(function () { attempt(n + 1); }, 700);
+              else if (theme === seasonalSelectionNow()) seasonPublishPending = false;
             }
           };
-          if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(goPub).catch(function () { if (n < 3 && theme === seasonalThemeId) setTimeout(function () { attempt(n + 1); }, 700); else if (theme === seasonalThemeId) seasonPublishPending = false; });
+          if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(goPub).catch(function () { if (n < 3 && theme === seasonalSelectionNow()) setTimeout(function () { attempt(n + 1); }, 700); else if (theme === seasonalSelectionNow()) seasonPublishPending = false; });
           else goPub();
         };
         attempt(1);
       } else if (RANKINGS_API_URL) {
         var cfAttempt = function (n) {
-          if (theme !== seasonalThemeId) { seasonPublishPending = false; return; }
+          if (theme !== seasonalSelectionNow()) { seasonPublishPending = false; return; }
           fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/season", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ theme: theme, dev: 1 })
           }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (p) {
-            if (p && p.theme === theme && theme === seasonalThemeId) { seasonPublishPending = false; lastLocalSeasonToggleAt = 0; globalSeasonId = p.theme; }
-            else if (n < 3 && theme === seasonalThemeId) setTimeout(function () { cfAttempt(n + 1); }, 700);
-            else if (theme === seasonalThemeId) seasonPublishPending = false;
+            if (p && p.theme === theme && theme === seasonalSelectionNow()) { seasonPublishPending = false; lastLocalSeasonToggleAt = 0; globalSeasonId = p.theme; }
+            else if (n < 3 && theme === seasonalSelectionNow()) setTimeout(function () { cfAttempt(n + 1); }, 700);
+            else if (theme === seasonalSelectionNow()) seasonPublishPending = false;
           }).catch(function () {
-            if (n < 3 && theme === seasonalThemeId) setTimeout(function () { cfAttempt(n + 1); }, 700);
-            else if (theme === seasonalThemeId) seasonPublishPending = false;
+            if (n < 3 && theme === seasonalSelectionNow()) setTimeout(function () { cfAttempt(n + 1); }, 700);
+            else if (theme === seasonalSelectionNow()) seasonPublishPending = false;
           });
         };
         cfAttempt(1);
@@ -7896,14 +7971,21 @@
       sw.addEventListener("click", function () {
         var id = sw.getAttribute("data-season-switch");
         soundClick();
-        setSeasonalTheme(id, true, true); // radio: exactly one theme on, the others off
+        if (id === "auto") {
+          seasonalMode = "auto";
+          setSeasonalTheme(seasonalThemeForDate(new Date()), true, true); // radio: exactly one on, the others off
+        } else {
+          seasonalMode = "manual";
+          setSeasonalTheme(id, true, true); // radio: exactly one theme on, the others off
+        }
         lastLocalSeasonToggleAt = Date.now();
         seasonPublishPending = true;
         publishGlobalSeason(id);
       });
     });
     var urlSeason = seasonalThemeFromUrl();
-    if (urlSeason) setSeasonalTheme(urlSeason === "off" ? "" : urlSeason, true, false);
+    if (urlSeason === "auto") { seasonalMode = "auto"; setSeasonalTheme(seasonalThemeForDate(new Date()), true, false); }
+    else if (urlSeason) setSeasonalTheme(urlSeason === "off" ? "" : urlSeason, true, false);
     else setSeasonalTheme(seasonalThemeStoredOrDefault(), false, false);
     globalSeasonUrlOverride = !!urlSeason;
     fetchGlobalSeason();

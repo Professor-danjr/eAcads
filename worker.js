@@ -39,7 +39,7 @@ async function ensureSeason(env) {
   }
 }
 
-var SEASON_THEMES_W = ["christmas", "newyear", "valentine", "anniversary"];
+var SEASON_THEMES_W = ["christmas", "newyear", "valentine", "anniversary", "halloween", "auto"];
 async function seasonGet(env) {
   await ensureBeeTables(env);
   var res = await env.DB.prepare("SELECT value FROM meta WHERE key = ?").bind("season_theme").all();
