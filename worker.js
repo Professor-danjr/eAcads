@@ -1,6 +1,8 @@
 // eAcads online rankings API — Cloudflare Worker + D1 database.
 // Setup: bind a D1 database as variable name "DB", run schema.sql once.
 // Routes: GET /rankings -> {total, players:[...]} ; POST /sync {players:[...]} -> same rankings JSON.
+// Site-wide seasonal theme: GET /season -> {theme} (null when never set by dev);
+// POST /season {theme, dev:1} -> {theme} (dev sets the theme for every user).
 
 var ENG_IDS = ["pos", "sva", "articles", "plurals", "compare", "sentences", "greetings", "polite-requests", "conversations", "formal-speaking"];
 var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river", "lost-kitten", "wooden-boat", "big-umbrella", "library-book"];
@@ -35,6 +37,24 @@ async function ensureSeason(env) {
     await env.DB.prepare("DELETE FROM players").run();
     await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("season_start", cur).run();
   }
+}
+
+var SEASON_THEMES_W = ["christmas", "newyear", "valentine", "anniversary"];
+async function seasonGet(env) {
+  await ensureBeeTables(env);
+  var res = await env.DB.prepare("SELECT value FROM meta WHERE key = ?").bind("season_theme").all();
+  var v = res.results && res.results[0] ? String(res.results[0].value) : null;
+  if (v !== null && v !== "" && SEASON_THEMES_W.indexOf(v) < 0) v = null;
+  return { theme: v };
+}
+async function seasonSet(env, body) {
+  var o = body && typeof body === "object" ? body : {};
+  if (o.dev !== 1 && o.dev !== true) return { error: "dev only", status: 403 };
+  var t = typeof o.theme === "string" ? o.theme.trim().toLowerCase() : "";
+  if (t !== "" && SEASON_THEMES_W.indexOf(t) < 0) return { error: "bad theme", status: 400 };
+  await ensureBeeTables(env);
+  await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("season_theme", t).run();
+  return { theme: t };
 }
 
 var CORS = {
@@ -477,6 +497,19 @@ export default {
         var snap = JSON.parse(text);
         await syncPlayers(env, snap);
         return jsonRes(computeRankings(await loadPlayers(env)));
+      }
+      if (path === "/season" && request.method === "GET") {
+        return jsonRes(await seasonGet(env));
+      }
+      if (path === "/season" && request.method === "POST") {
+        var stext = await request.text();
+        if (stext.length > 10000) return jsonRes({ error: "too large" }, 413);
+        var sbody = {};
+        try { sbody = JSON.parse(stext || "{}"); } catch (e) { sbody = {}; }
+        var sres = await seasonSet(env, sbody);
+        var sstatus = sres.status || 200;
+        delete sres.status;
+        return jsonRes(sres, sstatus);
       }
       if (path.indexOf("/bee/") === 0 && request.method === "POST") {
         var btext = await request.text();

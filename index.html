@@ -1131,18 +1131,22 @@
   .season-logo-icon { position: absolute; top: -24px; right: -14px; font-size: 38px; line-height: 1; transform: rotate(14deg); pointer-events: none; }
   .dev-link { background: none; border: none; color: #94a3b8; font-size: 11px; text-decoration: underline; cursor: pointer; font-family: inherit; padding: 0; }
   .dev-link:hover { color: #64748b; }
-  .dev-theme-modal { position: fixed; inset: 0; z-index: 1600; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 18px; }
-  .dev-theme-modal[hidden] { display: none; }
-  .dev-theme-card { background: #fff; border-radius: 22px; padding: 24px 20px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 24px 60px rgba(15,23,42,.35); }
-  .dev-theme-card h3 { margin: 0 0 6px; font-size: 20px; }
-  .dev-theme-note { margin: 0; color: #64748b; font-size: 13.5px; line-height: 1.45; }
   .dev-theme-status { margin: 12px 0 0; font-weight: 900; color: #4f46e5; font-size: 14px; }
-  .dev-theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-  .dev-theme-btn { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 16px; padding: 14px 8px; font-weight: 900; font-size: 14px; cursor: pointer; font-family: inherit; color: #1e293b; line-height: 1.5; }
-  .dev-theme-btn:hover { border-color: #c4b5fd; }
-  .dev-theme-btn.active { border-color: #4f46e5; background: #eef2ff; box-shadow: inset 0 0 0 1px #4f46e5; }
-  .dev-theme-off { grid-column: 1 / -1; }
-  .dev-theme-close { margin-top: 16px; border: none; background: none; color: #64748b; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; text-decoration: underline; }
+  .dev-link[hidden] { display: none; }
+  .dev-settings-section[hidden] { display: none; }
+  .dev-page-title { margin: 22px 0 4px; font-size: 20px; }
+  .dev-page-note { margin: 4px 0 0; color: #64748b; font-size: 13.5px; line-height: 1.45; }
+  .dev-row { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 13px 16px; margin-top: 10px; }
+  .dev-row.active { border-color: #4f46e5; background: #eef2ff; }
+  .dev-row-icon { font-size: 26px; line-height: 1; flex: none; }
+  .dev-row-name { flex: 1; min-width: 0; font-weight: 900; font-size: 15px; text-align: left; }
+  .dev-switch { position: relative; width: 54px; height: 30px; border-radius: 999px; border: 2px solid #cbd5e1; background: #e2e8f0; cursor: pointer; flex: none; padding: 0; font-family: inherit; }
+  .dev-switch .dev-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(15,23,42,.3); transition: transform .18s ease; }
+  .dev-switch.on { background: #4f46e5; border-color: #4f46e5; }
+  .dev-switch.on .dev-knob { transform: translateX(24px); }
+  .dev-active-badge { flex: none; font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: #4f46e5; border-radius: 999px; padding: 5px 10px; opacity: 0; transition: opacity .18s ease; }
+  .dev-row.active .dev-active-badge { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .dev-switch .dev-knob, .dev-active-badge { transition: none; } }
   .big-action-btn, .listen-btn, .pet-buy-btn, .btn-next, .btn-green, .sound-pill, .timer-chip, .subject-card, .op-card, .review-entry-count, .bee-entry, .combo-badge, .pet-chest-btn { color: #fff !important; }
 </style></head><body>
 
@@ -1431,30 +1435,51 @@
       </div>
     </div>
 
-    <div id="devThemeModal" class="dev-theme-modal" hidden>
-      <div class="dev-theme-card" role="dialog" aria-modal="true" aria-labelledby="devThemeTitle">
-        <h3 id="devThemeTitle">Developer — Seasonal Themes</h3>
-        <p class="dev-theme-note">Choose one theme to trigger. Only one theme can be active at a time.</p>
-        <p id="devThemeStatusEl" class="dev-theme-status">No theme active</p>
-        <div class="dev-theme-grid">
-          <button type="button" class="dev-theme-btn" data-season="christmas" aria-pressed="false">🎄<br>Christmas</button>
-          <button type="button" class="dev-theme-btn" data-season="newyear" aria-pressed="false">🎉<br>New Year</button>
-          <button type="button" class="dev-theme-btn" data-season="valentine" aria-pressed="false">💖<br>Valentine's Day</button>
-          <button type="button" class="dev-theme-btn" data-season="anniversary" aria-pressed="false">🎂<br>eAcads Anniversary</button>
-          <button type="button" class="dev-theme-btn dev-theme-off" data-season="off" aria-pressed="false">Turn Off Theme</button>
-        </div>
-        <button type="button" id="devThemeCloseBtn" class="dev-theme-close">Close</button>
-      </div>
-    </div>
-
     <footer>
       eAcads: Practice makes perfect. ➕ ➖ ✖️ ➗ ％ 🧩 ❓ 💬<br>
       Addition, Subtraction, Multiplication, Division, Percentage, PEMDAS, Missing Number, Problem Solving<br>
-      <button type="button" id="devThemesBtn" class="dev-link">Developer</button>
+      <button type="button" id="devThemesBtn" class="dev-link" hidden>Developer</button>
     </footer>
   </div>
 
-  <!-- ======= ENGLISH VIEW (lessons list) ======= -->
+  <!-- ======= DEVELOPER VIEW (dev only) ======= -->
+  <div id="devView" class="hidden">
+    <div class="subjects-back-row">
+      <button type="button" class="back-btn" id="devBackBtn">← Subjects</button>
+    </div>
+    <div class="hero">
+      <span class="hero-eyebrow">Developer Only</span>
+      <h1>Developer <span class="grad">Page</span></h1>
+    </div>
+    <h2 class="dev-page-title">Seasonal Themes</h2>
+    <p class="dev-page-note">Only one theme can be active at a time. Turning one switch on switches the others off.</p>
+    <p id="devThemeStatusEl" class="dev-theme-status">No theme active</p>
+    <div class="dev-row" data-season-row="christmas">
+      <span class="dev-row-icon" aria-hidden="true">🎄</span>
+      <span class="dev-row-name">Christmas</span>
+      <span class="dev-active-badge">Active</span>
+    </div>
+    <div class="dev-row" data-season-row="newyear">
+      <span class="dev-row-icon" aria-hidden="true">🎉</span>
+      <span class="dev-row-name">New Year</span>
+      <span class="dev-active-badge">Active</span>
+    </div>
+    <div class="dev-row" data-season-row="valentine">
+      <span class="dev-row-icon" aria-hidden="true">💖</span>
+      <span class="dev-row-name">Valentine's Day</span>
+      <span class="dev-active-badge">Active</span>
+    </div>
+    <div class="dev-row" data-season-row="anniversary">
+      <span class="dev-row-icon" aria-hidden="true">🎂</span>
+      <span class="dev-row-name">eAcads Anniversary</span>
+      <span class="dev-active-badge">Active</span>
+    </div>
+    <p class="dev-page-note">Only one theme can be active at a time. Switch a theme on in Settings and it applies to all users on the site link.</p>
+    <button type="button" class="btn-next" id="devOpenSettingsBtn" style="margin-top:14px">⚙️ Open Settings</button>
+    <p class="dev-page-note" style="margin-top:12px">Direct link: add <b>?dev=1</b> to the site address to open this page.</p>
+  </div>
+
+   <!-- ======= ENGLISH VIEW (lessons list) ======= -->
   <div id="englishView" class="hidden">
     <div class="subjects-back-row">
       <button type="button" class="back-btn" id="engBackBtn">← Subjects</button>
@@ -1989,6 +2014,31 @@
     <div class="settings-row">
       <span class="sr-label">Sound effects</span>
       <button type="button" class="sound-pill" id="settingsSoundBtn">🔊 On</button>
+    </div>
+    <div id="devSettingsSection" class="dev-settings-section" hidden>
+      <div class="field-label">Seasonal Themes</div>
+      <p class="field-hint">Developer only. One theme at a time — turning one on switches the others off.</p>
+      <div class="dev-row" data-season-row="christmas">
+        <span class="dev-row-icon" aria-hidden="true">🎄</span>
+        <span class="dev-row-name">Christmas</span>
+        <button type="button" class="dev-switch" role="switch" aria-checked="false" aria-label="Christmas theme" data-season-switch="christmas"><span class="dev-knob"></span></button>
+      </div>
+      <div class="dev-row" data-season-row="newyear">
+        <span class="dev-row-icon" aria-hidden="true">🎉</span>
+        <span class="dev-row-name">New Year</span>
+        <button type="button" class="dev-switch" role="switch" aria-checked="false" aria-label="New Year theme" data-season-switch="newyear"><span class="dev-knob"></span></button>
+      </div>
+      <div class="dev-row" data-season-row="valentine">
+        <span class="dev-row-icon" aria-hidden="true">💖</span>
+        <span class="dev-row-name">Valentine's Day</span>
+        <button type="button" class="dev-switch" role="switch" aria-checked="false" aria-label="Valentine's Day theme" data-season-switch="valentine"><span class="dev-knob"></span></button>
+      </div>
+      <div class="dev-row" data-season-row="anniversary">
+        <span class="dev-row-icon" aria-hidden="true">🎂</span>
+        <span class="dev-row-name">eAcads Anniversary</span>
+        <button type="button" class="dev-switch" role="switch" aria-checked="false" aria-label="eAcads Anniversary theme" data-season-switch="anniversary"><span class="dev-knob"></span></button>
+      </div>
+      <p class="field-hint" style="margin-top:10px;margin-bottom:0">Applied for everyone on this site right away.</p>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-back" id="settingsCancelBtn">Cancel</button>
@@ -3055,6 +3105,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
     homeView.classList.remove("hidden");
     refreshHomeStats();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3067,6 +3118,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
     subjectsView.classList.remove("hidden");
     refreshHomeStats();
     refreshSubjectAverages();
@@ -3087,6 +3139,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
     ranksView.classList.remove("hidden");
     updateSeasonCountdown();
     rankEntryCountUp = true;
@@ -4000,7 +4053,11 @@
       syncOnlineRanks();
     });
     ranksSocket.addEventListener("message", function (ev) {
-      try { applyOnlinePlayers(JSON.parse(ev.data)); } catch (e) {}
+      try {
+        var d = String(ev.data || "");
+        if (d.indexOf("season:") === 0) { applyGlobalSeason(d.slice(7)); return; }
+        applyOnlinePlayers(JSON.parse(d));
+      } catch (e) {}
     });
     ranksSocket.addEventListener("close", function (ev) {
       ranksSocket = null;
@@ -5978,6 +6035,7 @@
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
     lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
     scienceView.classList.remove("hidden");
     renderScienceLessons();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6038,6 +6096,7 @@
     storiesView.classList.add("hidden");
     scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
     historyView.classList.remove("hidden");
     renderHistoryLessons();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6099,6 +6158,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
     englishView.classList.remove("hidden");
     renderEnglishLessons();
     renderStories();
@@ -6112,6 +6172,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
     storiesView.classList.remove("hidden");
     renderStories();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6124,6 +6185,7 @@
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    devView.classList.add("hidden");
     lessonView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -7675,11 +7737,13 @@
   function updateSeasonalPanel() {
     var status = document.getElementById("devThemeStatusEl");
     if (status) status.textContent = seasonalThemeId ? "Active theme: " + (SEASONAL_NAMES[seasonalThemeId] || seasonalThemeId) : "No theme active";
-    document.querySelectorAll("[data-season]").forEach(function (b) {
-      var id = b.getAttribute("data-season");
-      var active = id === seasonalThemeId || (id === "off" && !seasonalThemeId);
-      b.classList.toggle("active", active);
-      b.setAttribute("aria-pressed", active ? "true" : "false");
+    document.querySelectorAll("[data-season-switch]").forEach(function (sw) {
+      var active = sw.getAttribute("data-season-switch") === seasonalThemeId;
+      sw.classList.toggle("on", active);
+      sw.setAttribute("aria-checked", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-season-row]").forEach(function (row) {
+      row.classList.toggle("active", row.getAttribute("data-season-row") === seasonalThemeId);
     });
   }
   function setSeasonalTheme(id, persistIt, refreshPet) {
@@ -7696,35 +7760,130 @@
     updateSeasonalPanel();
     if (refreshPet && typeof renderPet === "function") renderPet();
   }
-  function openDevThemes() {
-    var m = document.getElementById("devThemeModal");
-    if (!m) return;
-    updateSeasonalPanel();
-    m.hidden = false;
-    var c = document.getElementById("devThemeCloseBtn");
-    if (c && c.focus) { try { c.focus(); } catch (e) {} }
+  // ----- Site-wide theme: set by dev, applied to every user on the site link -----
+  var globalSeasonId = null;
+  var globalSeasonUrlOverride = false;
+  function applyGlobalSeason(theme) {
+    if (theme === "none" || theme === null || theme === undefined) return;
+    var next = SEASONAL_THEMES.indexOf(theme) >= 0 ? theme : "";
+    globalSeasonId = next;
+    if (globalSeasonUrlOverride) return;
+    if (next !== seasonalThemeId) setSeasonalTheme(next, false, true);
   }
-  function closeDevThemes() {
-    var m = document.getElementById("devThemeModal");
-    if (m) m.hidden = true;
+  function fetchGlobalSeason() {
+    if (globalSeasonUrlOverride) return;
+    try {
+      if (ranksSocketAvailable()) {
+        connectOnlineRanks();
+        if (!ranksSocket) return;
+        var goFetch = function () {
+          try {
+            ranksSocket.rpc.getSeason("").then(function (reply) { applyGlobalSeason(typeof reply === "string" ? reply : "none"); }).catch(function () {});
+          } catch (e) {}
+        };
+        if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(goFetch).catch(function () {});
+        else goFetch();
+      } else if (RANKINGS_API_URL) {
+        fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/season")
+          .then(function (r) { if (!r.ok) throw new Error("season api " + r.status); return r.json(); })
+          .then(function (p) { if (p && (typeof p.theme === "string" || p.theme === null)) applyGlobalSeason(p.theme === null ? "none" : p.theme); })
+          .catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function publishGlobalSeason(theme) {
+    try {
+      if (ranksSocketAvailable()) {
+        connectOnlineRanks();
+        if (!ranksSocket) return;
+        var goPub = function () {
+          try { ranksSocket.rpc.setSeason(theme).catch(function () {}); } catch (e) {}
+        };
+        if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(goPub).catch(function () {});
+        else goPub();
+      } else if (RANKINGS_API_URL) {
+        fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/season", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ theme: theme, dev: 1 })
+        }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (p) { if (p && typeof p.theme === "string") globalSeasonId = p.theme; }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function showDevPage() {
+    subjectsView.classList.add("hidden");
+    homeView.classList.add("hidden");
+    englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
+    lessonView.classList.add("hidden");
+    ranksView.classList.add("hidden");
+    devView.classList.remove("hidden");
+    updateSeasonalPanel();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function revealDevAccess() {
+    var b = document.getElementById("devThemesBtn");
+    if (b) b.hidden = false;
+    var s = document.getElementById("devSettingsSection");
+    if (s) s.hidden = false;
+  }
+  function revealDevLink() { revealDevAccess(); }
+  function devLinkRequested() {
+    try {
+      var q = new URLSearchParams(window.location.search || "");
+      if (q.get("dev") === "1" || q.get("dev") === "true") return true;
+      var h = window.location.hash || "";
+      if (h === "#dev" || h.indexOf("#dev=") === 0 || h.indexOf("#dev&") === 0) return true;
+      var hp = new URLSearchParams(h.replace(/^#/, ""));
+      return hp.get("dev") === "1" || hp.get("dev") === "true";
+    } catch (e) { return false; }
+  }
+  function revealDevLinkIfDev() {
+    try {
+      if (!ranksSocketAvailable()) return;
+      connectOnlineRanks();
+      if (!ranksSocket || typeof ranksSocket.proveDev !== "function") return;
+      var ask = function () {
+        try { ranksSocket.proveDev().then(function (ok) { if (ok) revealDevLink(); }).catch(function () {}); } catch (e) {}
+      };
+      ask();
+      if (ranksSocket.addEventListener) ranksSocket.addEventListener("open", ask);
+    } catch (e) {}
   }
   (function initSeasonalThemes() {
     var devBtn = document.getElementById("devThemesBtn");
-    if (devBtn) devBtn.addEventListener("click", function () { soundClick(); openDevThemes(); });
-    var devClose = document.getElementById("devThemeCloseBtn");
-    if (devClose) devClose.addEventListener("click", function () { soundClick(); closeDevThemes(); });
-    var devModal = document.getElementById("devThemeModal");
-    if (devModal) devModal.addEventListener("click", function (e) { if (e.target === devModal) closeDevThemes(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDevThemes(); });
-    document.querySelectorAll("[data-season]").forEach(function (b) {
-      b.addEventListener("click", function () {
+    if (devBtn) devBtn.addEventListener("click", function () { soundClick(); showDevPage(); });
+    var devBack = document.getElementById("devBackBtn");
+    if (devBack) devBack.addEventListener("click", function () { soundClick(); showSubjects(); });
+    var devSettingsBtn = document.getElementById("devOpenSettingsBtn");
+    if (devSettingsBtn) devSettingsBtn.addEventListener("click", function () { soundClick(); if (typeof openSettings === "function") openSettings(); });
+    document.querySelectorAll("[data-season-switch]").forEach(function (sw) {
+      sw.addEventListener("click", function () {
+        var id = sw.getAttribute("data-season-switch");
         soundClick();
-        setSeasonalTheme(b.getAttribute("data-season"), true, true);
+        setSeasonalTheme(id, true, true); // radio: exactly one theme on, the others off
+        publishGlobalSeason(id);
       });
     });
     var urlSeason = seasonalThemeFromUrl();
     if (urlSeason) setSeasonalTheme(urlSeason === "off" ? "" : urlSeason, true, false);
     else setSeasonalTheme(seasonalThemeStoredOrDefault(), false, false);
+    globalSeasonUrlOverride = !!urlSeason;
+    fetchGlobalSeason();
+    setInterval(function () { fetchGlobalSeason(); }, 30000);
+    window.addEventListener("focus", fetchGlobalSeason);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) fetchGlobalSeason(); });
+    if (devLinkRequested()) {
+      try { sessionStorage.setItem("eacads_dev_mode", "1"); } catch (e) {}
+      revealDevAccess(); showDevPage();
+    } else {
+      var devModeSaved = false;
+      try { devModeSaved = sessionStorage.getItem("eacads_dev_mode") === "1"; } catch (e) {}
+      if (devModeSaved) revealDevAccess();
+      revealDevLinkIfDev();
+    }
   })();
   checkSeasonRollover();
   startSeasonCountdown();
