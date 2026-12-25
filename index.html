@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>eAcads — Math, English, History &amp; Science Practice</title>
+<title>eAcads — Math, English, History, Science &amp; Money Practice</title>
 <meta name="description" content="Master Addition, Subtraction, Multiplication, Division, Percentage, PEMDAS, Missing Number, and Problem Solving with timed quizzes, English lessons and short stories, Philippine history lessons, rankings, and a kitten you can feed and dress up.">
 <link rel="icon" href="https://user.uploads.dev/file/cdd70aba395ef7ad12d2aa071e9fb9ba.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="eAcads">
-<meta property="og:title" content="eAcads — Math, English, History &amp; Science Practice">
+<meta property="og:title" content="eAcads — Math, English, History, Science &amp; Money Practice">
 <meta property="og:description" content="Free practice games, lessons, and stories for Filipino learners. Play, earn stars, and climb the leaderboard!">
 <meta property="og:url" content="https://eacads.vercel.app/">
 <meta property="og:image" content="https://user.uploads.dev/file/35723bf6ef2fa954a120c906b6a1aeff.jpg">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="eAcads — Math, English, and History practice for Filipino learners">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="eAcads — Math, English, History &amp; Science Practice">
+<meta name="twitter:title" content="eAcads — Math, English, History, Science &amp; Money Practice">
 <meta name="twitter:description" content="Free practice games, lessons, and stories for Filipino learners. Play, earn stars, and climb the leaderboard!">
 <meta name="twitter:image" content="https://user.uploads.dev/file/35723bf6ef2fa954a120c906b6a1aeff.jpg">
 <link rel="canonical" href="https://eacads.vercel.app/">
@@ -91,6 +91,7 @@
   .subj-english { background: #db2777; }
   .subj-history { background: #c2410c; }
   .subj-science { background: #059669; }
+  .subj-finance { background: #b45309; }
   .subject-tag { align-self: flex-start; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35); padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 900; }
   .subject-symbol { font-size: 54px; font-weight: 900; line-height: 1.08; margin: 12px 0 4px; text-shadow: 0 3px 10px rgba(0,0,0,.18); }
   .subject-title { font-size: 27px; font-weight: 900; margin: 2px 0 6px; letter-spacing: -.01em; }
@@ -1100,7 +1101,7 @@
   .chest-big.opened { animation: none; cursor: default; }
   @media (prefers-reduced-motion: reduce) { .chest-big { animation: none; } }
   /* Christmas overlay (temporary — scoped under body.christmas, flag in client script) */
-  body.christmas .subj-math { background: #b91c1c; } body.christmas .subj-english { background: #15803d; } body.christmas .subj-history { background: #92400e; } body.christmas .subj-science { background: #166534; }
+  body.christmas .subj-math { background: #b91c1c; } body.christmas .subj-english { background: #15803d; } body.christmas .subj-history { background: #92400e; } body.christmas .subj-science { background: #166534; } body.christmas .subj-finance { background: #713f12; }
   body.christmas .card-add { background: #dc2626; } body.christmas .card-sub { background: #b91c1c; } body.christmas .card-mul { background: #15803d; } body.christmas .card-div { background: #16a34a; } body.christmas .card-pct { background: #d97706; } body.christmas .card-pemdas { background: #991b1b; } body.christmas .card-missing { background: #14532d; } body.christmas .card-word { background: #ca8a04; }
   body.christmas .mixed-banner { background: #052e16; } body.christmas .stories-entry-card { background: #b91c1c !important; }
   .christmas-only { display: none; }
@@ -1111,16 +1112,16 @@
   .logo-rel { position: relative; display: inline-block; }
   .christmas-hat { position: absolute; top: -24px; right: -14px; font-size: 38px; line-height: 1; transform: rotate(14deg); pointer-events: none; }
   /* Seasonal themes (developer-triggered — only one body.season-* class at a time) */
-  body.season-newyear .subj-math { background: #172554; } body.season-newyear .subj-english { background: #854d0e; } body.season-newyear .subj-history { background: #3b0764; } body.season-newyear .subj-science { background: #134e4a; }
+  body.season-newyear .subj-math { background: #172554; } body.season-newyear .subj-english { background: #854d0e; } body.season-newyear .subj-history { background: #3b0764; } body.season-newyear .subj-science { background: #134e4a; } body.season-newyear .subj-finance { background: #854d0e; }
   body.season-newyear .card-add { background: #1e40af; } body.season-newyear .card-sub { background: #172554; } body.season-newyear .card-mul { background: #a16207; } body.season-newyear .card-div { background: #7c3aed; } body.season-newyear .card-pct { background: #854d0e; } body.season-newyear .card-pemdas { background: #111827; } body.season-newyear .card-missing { background: #065f46; } body.season-newyear .card-word { background: #312e81; }
   body.season-newyear .mixed-banner { background: #020617; } body.season-newyear .stories-entry-card { background: #312e81 !important; }
-  body.season-valentine .subj-math { background: #db2777; } body.season-valentine .subj-english { background: #e11d48; } body.season-valentine .subj-history { background: #be185d; } body.season-valentine .subj-science { background: #f472b6; }
+  body.season-valentine .subj-math { background: #db2777; } body.season-valentine .subj-english { background: #e11d48; } body.season-valentine .subj-history { background: #be185d; } body.season-valentine .subj-science { background: #f472b6; } body.season-valentine .subj-finance { background: #9d174d; }
   body.season-valentine .card-add { background: #ec4899; } body.season-valentine .card-sub { background: #db2777; } body.season-valentine .card-mul { background: #f43f5e; } body.season-valentine .card-div { background: #fb7185; } body.season-valentine .card-pct { background: #e11d48; } body.season-valentine .card-pemdas { background: #9d174d; } body.season-valentine .card-missing { background: #f9a8d4; } body.season-valentine .card-word { background: #be185d; }
   body.season-valentine .mixed-banner { background: #500724; } body.season-valentine .stories-entry-card { background: #db2777 !important; }
-  body.season-anniversary .subj-math { background: #4f46e5; } body.season-anniversary .subj-english { background: #db2777; } body.season-anniversary .subj-history { background: #0d9488; } body.season-anniversary .subj-science { background: #d97706; }
+  body.season-anniversary .subj-math { background: #4f46e5; } body.season-anniversary .subj-english { background: #db2777; } body.season-anniversary .subj-history { background: #0d9488; } body.season-anniversary .subj-science { background: #d97706; } body.season-anniversary .subj-finance { background: #92400e; }
   body.season-anniversary .card-add { background: #6366f1; } body.season-anniversary .card-sub { background: #4f46e5; } body.season-anniversary .card-mul { background: #db2777; } body.season-anniversary .card-div { background: #0d9488; } body.season-anniversary .card-pct { background: #d97706; } body.season-anniversary .card-pemdas { background: #4338ca; } body.season-anniversary .card-missing { background: #0891b2; } body.season-anniversary .card-word { background: #059669; }
   body.season-anniversary .mixed-banner { background: #1e1b4b; } body.season-anniversary .stories-entry-card { background: #4f46e5 !important; }
-  body.season-halloween .subj-math { background: #3b0764; } body.season-halloween .subj-english { background: #571c0e; } body.season-halloween .subj-history { background: #7c2d12; } body.season-halloween .subj-science { background: #14532d; }
+  body.season-halloween .subj-math { background: #3b0764; } body.season-halloween .subj-english { background: #571c0e; } body.season-halloween .subj-history { background: #7c2d12; } body.season-halloween .subj-science { background: #14532d; } body.season-halloween .subj-finance { background: #713f12; }
   body.season-halloween .card-add { background: #7c2d12; } body.season-halloween .card-sub { background: #431407; } body.season-halloween .card-mul { background: #ea580c; } body.season-halloween .card-div { background: #581c0e; } body.season-halloween .card-pct { background: #f97316; } body.season-halloween .card-pemdas { background: #1e1b2e; } body.season-halloween .card-missing { background: #365314; } body.season-halloween .card-word { background: #9a3412; }
   body.season-halloween .mixed-banner { background: #170a1f; } body.season-halloween .stories-entry-card { background: #7c2d12 !important; }
   .newyear-only, .valentine-only, .anniversary-only, .halloween-only { display: none; }
@@ -1229,6 +1230,14 @@
         <div class="subject-avg" id="subjectScienceAvg"></div>
         <div class="subject-go"><span>Enter</span></div>
       </button>
+      <button type="button" class="subject-card subj-finance" id="subjectFinanceBtn" style="grid-column: span 2;">
+        <span class="subject-tag">Now Available</span>
+        <div class="subject-symbol">💰</div>
+        <h3 class="subject-title">Financial Literacy</h3>
+        <p class="subject-desc">Needs and wants, coins and bills, saving, budgeting, and spending wisely — money skills for life.</p>
+        <div class="subject-avg" id="subjectFinanceAvg"></div>
+        <div class="subject-go"><span>Enter</span></div>
+      </button>
     </div>
 
     <button type="button" class="review-entry hidden" id="reviewEntryCard">
@@ -1256,7 +1265,7 @@
       </div>
       <div class="pet-shop-title"><button type="button" class="pet-shop-toggle" id="petShopToggle" aria-expanded="false" aria-controls="petShop"><span>Kitten Shop 🛍️</span><span class="pet-shop-chev" aria-hidden="true">▾</span></button></div>
       <div class="pet-shop" id="petShop" hidden></div>
-      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and 1 🐾 for every correct answer in English lessons, Short Stories, History lessons, and Science lessons (retakes earn a little less). Save your coins to feed, bathe, dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛 Keep all of Mochi's bars at 80% or higher and your Leaderboard points get a ⭐ Points ×2 bonus!</p>
+      <p class="pet-note">Earn Paw Coins from correct answers: 1 🐾 for every 2 correct in timed Math games, and 1 🐾 for every correct answer in English lessons, Short Stories, History lessons, Science lessons, and Money lessons (retakes earn a little less). Save your coins to feed, bathe, dress your kitten! Tip: drag an item onto Mochi — or just tap it! Use ‹ › to scroll the items sideways. Tap Mochi herself to pet her 💛 Keep all of Mochi's bars at 80% or higher and your Leaderboard points get a ⭐ Points ×2 bonus!</p>
     </div>
 
   </div>
@@ -1598,6 +1607,31 @@
       <div class="pill-stat">Learn → Practice → Master</div>
     </div>
     <div class="subject-cards" id="scienceCards"></div>
+  </div>
+
+  <!-- ======= FINANCE VIEW (Financial Literacy lessons) ======= -->
+  <div id="financeView" class="hidden">
+    <div class="subjects-back-row">
+      <button type="button" class="back-btn" id="finBackBtn">← Subjects</button>
+    </div>
+    <div class="hero">
+      <span class="hero-eyebrow">Money Skills for Life</span>
+      <h1>Learn <span class="grad">Money</span><br>One Lesson at a Time</h1>
+      <div class="hero-symbols">
+        <div class="mini-sym" style="background:#b45309">💰</div>
+        <div class="mini-sym" style="background:#ca8a04">🪙</div>
+        <div class="mini-sym" style="background:#92400e">🏦</div>
+        <div class="mini-sym" style="background:#059669">🎯</div>
+      </div>
+    </div>
+    <div class="section-head">
+      <div>
+        <h2>Choose Your Lesson</h2>
+        <p>Read the lecture first, learn how money works, then take the Quick Check practice.</p>
+      </div>
+      <div class="pill-stat">Learn → Practice → Master</div>
+    </div>
+    <div class="subject-cards" id="financeCards"></div>
   </div>
 
   <!-- ======= LESSON VIEW (lecture + practice) ======= -->
@@ -2249,6 +2283,7 @@
         localStorage.removeItem("mathmaster_english_stories");
         localStorage.removeItem("mathmaster_history_progress");
         localStorage.removeItem("mathmaster_science_progress");
+        localStorage.removeItem("mathmaster_finance_progress");
         localStorage.setItem("mathmaster_season_start", cur);
       } catch (e) {}
     }
@@ -3130,6 +3165,7 @@
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    financeView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     homeView.classList.remove("hidden");
@@ -3143,6 +3179,7 @@
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    financeView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     subjectsView.classList.remove("hidden");
@@ -3164,6 +3201,7 @@
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    financeView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     ranksView.classList.remove("hidden");
@@ -3371,6 +3409,7 @@
     var eng = englishSubjectScore();
     var hist = historySubjectScore();
     var sci = scienceSubjectScore();
+    var fin = financeSubjectScore();
     var mEl = document.getElementById("subjectMathAvg");
     if (mEl) mEl.textContent = mathAvg === null ? "" : "DepEd grade: " + mathAvg;
     var eEl = document.getElementById("subjectEnglishAvg");
@@ -3379,6 +3418,8 @@
     if (hEl) hEl.textContent = hist ? "Average: " + hist.score + "% • " + hist.doneCount + "/" + hist.totalLessons + " finished" : "";
     var sEl = document.getElementById("subjectScienceAvg");
     if (sEl) sEl.textContent = sci ? "Average: " + sci.score + "% • " + sci.doneCount + "/" + sci.totalLessons + " finished" : "";
+    var fEl = document.getElementById("subjectFinanceAvg");
+    if (fEl) fEl.textContent = fin ? "Average: " + fin.score + "% • " + fin.doneCount + "/" + fin.totalLessons + " finished" : "";
     renderStreak();
     refreshReviewEntry();
   }
@@ -3879,7 +3920,7 @@
       var k = key || (name || "").trim().toLowerCase();
       if (!k) return null;
       var p = byKey[k];
-      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, lesGames: 0, lesCorrect: 0, lesTotal: 0, lesPoints: 0, lesStars: 0, eng: {}, stories: {}, hist: {}, sci: {} }; order.push(k); }
+      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, lesGames: 0, lesCorrect: 0, lesTotal: 0, lesPoints: 0, lesStars: 0, eng: {}, stories: {}, hist: {}, sci: {}, fin: {} }; order.push(k); }
       if (name) p.name = name;
       return p;
     }
@@ -3960,6 +4001,24 @@
       var sGuest = guestP || ensureP("Guest Player", "__device");
       for (var sd2 in sAll.device) { if (sAll.device[sd2] && sAll.device[sd2].done) sGuest.sci[sd2] = sAll.device[sd2].best || 0; }
     }
+    var fAll = loadFinAll();
+    for (var fb in (fAll.byName || {})) {
+      if (!Object.prototype.hasOwnProperty.call(fAll.byName, fb)) continue;
+      var fProg2 = fAll.byName[fb];
+      var fpp = ensureP(fb === "__device" ? "Guest Player" : fb, fb);
+      if (!fpp) continue;
+      for (var fid2 in fProg2) { if (fProg2[fid2] && fProg2[fid2].done) fpp.fin[fid2] = fProg2[fid2].best || 0; }
+    }
+    if (curKey) {
+      var fDev = fAll.device || {};
+      if (Object.keys(fDev).some(function (dk) { return fDev[dk] && fDev[dk].done; })) {
+        var fMe = ensureP(curName, curKey);
+        for (var fd in fDev) { if (fDev[fd] && fDev[fd].done) fMe.fin[fd] = Math.max(fMe.fin[fd] || 0, fDev[fd].best || 0); }
+      }
+    } else if (Object.keys(fAll.device || {}).some(function (dk) { return fAll.device[dk] && fAll.device[dk].done; })) {
+      var fGuest = guestP || ensureP("Guest Player", "__device");
+      for (var fd2 in fAll.device) { if (fAll.device[fd2] && fAll.device[fd2].done) fGuest.fin[fd2] = fAll.device[fd2].best || 0; }
+    }
     // Lesson-type aggregates (games/correct/points/stars from every English, Story, and
     // History attempt) so the shared rankings count lesson play the same way as Math.
     order.forEach(function (kk) {
@@ -3968,11 +4027,12 @@
       var ea = kk === "__device" ? englishScoreFor("") : englishScoreFor(kk);
       var ha = kk === "__device" ? historyScoreFor("") : historyScoreFor(kk);
       var sa = kk === "__device" ? scienceScoreFor("") : scienceScoreFor(kk);
-      pp2.lesGames = (ea ? ea.games || 0 : 0) + (ha ? ha.games || 0 : 0) + (sa ? sa.games || 0 : 0);
-      pp2.lesCorrect = (ea ? ea.correct || 0 : 0) + (ha ? ha.correct || 0 : 0) + (sa ? sa.correct || 0 : 0);
-      pp2.lesTotal = (ea ? ea.total || 0 : 0) + (ha ? ha.total || 0 : 0) + (sa ? sa.total || 0 : 0);
-      pp2.lesPoints = (ea ? ea.points || 0 : 0) + (ha ? ha.points || 0 : 0) + (sa ? sa.points || 0 : 0);
-      pp2.lesStars = (ea ? ea.stars || 0 : 0) + (ha ? ha.stars || 0 : 0) + (sa ? sa.stars || 0 : 0);
+      var fa = kk === "__device" ? financeScoreFor("") : financeScoreFor(kk);
+      pp2.lesGames = (ea ? ea.games || 0 : 0) + (ha ? ha.games || 0 : 0) + (sa ? sa.games || 0 : 0) + (fa ? fa.games || 0 : 0);
+      pp2.lesCorrect = (ea ? ea.correct || 0 : 0) + (ha ? ha.correct || 0 : 0) + (sa ? sa.correct || 0 : 0) + (fa ? fa.correct || 0 : 0);
+      pp2.lesTotal = (ea ? ea.total || 0 : 0) + (ha ? ha.total || 0 : 0) + (sa ? sa.total || 0 : 0) + (fa ? fa.total || 0 : 0);
+      pp2.lesPoints = (ea ? ea.points || 0 : 0) + (ha ? ha.points || 0 : 0) + (sa ? sa.points || 0 : 0) + (fa ? fa.points || 0 : 0);
+      pp2.lesStars = (ea ? ea.stars || 0 : 0) + (ha ? ha.stars || 0 : 0) + (sa ? sa.stars || 0 : 0) + (fa ? fa.stars || 0 : 0);
     });
     // Attach this device's profile photo for YOURSELF only, so it shows in the online
     // rankings. (Another player's photo is only ever sent from their own device/name.)
@@ -4251,7 +4311,7 @@
       (total > 0 ? (" • " + correct + "/" + total + " correct") : " • no timed games") +
       (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") +
       (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") +
-      (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") +
+      (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + (pl.finScore !== null && pl.finScore !== undefined ? (" • Money " + pl.finScore + "%") : "") +
       '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + starsVal + "</span>";
   }
   function applyRankJob(job, vals) {
@@ -4439,21 +4499,24 @@
       pl.histScore = histP ? histP.score : null;
       var sciP = scienceScoreFor(pl.key);
       pl.sciScore = sciP ? sciP.score : null;
+      var finP = financeScoreFor(pl.key);
+      pl.finScore = finP ? finP.score : null;
       var parts = [];
       if (pl.mathGrade !== null) parts.push(pl.mathGrade);
       if (engP) parts.push(engP.score);
       if (histP) parts.push(histP.score);
       if (sciP) parts.push(sciP.score);
+      if (finP) parts.push(finP.score);
       pl.overall = parts.length ? Math.round(parts.reduce(function (a2, b2) { return a2 + b2; }, 0) / parts.length) : null;
       pl.avg = pl.overall === null ? 60 : pl.overall;
       // Lesson-type work (English lessons + Short Stories + History) earns Leaderboard
       // points and stars on EVERY attempt (credited %), and every attempt also counts
       // as a game with its correct answers — shown in the display totals below.
-      pl.score += (engP ? engP.points || 0 : 0) + (histP ? histP.points || 0 : 0) + (sciP ? sciP.points || 0 : 0);
-      pl.stars += (engP ? engP.stars || 0 : 0) + (histP ? histP.stars || 0 : 0) + (sciP ? sciP.stars || 0 : 0);
-      pl.dispSessions = pl.sessions + (engP ? engP.games || 0 : 0) + (histP ? histP.games || 0 : 0) + (sciP ? sciP.games || 0 : 0);
-      pl.dispCorrect = pl.correct + (engP ? engP.correct || 0 : 0) + (histP ? histP.correct || 0 : 0) + (sciP ? sciP.correct || 0 : 0);
-      pl.dispTotal = pl.total + (engP ? engP.total || 0 : 0) + (histP ? histP.total || 0 : 0) + (sciP ? sciP.total || 0 : 0);
+      pl.score += (engP ? engP.points || 0 : 0) + (histP ? histP.points || 0 : 0) + (sciP ? sciP.points || 0 : 0) + (finP ? finP.points || 0 : 0);
+      pl.stars += (engP ? engP.stars || 0 : 0) + (histP ? histP.stars || 0 : 0) + (sciP ? sciP.stars || 0 : 0) + (finP ? finP.stars || 0 : 0);
+      pl.dispSessions = pl.sessions + (engP ? engP.games || 0 : 0) + (histP ? histP.games || 0 : 0) + (sciP ? sciP.games || 0 : 0) + (finP ? finP.games || 0 : 0);
+      pl.dispCorrect = pl.correct + (engP ? engP.correct || 0 : 0) + (histP ? histP.correct || 0 : 0) + (sciP ? sciP.correct || 0 : 0) + (finP ? finP.correct || 0 : 0);
+      pl.dispTotal = pl.total + (engP ? engP.total || 0 : 0) + (histP ? histP.total || 0 : 0) + (sciP ? sciP.total || 0 : 0) + (finP ? finP.total || 0 : 0);
     });
     // The current player joins the rankings with English progress alone (no Math games yet).
     var curKey2 = savedName().trim().toLowerCase();
@@ -4461,13 +4524,15 @@
       var myEng2 = englishScoreFor(curKey2);
       var myHist2 = historyScoreFor(curKey2);
       var mySci2 = scienceScoreFor(curKey2);
-      if (myEng2 || myHist2 || mySci2) {
+      var myFin2 = financeScoreFor(curKey2);
+      if (myEng2 || myHist2 || mySci2 || myFin2) {
         var myParts = [];
         if (myEng2) myParts.push(myEng2.score);
         if (myHist2) myParts.push(myHist2.score);
         if (mySci2) myParts.push(mySci2.score);
+        if (myFin2) myParts.push(myFin2.score);
         var myOverall = Math.round(myParts.reduce(function (a3, b3) { return a3 + b3; }, 0) / myParts.length);
-        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, dispSessions: (myEng2 ? myEng2.games || 0 : 0) + (myHist2 ? myHist2.games || 0 : 0) + (mySci2 ? mySci2.games || 0 : 0), dispCorrect: (myEng2 ? myEng2.correct || 0 : 0) + (myHist2 ? myHist2.correct || 0 : 0) + (mySci2 ? mySci2.correct || 0 : 0), dispTotal: (myEng2 ? myEng2.total || 0 : 0) + (myHist2 ? myHist2.total || 0 : 0) + (mySci2 ? mySci2.total || 0 : 0), stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0) + (mySci2 ? mySci2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0) + (mySci2 ? mySci2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, sciScore: mySci2 ? mySci2.score : null, overall: myOverall, avg: myOverall });
+        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, dispSessions: (myEng2 ? myEng2.games || 0 : 0) + (myHist2 ? myHist2.games || 0 : 0) + (mySci2 ? mySci2.games || 0 : 0) + (myFin2 ? myFin2.games || 0 : 0), dispCorrect: (myEng2 ? myEng2.correct || 0 : 0) + (myHist2 ? myHist2.correct || 0 : 0) + (mySci2 ? mySci2.correct || 0 : 0) + (myFin2 ? myFin2.correct || 0 : 0), dispTotal: (myEng2 ? myEng2.total || 0 : 0) + (myHist2 ? myHist2.total || 0 : 0) + (mySci2 ? mySci2.total || 0 : 0) + (myFin2 ? myFin2.total || 0 : 0), stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0) + (mySci2 ? mySci2.stars || 0 : 0) + (myFin2 ? myFin2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0) + (mySci2 ? mySci2.points || 0 : 0) + (myFin2 ? myFin2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, sciScore: mySci2 ? mySci2.score : null, finScore: myFin2 ? myFin2.score : null, overall: myOverall, avg: myOverall });
       }
     }
     // No saved name yet, but English was finished on this device (lessons/stories done before the
@@ -4477,13 +4542,15 @@
       var guestEng = englishScoreFor("");
       var guestHist = historyScoreFor("");
       var guestSci = scienceScoreFor("");
-      if (guestEng || guestHist || guestSci) {
+      var guestFin = financeScoreFor("");
+      if (guestEng || guestHist || guestSci || guestFin) {
         var guestParts = [];
         if (guestEng) guestParts.push(guestEng.score);
         if (guestHist) guestParts.push(guestHist.score);
         if (guestSci) guestParts.push(guestSci.score);
+        if (guestFin) guestParts.push(guestFin.score);
         var guestOverall = Math.round(guestParts.reduce(function (a4, b4) { return a4 + b4; }, 0) / guestParts.length);
-        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, dispSessions: (guestEng ? guestEng.games || 0 : 0) + (guestHist ? guestHist.games || 0 : 0) + (guestSci ? guestSci.games || 0 : 0), dispCorrect: (guestEng ? guestEng.correct || 0 : 0) + (guestHist ? guestHist.correct || 0 : 0) + (guestSci ? guestSci.correct || 0 : 0), dispTotal: (guestEng ? guestEng.total || 0 : 0) + (guestHist ? guestHist.total || 0 : 0) + (guestSci ? guestSci.total || 0 : 0), stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0) + (guestSci ? guestSci.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0) + (guestSci ? guestSci.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, sciScore: guestSci ? guestSci.score : null, overall: guestOverall, avg: guestOverall });
+        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, dispSessions: (guestEng ? guestEng.games || 0 : 0) + (guestHist ? guestHist.games || 0 : 0) + (guestSci ? guestSci.games || 0 : 0) + (guestFin ? guestFin.games || 0 : 0), dispCorrect: (guestEng ? guestEng.correct || 0 : 0) + (guestHist ? guestHist.correct || 0 : 0) + (guestSci ? guestSci.correct || 0 : 0) + (guestFin ? guestFin.correct || 0 : 0), dispTotal: (guestEng ? guestEng.total || 0 : 0) + (guestHist ? guestHist.total || 0 : 0) + (guestSci ? guestSci.total || 0 : 0) + (guestFin ? guestFin.total || 0 : 0), stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0) + (guestSci ? guestSci.stars || 0 : 0) + (guestFin ? guestFin.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0) + (guestSci ? guestSci.points || 0 : 0) + (guestFin ? guestFin.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, sciScore: guestSci ? guestSci.score : null, finScore: guestFin ? guestFin.score : null, overall: guestOverall, avg: guestOverall });
       }
     }
     // Merge shared-server (online) players with the device-local list by player key.
@@ -4499,6 +4566,7 @@
           engScore: ("engScore" in op ? op.engScore : null),
           histScore: ("histScore" in op ? op.histScore : null),
           sciScore: ("sciScore" in op ? op.sciScore : null),
+          finScore: ("finScore" in op ? op.finScore : null),
           overall: ("overall" in op ? op.overall : null),
           avg: ("avg" in op ? op.avg : 60),
           photo: validLocalPhoto(op.photo)
@@ -4610,7 +4678,7 @@
         '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>" +
         '<div class="rr-main">' +
           '<div class="rr-name">' + escapeHtml(pl.name || "") + (isMe ? '<span class="you-badge">YOU</span>' : "") + "</div>" +
-          '<div class="rr-meta">' + ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) + (((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) === 1 ? " game" : " games") + (((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) > 0 ? (" • " + ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0) + "/" + ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
+          '<div class="rr-meta">' + ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) + (((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) === 1 ? " game" : " games") + (((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) > 0 ? (" • " + ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0) + "/" + ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + (pl.finScore !== null && pl.finScore !== undefined ? (" • Money " + pl.finScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
         "</div>" +
         '<div class="rr-tip"><span class="rr-rank">' + rank + '</span><span class="rr-suf">' + rrSuf + "</span></div>" +
       "</div>";
@@ -5134,6 +5202,7 @@
   var storiesView = document.getElementById("storiesView");
   var historyView = document.getElementById("historyView");
   var scienceView = document.getElementById("scienceView");
+  var financeView = document.getElementById("financeView");
   var lessonView = document.getElementById("lessonView");
   var lesCur = null, lesIdx = 0, lesScore = 0, lesMistakes = 0;
 
@@ -6115,6 +6184,356 @@
     showLessonView();
   }
 
+  // ---------- Financial Literacy: professor-style lessons (Learn -> Practice -> Master) ----------
+  // Progress lives in its own by-name store (mathmaster_finance_progress), mirroring Science,
+  // so Money joins the landing average and the Leaderboard overall like Math, English, History, Science.
+  var FIN_PROGRESS_KEY = "mathmaster_finance_progress";
+  function loadFinAll() {
+    try {
+      var v = JSON.parse(localStorage.getItem(FIN_PROGRESS_KEY) || "{}");
+      if (!v || typeof v !== "object") return { byName: {}, device: {} };
+      if (!v.byName || typeof v.byName !== "object") v.byName = {};
+      if (!v.device || typeof v.device !== "object") v.device = {};
+      return v;
+    } catch (e) { return { byName: {}, device: {} }; }
+  }
+  function saveFinAll(all) { try { localStorage.setItem(FIN_PROGRESS_KEY, JSON.stringify(all)); } catch (e) {} }
+  function loadFinProgress() {
+    var all = loadFinAll(), k = engNameKey();
+    var mine = all.byName[k] || {};
+    if (k !== "__device") return mergeEngProg(all.device, mine);
+    return mine;
+  }
+  function saveFinProgress(p) {
+    var all = loadFinAll(), k = engNameKey();
+    if (k === "__device") all.device = p; else all.byName[k] = p;
+    saveFinAll(all);
+  }
+  // One player's Money average: mean of best scores over completed lessons (null if none).
+  function financeScoreFor(nameKey) {
+    if (typeof FIN_LESSONS === "undefined" || !FIN_LESSONS) return null;
+    var all = loadFinAll();
+    var prog = all.byName[nameKey] || {};
+    var curKey = savedName().trim().toLowerCase();
+    if (nameKey && nameKey === curKey) prog = mergeEngProg(all.device, prog);
+    else if (!nameKey) prog = all.device || {};
+    var sum = 0, n = 0, pts = 0, sts = 0, games = 0, cor = 0, tot = 0;
+    for (var i = 0; i < FIN_LESSONS.length; i++) {
+      var pr = prog[FIN_LESSONS[i].id];
+      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.pts != null ? pr.pts : (pr.best || 0); sts += pr.sts != null ? pr.sts : lessonStarsFor(pr.best || 0); games += pr.attempts || 1; cor += pr.correct || 0; tot += pr.total || 0; }
+    }
+    if (!n) return null;
+    return { score: Math.round(sum / n), doneCount: n, totalLessons: FIN_LESSONS.length, points: pts, stars: sts, games: games, correct: cor, total: tot };
+  }
+  function financeSubjectScore() {
+    return financeScoreFor(savedName().trim().toLowerCase());
+  }
+
+  var FIN_LESSONS = [
+    {
+      id: "needs-wants", tag: "Beginner Lesson", symbol: "🛒", title: "Needs and Wants",
+      desc: "Food or toys? Learn the difference between what we need and what we just want.",
+      grad: "#b45309",
+      intro: `Every day, we spend money on many things. Some things we <strong>need</strong> to live and learn. Other things are <strong>wants</strong> — nice to have, but we can live without them. Knowing the difference helps you spend your money wisely!`,
+      sections: [
+        { h: "Needs keep us alive and healthy", b: `<p><strong>Needs</strong> are things we must have every day. We need <strong>food and clean water</strong> to grow strong, a <strong>safe home or shelter</strong>, <strong>clothes</strong>, and basics for school like a notebook and pencil. Without these, we get sick or cannot learn well.</p><div class="example-box">✅ Needs: rice and egg for lunch • clean drinking water • a school bag • slippers for rainy days</div>` },
+        { h: "Wants are nice, but not a must", b: `<p><strong>Wants</strong> make life more fun, but we can survive without them. Toys, candies, gadgets, stickers, and branded shoes are wants. There is nothing wrong with wants — everyone enjoys them! The secret is to buy wants <strong>only after</strong> your needs are covered.</p><div class="example-box">✅ Wants: a new toy car • ice cream • extra stickers • a game load &nbsp;•&nbsp; ❌ A want can wait. A need cannot.</div>` },
+        { h: "The needs-first rule", b: `<p>Smart spenders follow the <strong>needs-first rule</strong>: pay for needs first, save a little, and only then spend on wants. If you buy a toy first and run out of money for food or school supplies, that is spending in the wrong order.</p><div class="tip-box">⚠️ Tip: When you get allowance, list your needs for the day first. Whatever is left can be split between saving and one small want.</div>` },
+        { h: "Sort it: need or want?", b: `<p>Ask two questions for every item: <strong>“Do I need this to live, eat, wear, or learn?”</strong> If yes, it is a need. If the answer is no, but it looks fun, it is a want. Some items can be both — shoes are a need, but very expensive designer shoes are a want.</p><p>You can practice sorting with your family at the market: point at things and say “need” or “want.” You will get faster every time!</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> <strong>Needs</strong> (food, water, shelter, clothes, school basics) keep us alive and learning. <strong>Wants</strong> (toys, candy, gadgets) are fun extras. Always buy needs first, save a little, then enjoy wants with what remains.`,
+      practice: [
+        { q: "Which of these is a NEED?", opts: ["A new toy car", "Clean drinking water", "Candies", "Stickers"], ans: 1, why: "Clean drinking water keeps us alive and healthy, so it is a need." },
+        { q: "A video game load is an example of…", opts: ["A need", "A want", "A saving", "A bill"], ans: 1, why: "Games are fun but we can live and learn without them, so it is a want." },
+        { q: "What is the needs-first rule?", opts: ["Buy toys before food", "Spend everything at once", "Pay for needs first, save a little, then wants", "Never buy anything"], ans: 2, why: "Needs come first, then saving, then wants with what is left." },
+        { q: "Expensive designer shoes, when you already have school shoes, are a…", opts: ["Need", "Want", "Saving", "Budget"], ans: 1, why: "You already have shoes for school, so the fancy pair is an extra — a want." },
+        { q: "Which list shows only needs?", opts: ["Rice, water, notebook, slippers", "Ice cream, toys, game load", "Stickers, candy, balloon", "Poster, ribbon, keychain"], ans: 0, why: "Rice, water, a notebook, and slippers are things needed for life and school." }
+      ]
+    },
+    {
+      id: "coins-and-bills", tag: "Beginner Lesson", symbol: "🪙", title: "Philippine Coins and Bills",
+      desc: "Centavos, peso coins, and paper bills — meet the money of the Philippines!",
+      grad: "#ca8a04",
+      intro: `In the Philippines we pay with <strong>peso (₱)</strong> money. Some money is made of metal circles called <strong>coins</strong>, and some is printed paper called <strong>bills</strong> or banknotes. Let us get to know them all!`,
+      sections: [
+        { h: "Centavo coins: smaller than one peso", b: `<p>One peso is divided into <strong>centavos</strong>. The centavo coins are <strong>1 sentimo, 5 sentimo, 10 sentimo, and 25 sentimo</strong>. They are handy for small prices, but many stores now round small amounts. Remember: <strong>100 sentimo = ₱1.00</strong>.</p><div class="example-box">✅ 4 coins of 25 sentimo = 100 sentimo = ₱1 &nbsp;•&nbsp; ✅ 2 coins of 10 sentimo = 20 sentimo</div>` },
+        { h: "Peso coins: 1, 5, 10, and 20", b: `<p>Our peso coins are <strong>₱1, ₱5, ₱10, and ₱20</strong>. The ₱5 coin is gold-colored and round. The ₱10 coin has a ring shape. The ₱20 coin is the biggest peso coin. Bigger and heavier coins usually mean bigger value — but always check the number printed on the coin!</p>` },
+        { h: "Paper bills: 20 up to 1,000", b: `<p>Paper bills come in <strong>₱20, ₱50, ₱100, ₱200, ₱500, and ₱1,000</strong>. Each bill has a color and pictures of Filipino heroes and landmarks. The ₱1,000 bill is the biggest value. One ₱100 bill equals five ₱20 bills — or ten ₱10 coins!</p><div class="tip-box">⚠️ Tip: A ₱100 bill is worth more than a ₱20 coin, even though paper feels lighter than metal. Value is the number printed, not the weight.</div>` },
+        { h: "Counting mixed money", b: `<p>To count mixed money, group it by value: add the bills first, then the coins. Example: one ₱50 bill, three ₱20 coins, and one ₱10 coin equals ₱50 + ₱60 + ₱10 = <strong>₱120</strong>. Counting carefully helps you pay the right amount and check your change.</p><p>Practice at home: ask a grown-up to give you some coins and bills, then count the total before you spend anything.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Philippine money = <strong>centavo coins</strong> (1, 5, 10, 25 sentimo), <strong>peso coins</strong> (₱1, ₱5, ₱10, ₱20), and <strong>bills</strong> (₱20, ₱50, ₱100, ₱200, ₱500, ₱1,000). 100 sentimo = ₱1. Group by value when counting.`,
+      practice: [
+        { q: "Which is the biggest peso coin?", opts: ["₱1 coin", "₱5 coin", "₱10 coin", "₱20 coin"], ans: 3, why: "The ₱20 coin is the highest-value peso coin." },
+        { q: "How many sentimo make ₱1.00?", opts: ["10 sentimo", "25 sentimo", "50 sentimo", "100 sentimo"], ans: 3, why: "One peso equals 100 sentimo." },
+        { q: "One ₱100 bill equals how many ₱20 bills?", opts: ["Two", "Five", "Ten", "One"], ans: 1, why: "₱20 × 5 = ₱100, so five ₱20 bills equal one ₱100 bill." },
+        { q: "What is ₱50 + three ₱20 coins + one ₱10 coin?", opts: ["₱70", "₱110", "₱120", "₱80"], ans: 2, why: "₱50 + ₱60 + ₱10 = ₱120." },
+        { q: "Which is worth more?", opts: ["₱20 coin", "₱50 bill", "₱10 coin", "25 sentimo coin"], ans: 1, why: "A ₱50 bill is worth more than ₱20, ₱10, or 25 sentimo." }
+      ]
+    },
+    {
+      id: "piggy-bank-saving", tag: "Beginner Lesson", symbol: "🐷", title: "Saving in a Piggy Bank",
+      desc: "Small coins today become big treasures tomorrow. Start your alkansya habit!",
+      grad: "#92400e",
+      intro: `Have you seen a pig-shaped clay bank called an <strong>alkansya</strong>? It is a piggy bank where you drop coins and bills. <strong>Saving</strong> means keeping some of your money for later instead of spending it all now. Let us learn how saving works!`,
+      sections: [
+        { h: "What saving means", b: `<p>Saving is <strong>keeping part of your money</strong> instead of spending everything today. Saved money can pay for future needs — school supplies next month, a gift for Mother's Day, or an emergency like a broken umbrella. Money you save is money you protect from impulse spending.</p>` },
+        { h: "Pay yourself first", b: `<p>Here is the golden rule of saving: <strong>pay yourself first</strong>. The moment you receive allowance or gift money, put a part — even just ₱5 or ₱10 — into your alkansya <em>before</em> you buy anything. If you spend first and try to save the leftover, there is usually nothing left!</p><div class="tip-box">⚠️ Tip: Saving ₱10 every day is ₱70 in one week and about ₱300 in a month. Small amounts grow fast!</div>` },
+        { h: "Keep your savings safe", b: `<p>Choose a safe spot for your alkansya: a dry drawer, a shelf away from water, or a bag kept with a trusted adult. Paper bills should stay dry and flat. Tell a parent or guardian where your savings are, so they can help you guard them.</p><div class="example-box">✅ Good: alkansya in a dry cabinet &nbsp;•&nbsp; ❌ Risky: loose coins in a wet school bag that can get lost</div>` },
+        { h: "When can you use your savings?", b: `<p>Saved money has three good uses: <strong>planned goals</strong> (the toy or book you saved for), <strong>future needs</strong> (school projects), and <strong>real emergencies</strong> (something important broke). Opening the alkansya for every small candy defeats the habit.</p><p>Set a rule with your family, like “We open the alkansya only on the last day of the month together.” A clear rule makes saving easier and more exciting.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Saving = <strong>keeping some money for later</strong>. Follow “pay yourself first,” save small amounts regularly, keep your alkansya safe and dry, and open it only for goals, future needs, or real emergencies.`,
+      practice: [
+        { q: "Saving means…", opts: ["Spending all your money now", "Keeping some money for later", "Losing your money", "Giving money away"], ans: 1, why: "Saving means keeping part of your money for future use." },
+        { q: "What is “pay yourself first”?", opts: ["Buy a toy first", "Save part of your money before spending", "Spend everything", "Ask for more money"], ans: 1, why: "You set aside savings first, before buying anything." },
+        { q: "You save ₱10 every day for 7 days. How much do you have?", opts: ["₱10", "₱50", "₱70", "₱100"], ans: 2, why: "₱10 × 7 days = ₱70." },
+        { q: "Which is a GOOD use of savings?", opts: ["A candy on impulse", "School supplies needed next month", "Every sticker in the store", "A toy you saw once"], ans: 1, why: "Future needs like school supplies are a good use of saved money." },
+        { q: "Where is the safest place for paper bills?", opts: ["In a wet bag", "Under a wet floor mat", "In a dry alkansya or wallet", "Inside a shoe"], ans: 2, why: "Dry, safe storage protects bills from damage and loss." }
+      ]
+    },
+    {
+      id: "budgeting-allowance", tag: "Beginner Lesson", symbol: "🎒", title: "Budgeting Your Allowance",
+      desc: "Plan your baon before you spend it — food, water, savings, and a little fun.",
+      grad: "#059669",
+      intro: `Your <strong>allowance</strong> (baon) is money given by your parents or guardians. A <strong>budget</strong> is a plan for how you will use it. Kids who budget never run out of baon before lunch is over. Let us make a baon plan!`,
+      sections: [
+        { h: "Plan before you spend", b: `<p>Before school, think about what your money must cover: snacks, water, small school needs, and savings. Writing a quick plan — even in your notebook — keeps your spending <strong>on purpose</strong> instead of “ubos agad” (gone right away) on the first recess bell.</p><div class="example-box">✅ Plan first: “₱30 food, ₱10 water, ₱10 savings” &nbsp;•&nbsp; ❌ No plan: buy everything you see, then hungry by noon</div>` },
+        { h: "A sample ₱50 baon budget", b: `<p>Suppose your baon is <strong>₱50</strong>. A balanced plan: <strong>₱30 for food, ₱10 for water or extra healthy snack, ₱10 to save</strong>. Adjust the numbers to your own baon and school prices. The key points: needs are funded, savings come every day, and wants fit only if money remains.</p>` },
+        { h: "Watch out for baon traps", b: `<p>Common traps: barkada pressure (“buy for everyone!”), pretty packaging at the school gate, and buying a big toy on Monday with the whole week's baon. A budget protects you from all three. It is okay to say, “Sorry, my baon is planned already.” True friends understand.</p><div class="tip-box">⚠️ Tip: Keep a tiny spending notebook. Writing what you spent for a week shows you exactly where your baon goes.</div>` },
+        { h: "What if your baon is not enough?", b: `<p>Sometimes baon cannot cover everything. Talk honestly with your parents or guardian — never steal or borrow secretly. Ways to stretch baon: bring water from home in a tumbler, buy plain healthy snacks, and skip extra wants on school days. A smaller baon with a good plan beats a big baon with no plan.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> A budget is a <strong>plan before spending</strong>. Cover needs first, save a little every day (pay yourself first), allow wants only from what remains, and watch out for barkada pressure and gate-side traps.`,
+      practice: [
+        { q: "A budget is…", opts: ["A plan for using your money", "A place to hide money", "A type of coin", "A store"], ans: 0, why: "A budget is a plan that decides where your money goes before you spend it." },
+        { q: "In a ₱50 baon plan from the lesson, how much is saved daily?", opts: ["₱0", "₱10", "₱30", "₱50"], ans: 1, why: "The sample plan saved ₱10 a day from a ₱50 baon." },
+        { q: "What is a baon trap?", opts: ["Bringing water from home", "Buying for the whole barkada to look rich", "Saving ₱10 a day", "Writing your plan in a notebook"], ans: 1, why: "Spending your baon for everyone pressure-style is a trap that empties your money fast." },
+        { q: "Your baon is too small for everything. What is the BEST thing to do?", opts: ["Steal from a classmate", "Borrow secretly", "Talk honestly with your parents and adjust your plan", "Skip lunch every day"], ans: 2, why: "Honest talks and a smarter plan (like bringing water from home) solve baon problems safely." },
+        { q: "Why keep a spending notebook?", opts: ["To make your handwriting pretty", "To see exactly where your baon goes", "To hide your money", "To impress your friends"], ans: 1, why: "Records show your spending habits so you can improve them." }
+      ]
+    },
+    {
+      id: "making-a-budget", tag: "Beginner Lesson", symbol: "📝", title: "Making a Simple Budget",
+      desc: "Money in, money out, savings aside — build a weekly budget that works.",
+      grad: "#0f766e",
+      intro: `A budget is like a <strong>map for your money</strong>. It shows where your money comes from, where it goes, and how much you keep for later. In this lesson you will build a simple weekly budget step by step!`,
+      sections: [
+        { h: "Step 1–2: List money in, list needs out", b: `<p>First, write down your <strong>money in</strong>: weekly allowance, gift money, or earnings from chores. Next, list your <strong>needs out</strong>: food, water, school supplies, fare. Money in minus needs out is the amount you can split into savings and wants.</p><div class="example-box">✅ Money in: ₱200 allowance &nbsp;•&nbsp; Needs: food ₱80, water ₱20 = ₱100 &nbsp;•&nbsp; Left: ₱100 for savings + wants</div>` },
+        { h: "Step 3: Divide into three groups", b: `<p>Many families use a simple three-group split for kids: <strong>spend on needs, enjoy some wants, and save some</strong>. From the ₱100 left above, you might save ₱40 and spend ₱60 on wants. Every family chooses different numbers — what matters is that <strong>saving is always one of the groups</strong>.</p>` },
+        { h: "Step 4: Track and adjust weekly", b: `<p>A budget is not a one-time drawing — check it every week. Prices change, a project comes up, or you receive extra gift money. Adjust the plan instead of abandoning it. If you overspent on wants this week, save a little extra next week to catch up.</p><div class="tip-box">⚠️ Tip: Review your budget with a parent every Sunday. Ten minutes of checking saves a week of “walang baon na.”</div>` },
+        { h: "Share a little, too", b: `<p>Some families add a fourth small group: <strong>sharing</strong> — a coin for a donation drive or help for a classmate. Even ₱5 shared with a happy heart teaches generosity. A complete kid budget can be: needs first, savings always, a little sharing, then wants from the rest.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Build a budget in 4 steps: <strong>list money in → list needs out → divide the rest (savings always included) → track and adjust weekly</strong>. A budget you review beats a budget you forget.`,
+      practice: [
+        { q: "What is the FIRST step in making a budget?", opts: ["Buy what you want", "List your money in", "Hide your allowance", "Spend on games"], ans: 1, why: "Budgets start by listing all the money coming in." },
+        { q: "Money in is ₱200. Needs cost ₱100. How much is left to split?", opts: ["₱50", "₱100", "₱150", "₱200"], ans: 1, why: "₱200 − ₱100 = ₱100 left for savings and wants." },
+        { q: "Which group should ALWAYS be in your budget?", opts: ["Toys", "Candies", "Savings", "Designer items"], ans: 2, why: "Saving is a fixed part of every good budget, not an afterthought." },
+        { q: "A budget should be…", opts: ["Drawn once and forgotten", "Checked and adjusted every week", "Kept secret forever", "Only used by adults"], ans: 1, why: "Weekly checks let you adjust when prices or plans change." },
+        { q: "Which is a good fourth group some families add?", opts: ["Overspending", "Secret borrowing", "Sharing a little with others", "Buying on impulse"], ans: 2, why: "A small sharing group teaches generosity while keeping the budget balanced." }
+      ]
+    },
+    {
+      id: "prices-and-change", tag: "Beginner Lesson", symbol: "🧾", title: "Prices and Change (Sukli)",
+      desc: "Read price tags, pay the right amount, and always check your sukli!",
+      grad: "#2563eb",
+      intro: `Every item in a store has a <strong>price</strong> — the amount you pay. When you give money bigger than the price, the store gives your extra back. That extra money is called <strong>change</strong>, or <strong>sukli</strong> in Filipino. Let us learn to handle both!`,
+      sections: [
+        { h: "Reading price tags", b: `<p>A <strong>price tag</strong> shows how much an item costs. Look for the ₱ sign and the number: “₱25” means twenty-five pesos. Bigger packs usually cost more, but check if the tag is per piece or per pack. Reading the tag before lining up at the cashier saves surprises.</p><div class="example-box">✅ Tag says ₱15/piece, you buy 2 pieces → 2 × ₱15 = ₱30 total &nbsp;•&nbsp; ✅ Tag says ₱45/pack → you pay ₱45 for the whole pack</div>` },
+        { h: "Change = payment − price", b: `<p>Change is computed by subtraction: <strong>change = amount you paid − price</strong>. If your notebook costs ₱65 and you pay with a ₱100 bill, your sukli is ₱100 − ₱65 = <strong>₱35</strong>. Always compute your change in your head <em>before</em> the cashier hands it to you — then checking becomes easy.</p>` },
+        { h: "The counting-up trick", b: `<p>Another way to check change is <strong>counting up</strong> from the price to what you paid. Price ₱65, paid ₱100: count ₱65 → ₱70 (₱5) → ₱80 (₱10) → ₱90 (₱10) → ₱100 (₱10). Total change: ₱5 + ₱10 + ₱10 + ₱10 = <strong>₱35</strong>. Same answer, and you can do it with coins in your hand.</p><div class="tip-box">⚠️ Tip: Stay at the counter until you have checked your change. Walking away makes corrections much harder.</div>` },
+        { h: "If your sukli is wrong", b: `<p>Mistakes happen — even cashiers are people. If your change seems short, politely say: “Excuse me, I think my sukli is ₱35, but I received ₱25.” Show your computation calmly. Most stores will gladly fix honest mistakes. Never shout or accuse; just ask kindly and show your math.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Read the <strong>price tag</strong> first. <strong>Change = paid − price</strong>. Check with subtraction or counting up, compute before the cashier hands it over, and politely ask if your sukli seems short.`,
+      practice: [
+        { q: "A juice costs ₱25. You pay with ₱100. Your sukli is…", opts: ["₱25", "₱50", "₱75", "₱100"], ans: 2, why: "₱100 − ₱25 = ₱75 change." },
+        { q: "What is sukli?", opts: ["The price tag", "The extra money returned to you", "A store discount", "A type of coin"], ans: 1, why: "Sukli is the change given back when you pay more than the price." },
+        { q: "A pen costs ₱65 and you pay ₱100. Counting up gives change of…", opts: ["₱25", "₱35", "₱45", "₱65"], ans: 1, why: "From ₱65 to ₱100 is ₱35." },
+        { q: "Your change seems short by ₱10. What is the BEST action?", opts: ["Shout at the cashier", "Leave and forget it", "Politely show your computation and ask to fix it", "Take an extra item to pay yourself back"], ans: 2, why: "Kindly showing your math helps the store fix honest mistakes." },
+        { q: "A tag says ₱15/piece. You buy 2 pieces. You pay…", opts: ["₱15", "₱20", "₱30", "₱45"], ans: 2, why: "2 × ₱15 = ₱30." }
+      ]
+    },
+    {
+      id: "comparing-prices", tag: "Everyday Lesson", symbol: "⚖️", title: "Comparing Prices",
+      desc: "Same item, different prices — learn to spot the better buy.",
+      grad: "#7c3aed",
+      intro: `Two stores can sell the <strong>same notebook</strong> at different prices. Smart buyers <strong>compare prices</strong> before paying — and they also check quality. In this lesson you will learn to find the better buy every time!`,
+      sections: [
+        { h: "Check the same item in two stores", b: `<p>Before buying, look at the price of the <strong>same item</strong> in at least two places — the school store, the market, and a sari-sari store. The cheaper store saves you money for savings or other needs. For big purchases, comparing can save a lot.</p><div class="example-box">✅ Notebook A: ₱45 at Store 1 &nbsp;•&nbsp; Notebook B (same kind): ₱38 at Store 2 → Store 2 saves ₱7</div>` },
+        { h: "Price per piece: the fair comparison", b: `<p>A big pack usually costs more in total but <strong>less per piece</strong>. Example: one candy costs ₱5. A pack of 10 candies costs ₱40 — that is only <strong>₱4 per candy</strong>! Dividing the pack price by the pieces gives the <strong>unit price</strong>, the fairest way to compare.</p><div class="tip-box">⚠️ Tip: Unit price = total price ÷ number of pieces. ₱40 ÷ 10 pieces = ₱4 per piece. Smaller unit price = better value (if quality is equal).</div>` },
+        { h: "Cheapest is not always best", b: `<p>The cheapest umbrella might break after one storm. A slightly pricier one that lasts a year is actually <strong>cheaper</strong> in the long run. Check quality: Is it sturdy? Does it do its job? A low price on something you must replace again and again wastes money.</p>` },
+        { h: "Sales, promos, and store tricks", b: `<p>Stores run <strong>promos</strong> like “buy 1 take 1.” A promo is only a good deal if you truly need the item. Buying one free glow stick you never use is still wasted money. Always ask: <strong>“Would I buy this at full price?”</strong> If not, the promo is probably a trick for your wallet.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Compare the <strong>same item</strong> in different stores. Use <strong>unit price</strong> (total ÷ pieces) for packs. Cheapest is not always best — durable quality saves more. A promo only helps if you truly need the item.`,
+      practice: [
+        { q: "A pack of 10 candies costs ₱40. What is the price per candy?", opts: ["₱10", "₱4", "₱5", "₱40"], ans: 1, why: "₱40 ÷ 10 pieces = ₱4 per candy." },
+        { q: "Why compare the SAME item in two stores?", opts: ["To waste time", "To find the cheaper price", "To buy both", "To impress friends"], ans: 1, why: "Comparing the same item shows which store offers the better price." },
+        { q: "The cheapest umbrella breaks after one storm. The pricier one lasts a year. Which is truly cheaper?", opts: ["The cheapest one", "The durable pricier one", "Neither — both are equal", "The one on sale"], ans: 1, why: "Replacing a broken cheap item again and again costs more than one durable item." },
+        { q: "Unit price means…", opts: ["The biggest price", "Total price divided by number of pieces", "The price of the box", "A promo code"], ans: 1, why: "Unit price = total price ÷ pieces, the fair way to compare packs." },
+        { q: "A “buy 1 take 1” promo on glow sticks you never use is…", opts: ["Always a good deal", "Free money", "Still wasted spending", "A saving"], ans: 2, why: "Paying for something you do not need is wasted money, promo or not." }
+      ]
+    },
+    {
+      id: "spending-wisely", tag: "Everyday Lesson", symbol: "🛍️", title: "Spending Wisely",
+      desc: "Beat impulse buys and ads: the wait-a-day rule and shopping lists.",
+      grad: "#db2777",
+      intro: `Have you ever bought something you did not really want, just because it looked shiny in the moment? That is an <strong>impulse buy</strong>. Wise spenders use simple tricks to slow down and choose well. Let us learn them!`,
+      sections: [
+        { h: "Impulse buys and ads", b: `<p>Stores and videos are designed to make you want things <strong>right now</strong>: bright colors, “limited offer!”, your favorite vlogger holding the product. These create <strong>impulse buys</strong> — purchases made from excitement, not from a plan. The excitement fades, but the spent money is gone.</p>` },
+        { h: "The wait-a-day rule", b: `<p>For anything that is a <strong>want</strong>, use the <strong>wait-a-day rule</strong>: if you still want it tomorrow, and your budget allows it, then consider buying. Most impulse wants feel weak after one day — that is how you know it was only excitement talking.</p><div class="tip-box">⚠️ Tip: Put the item back on the shelf and walk around the store. If you forget what it was after five minutes, you never truly wanted it.</div>` },
+        { h: "Shop with a list", b: `<p>A <strong>shopping list</strong> is your budget's bodyguard. Write needs first, then one or two planned wants. At the store, buy only what is on the list. This also protects you from the <strong>checkout trap</strong> — candies and toys placed right where you wait in line.</p><div class="example-box">✅ List: rice, eggs, notebook, soap &nbsp;•&nbsp; ❌ No list: went for soap, came home with a toy blaster</div>` },
+        { h: "Three questions before paying", b: `<p>Before handing over your money, ask: <strong>1) Do I need it?</strong> <strong>2) Will I use it often?</strong> <strong>3) Can I still afford my savings and needs after this?</strong> Three “yes” answers mean a wise buy. Any “no” means walk away with your money intact — you can always come back tomorrow.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Beat impulse buys with a <strong>list</strong>, the <strong>wait-a-day rule</strong>, and three questions: <em>Need it? Will I use it? Can I still save after?</em> Ads create excitement — your plan creates control.`,
+      practice: [
+        { q: "An impulse buy is…", opts: ["A planned purchase", "Buying from excitement without a plan", "Saving money", "A need"], ans: 1, why: "Impulse buys happen fast, driven by excitement rather than a plan." },
+        { q: "What is the wait-a-day rule?", opts: ["Wait one day before buying a want", "Wait one year to save", "Never buy anything", "Buy everything today"], ans: 0, why: "Waiting a day reveals whether the want is real or just excitement." },
+        { q: "Which protects you from checkout candies and toys?", opts: ["Bringing more money", "A shopping list", "Running to the line faster", "Closing your eyes"], ans: 1, why: "A list limits purchases to planned items only." },
+        { q: "Before paying, which question should you ask?", opts: ["Is it shiny?", "Can I afford this and still save?", "Will my friends be jealous?", "Is it on sale?"], ans: 1, why: "Checking affordability after the purchase protects your needs and savings." },
+        { q: "You forgot the item five minutes after walking away. This means…", opts: ["You must rush back", "It was a true need", "It was only impulse excitement", "You lost your money"], ans: 2, why: "Forgetting the item quickly shows the want was just momentary excitement." }
+      ]
+    },
+    {
+      id: "saving-for-a-goal", tag: "Everyday Lesson", symbol: "🎯", title: "Saving for a Goal",
+      desc: "Pick a goal, count the weeks, and fill your alkansya for something big.",
+      grad: "#0891b2",
+      intro: `Saving becomes more exciting when you save <strong>for a goal</strong> — a bike, a storybook set, or new school shoes. A goal turns little coins into a mission. In this lesson we will plan a savings goal step by step!`,
+      sections: [
+        { h: "Step 1: Choose one clear goal", b: `<p>Pick <strong>one</strong> goal and write its exact price. “I want a bike that costs ₱2,400” is a clear goal. “I want toys” is too vague to save for. One goal at a time keeps your savings focused — money split among five goals reaches none of them quickly.</p>` },
+        { h: "Step 2: Compute your weekly saving plan", b: `<p>Divide the goal price by how much you can save each week. Example: a ₱600 storybook set with ₱50 saved every week takes <strong>₱600 ÷ ₱50 = 12 weeks</strong>. Saving ₱25 a week would take 24 weeks. Bigger weekly savings reach the goal sooner — choose a number you can truly keep every week.</p><div class="example-box">✅ Goal ₱600 ÷ ₱50/week = 12 weeks &nbsp;•&nbsp; ✅ Goal ₱600 ÷ ₱25/week = 24 weeks</div>` },
+        { h: "Step 3: Track your progress", b: `<p>Draw a simple <strong>progress chart</strong>: a thermometer or a row of boxes, one for each week. Color a box every time you save. Watching the chart fill up motivates you to keep going — and shows your family your serious effort, which sometimes earns bonus savings from them!</p><div class="tip-box">⚠️ Tip: Deposit your weekly saving immediately when you receive your allowance. Money that sits in your pocket tends to “melt” into snacks.</div>` },
+        { h: "Step 4: Adjust without quitting", b: `<p>Some weeks are hard — a school expense pops up, or baon gets smaller. Adjust: save a little less that week, or add extra from odd jobs next week. <strong>Pausing is not quitting.</strong> What matters is the direction: savings slowly climbing toward the goal, week after week, until the day you finally open the alkansya for your prize.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Saving for a goal = <strong>one clear goal + its price → weekly plan (price ÷ weekly saving = weeks) → track progress → adjust without quitting</strong>. Small weekly amounts build big prizes.`,
+      practice: [
+        { q: "A ₱600 book set, saving ₱50 every week, takes how many weeks?", opts: ["6 weeks", "12 weeks", "20 weeks", "60 weeks"], ans: 1, why: "₱600 ÷ ₱50 = 12 weeks." },
+        { q: "Why save for ONE goal at a time?", opts: ["So savings stay focused and reach the goal faster", "To buy more toys", "Because lists are fun", "To spend faster"], ans: 0, why: "One goal concentrates your savings instead of splitting them thinly." },
+        { q: "What does a progress chart help you do?", opts: ["Spend faster", "See your savings grow and stay motivated", "Hide your money", "Forget your goal"], ans: 1, why: "Coloring progress weekly shows growth and keeps motivation high." },
+        { q: "A hard week forces you to save less. The wise move is…", opts: ["Quit saving forever", "Spend all savings", "Adjust this week and catch up later", "Steal money for the goal"], ans: 2, why: "Adjusting temporarily without quitting keeps the goal alive." },
+        { q: "Saving ₱25/week for a ₱600 goal takes…", opts: ["12 weeks", "24 weeks", "25 weeks", "600 weeks"], ans: 1, why: "₱600 ÷ ₱25 = 24 weeks." }
+      ]
+    },
+    {
+      id: "earning-money", tag: "Everyday Lesson", symbol: "💼", title: "Earning Money Honestly",
+      desc: "Allowance, chores, and jobs: how honest work turns effort into income.",
+      grad: "#16a34a",
+      intro: `Where does money come from? It comes from <strong>work</strong>. Grown-ups earn money from jobs, and kids can earn small amounts too — honestly. In this lesson we will see the fair ways kids earn, and why honesty matters in every peso.`,
+      sections: [
+        { h: "Allowance vs. earnings", b: `<p><strong>Allowance</strong> is money given by parents out of love, usually for daily needs and baon. <strong>Earnings</strong> are money you receive for work done — sweeping the yard, helping in the family sari-sari store, or tutoring a younger cousin. Both are fine, but they are different: allowance is care; earnings are payment for effort.</p>` },
+        { h: "Jobs kids can do safely", b: `<p>Safe kid jobs done with permission: chores beyond normal duties (deep-cleaning a room, watering plants), helping in the family business, selling handmade crafts or plants with adult guidance, and assisting neighbors in safe tasks like sweeping leaves. Always ask a parent first, and never work in dangerous places.</p><div class="example-box">✅ Earn ₱30 for a Saturday yard cleanup (agreed pay) &nbsp;•&nbsp; ❌ Taking coins from a classmate's bag — that is stealing, not earning</div>` },
+        { h: "Agree on the price before the work", b: `<p>Fair earning starts with a clear agreement: <strong>what job, how much pay, and when</strong>. “I will wash the dishes after dinner for ₱10” avoids arguments later. Finish the job well first, then receive the pay. This is how real workers and businesses build trust.</p><div class="tip-box">⚠️ Tip: Do normal family chores with a happy heart even without pay — helping at home is part of being a family, and paid extra jobs are a bonus on top.</div>` },
+        { h: "Honesty in every peso", b: `<p>Earned money feels different from found or stolen money — it carries pride. Honest earning means: no stealing, no cheating on sukli, no lying about prices, and no taking payment for work not done. A reputation for honesty is worth more than any single coin, because people trust honest workers with bigger opportunities.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Money comes from <strong>work</strong>. Allowance is care for needs; earnings are pay for agreed jobs done well. Safe kid jobs need permission and a clear price first — and <strong>honesty</strong> makes every earned peso worth more.`,
+      practice: [
+        { q: "Earnings are money received for…", opts: ["Being born", "Work done", "Finding coins", "Asking nicely"], ans: 1, why: "Earnings are payment in exchange for work or service." },
+        { q: "Before starting a paid job, you and the payer should agree on…", opts: ["The color of the shirt", "The job, the pay, and when", "Nothing at all", "A secret password"], ans: 1, why: "Clear agreements on task, pay, and timing prevent arguments." },
+        { q: "Which is a SAFE way for a kid to earn?", opts: ["Stealing from a bag", "Sweeping a neighbor's yard with permission and agreed pay", "Crossing a highway alone", "Selling fake prices"], ans: 1, why: "Safe, permitted, agreed work is honest earning for kids." },
+        { q: "Taking coins from a classmate's bag is…", opts: ["Earning", "Saving", "Stealing", "Budgeting"], ans: 2, why: "Taking what is not yours is stealing — never a way to earn." },
+        { q: "Normal family chores should be done…", opts: ["Only when paid", "With a happy heart as part of the family", "Never", "Only on holidays"], ans: 1, why: "Helping at home is a family duty; extra paid jobs are separate bonuses." }
+      ]
+    },
+    {
+      id: "sharing-and-giving", tag: "Everyday Lesson", symbol: "🎁", title: "Sharing and Giving",
+      desc: "A little sharing goes a long way — help others from your savings.",
+      grad: "#ea580c",
+      intro: `Money can do more than buy things for yourself — it can <strong>help other people</strong> too. Sharing even a small amount makes your heart grow. In this lesson we will learn about giving wisely and happily.`,
+      sections: [
+        { h: "Why share?", b: `<p>When you share money — a coin for a donation drive, a pencil for a classmate who forgot hers — you turn pesos into <strong>kindness</strong>. The receiver feels helped, and you feel a special kind of happy that buying toys cannot copy. Sharing is also practice for being a generous adult someday.</p>` },
+        { h: "Share some, keep your needs covered", b: `<p>Generosity is healthiest when your own needs are safe. A good rule: <strong>cover your needs, keep your savings growing, then share a little from the rest</strong>. Giving away your lunch money so you go hungry is not wise sharing — help should never hurt the giver.</p><div class="example-box">✅ Share ₱5 from your savings for the feeding program &nbsp;•&nbsp; ❌ Give away your only baon and faint from hunger</div>` },
+        { h: "Ways kids can give", b: `<p>Giving is not only money: you can share snacks, lend a book, donate old-but-good toys and clothes, help pack relief goods, or save coins for typhoon victims. Many schools hold <strong>donation drives</strong> — your small coin joins many small coins to make a big help.</p><div class="tip-box">⚠️ Tip: Give through trusted adults and organizations (parents, teachers, school drives) so your help truly reaches the people who need it.</div>` },
+        { h: "Giving with a happy heart", b: `<p>The best giving is <strong>quiet and kind</strong>: no showing off, no expecting praise or repayment. “It is more blessed to give than to receive” — many good values agree that a cheerful giver receives joy money cannot buy. Start small: one coin, one classmate, one week at a time.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Sharing turns money into <strong>kindness</strong>. Cover your needs and keep saving first, then share a little — coins, supplies, or time — through trusted adults, happily and without expecting anything back.`,
+      practice: [
+        { q: "A wise way to share is…", opts: ["Give away your lunch money and go hungry", "Share a little after your needs and savings are safe", "Never share anything", "Share only to show off"], ans: 1, why: "Healthy sharing helps others without hurting yourself." },
+        { q: "Donating ₱5 to a school feeding drive is…", opts: ["Wasted money", "Sharing that helps others", "Stealing", "Saving"], ans: 1, why: "Small shared amounts become big help when many kids give." },
+        { q: "Giving should go through…", opts: ["Strangers in dark alleys", "Trusted adults and organizations", "Classmates who ask secretly", "No one"], ans: 1, why: "Trusted adults make sure help reaches the right people safely." },
+        { q: "Which is giving WITHOUT money?", opts: ["Lending a book to a classmate", "Buying a toy", "Hiding coins", "Spending baon"], ans: 0, why: "Sharing time, things, and help are also forms of giving." },
+        { q: "The best kind of giving is…", opts: ["Loud and show-off", "Quiet, kind, and expecting nothing back", "Only when paid", "A competition"], ans: 1, why: "Cheerful, humble giving brings joy to both giver and receiver." }
+      ]
+    },
+    {
+      id: "banks-and-safety", tag: "Everyday Lesson", symbol: "🏦", title: "Banks and Keeping Money Safe",
+      desc: "Where big savings live: banks, accounts, and guarding your PIN.",
+      grad: "#334155",
+      intro: `Piggy banks are perfect for small savings. But where do grown-ups keep <strong>big</strong> amounts of money safely? In a <strong>bank</strong>! In this lesson you will learn what banks do and the golden rules of keeping money safe.`,
+      sections: [
+        { h: "What is a bank?", b: `<p>A <strong>bank</strong> is a safe company that keeps people's money. Families <strong>save</strong> money in the bank, and the bank guards it. Banks also help people pay bills and transfer money to far places. Even schools and stores use banks to keep large amounts safe.</p>` },
+        { h: "Accounts, passbooks, and cards", b: `<p>When you save in a bank, you open an <strong>account</strong> — like a named wallet only you can use. The bank gives a <strong>passbook</strong> or card that shows your balance (how much money you have). Some kids have savings accounts with help from their parents: you deposit small amounts, and they grow safely over time, sometimes with a little extra called <strong>interest</strong>.</p><div class="example-box">✅ Deposit ₱100/month → after a year the bank safely holds ₱1,200 (plus a little interest) &nbsp;•&nbsp; ❌ Coins under a wet mattress can rust and get lost</div>` },
+        { h: "Golden safety rules", b: `<p>Money safety rules for kids: <strong>never share your PIN or password</strong> with anyone — not even “friends” who claim to be bank staff. Real bank workers will <strong>never ask</strong> for your PIN. Tell a parent right away if a stranger asks for codes, money, or personal information, online or in person.</p><div class="tip-box">⚠️ Tip: PIN stands for your secret Personal Identification Number. Your PIN is like a key to your money — keys are never shared.</div>` },
+        { h: "Protecting money at home, too", b: `<p>Bank-level habits start at home: keep bills dry, tell a trusted adult where your alkansya is, count your savings regularly, and never flash big money around. If someone tries to trick you — “give me your coins and I will double them!” — walk away and tell an adult. Fast-rich promises are a classic trick to steal kids' savings.</p>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Banks keep big money <strong>safe</strong> in accounts with passbooks or cards, and savings may earn a little <strong>interest</strong>. Golden rules: never share your PIN/password, report strangers who ask, and keep cash dry, hidden, and counted.`,
+      practice: [
+        { q: "A bank is a company that…", opts: ["Gives free toys", "Keeps people's money safe", "Prints coins at home", "Sells candies"], ans: 1, why: "Banks store and guard money for their depositors." },
+        { q: "Your PIN is…", opts: ["Something to share with friends", "A secret number that locks your account", "A type of coin", "Your full name"], ans: 1, why: "A PIN is your private key — it must never be shared." },
+        { q: "A stranger online asks for your bank PIN to “give you a prize.” You should…", opts: ["Send it quickly", "Tell a parent and report the stranger", "Ask for more prizes", "Share your password too"], ans: 1, why: "Real banks never ask for PINs; tell a trusted adult immediately." },
+        { q: "Interest is…", opts: ["A penalty for saving", "A little extra money the bank adds to savings", "A bank fee for kids", "A type of bill"], ans: 1, why: "Interest is extra money a bank may add to your savings over time." },
+        { q: "“Give me your coins and I will double them!” is…", opts: ["A great offer", "A trick — walk away and tell an adult", "Saving", "A bank service"], ans: 1, why: "Fast-rich promises are scams designed to steal your savings." }
+      ]
+    }
+  ];
+
+  function showFinance() {
+    subjectsView.classList.add("hidden");
+    homeView.classList.add("hidden");
+    ranksView.classList.add("hidden");
+    englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
+    lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
+    financeView.classList.remove("hidden");
+    renderFinanceLessons();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderFinanceLessons() {
+    var prog = loadFinProgress();
+    var html = "";
+    FIN_LESSONS.forEach(function (les) {
+      var pr = prog[les.id];
+      var done = !!(pr && pr.done);
+      var meta = done ? ("✅ Completed • Best " + pr.best + "% • " + starsTextEng(pr.best)) : "Not started yet. Read the lecture first.";
+      html += '<button type="button" class="subject-card" data-fin="' + les.id + '" style="background:' + les.grad + '">' +
+        '<span class="subject-tag">' + les.tag + '</span>' +
+        '<div class="subject-symbol">' + les.symbol + '</div>' +
+        '<h3 class="subject-title">' + les.title + '</h3>' +
+        '<p class="subject-desc">' + les.desc + '</p>' +
+        '<div class="lesson-meta">' + meta + '</div>' +
+        '<div class="subject-go"><span>' + (done ? "Review Lesson" : "Start Lesson") + '</span></div>' +
+        '</button>';
+    });
+    document.getElementById("financeCards").innerHTML = html;
+    document.querySelectorAll("#financeCards .subject-card").forEach(function (b) {
+      b.addEventListener("click", function () { soundClick(); openFinanceLesson(b.dataset.fin); });
+    });
+  }
+
+  function openFinanceLesson(id) {
+    var les = null;
+    FIN_LESSONS.forEach(function (L) { if (L.id === id) les = L; });
+    if (!les) return;
+    les.isFinance = true;
+    lesCur = les;
+    document.getElementById("lessonBackBtn").textContent = "← Money";
+    document.getElementById("lessonHead").innerHTML =
+      '<span class="lec-kicker">' + les.tag + '</span><h2>' + les.title + '</h2><p class="lec-intro">' + les.intro + '</p>';
+    document.getElementById("lessonHead").classList.remove("hidden");
+    var html = "";
+    les.sections.forEach(function (sec, i) {
+      html += '<div class="lec-sec"><h3><span class="lec-num">' + (i + 1) + '</span>' + sec.h + '</h3>' + sec.b + '</div>';
+    });
+    html += '<div class="summary-box">' + les.summary + '</div>';
+    html += '<button type="button" class="big-action-btn" id="lesReadyBtn"><span>I understood it: Start Quick Check</span></button>';
+    var lecBox = document.getElementById("lectureBox");
+    lecBox.innerHTML = html;
+    lecBox.classList.remove("hidden");
+    document.getElementById("practiceBox").classList.add("hidden");
+    document.getElementById("lessonResult").classList.add("hidden");
+    lecBox.querySelector("#lesReadyBtn").addEventListener("click", function () { soundClick(); startPractice(); });
+    showLessonView();
+  }
+
   function showHistory() {
     subjectsView.classList.add("hidden");
     homeView.classList.add("hidden");
@@ -6122,6 +6541,7 @@
     englishView.classList.add("hidden");
     storiesView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    financeView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     historyView.classList.remove("hidden");
@@ -6184,6 +6604,7 @@
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    financeView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     englishView.classList.remove("hidden");
@@ -6198,6 +6619,7 @@
     englishView.classList.add("hidden");
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    financeView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     storiesView.classList.remove("hidden");
@@ -6212,6 +6634,7 @@
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    financeView.classList.add("hidden");
     devView.classList.add("hidden");
     lessonView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6706,6 +7129,7 @@
     var isStory = !!lesCur.isStory;
     var isHistory = !!lesCur.isHistory;
     var isScience = !!lesCur.isScience;
+    var isFinance = !!lesCur.isFinance;
     var prog, prev, credit;
     var boostFactorP = totalPointsBoostFactor();
     if (isStory) {
@@ -6726,6 +7150,12 @@
       credit = englishAttemptCredit(prev, pct);
       prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * boostFactorP, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveSciProgress(prog);
+    } else if (isFinance) {
+      prog = loadFinProgress();
+      prev = prog[lesCur.id] || { best: 0, done: false };
+      credit = englishAttemptCredit(prev, pct);
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * boostFactorP, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
+      saveFinProgress(prog);
     } else {
       prog = loadEngProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
@@ -6755,24 +7185,26 @@
       '<div class="les-result-btns">' +
       '<button type="button" class="big-action-btn" id="lesRetryBtn" style="margin-top:0"><span>↻ Retake ' + (isStory ? "Questionnaire" : "Quick Check") + '</span></button>' +
       '<button type="button" class="ghost-action-btn" id="lesReviewBtn">' + (isStory ? "Read the Story Again" : "Review the Lecture") + '</button>' +
-      '<button type="button" class="ghost-action-btn" id="lesBackBtn2">← Back to ' + (isStory ? "Stories" : isScience ? "Science" : isHistory ? "History" : "Lessons") + '</button></div>';
+      '<button type="button" class="ghost-action-btn" id="lesBackBtn2">← Back to ' + (isStory ? "Stories" : isFinance ? "Money" : isScience ? "Science" : isHistory ? "History" : "Lessons") + '</button></div>';
     res.classList.remove("hidden");
     if (pct >= 70) { soundWin(); launchConfetti(); }
     document.getElementById("lesRetryBtn").addEventListener("click", function () { soundClick(); startPractice(); });
     document.getElementById("lesReviewBtn").addEventListener("click", function () { soundClick(); document.getElementById("lessonResult").classList.add("hidden"); document.getElementById("lessonHead").classList.remove("hidden"); document.getElementById("lectureBox").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); });
-    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else if (isScience) showScience(); else if (isHistory) showHistory(); else showEnglish(); });
+    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else if (isFinance) showFinance(); else if (isScience) showScience(); else if (isHistory) showHistory(); else showEnglish(); });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   document.getElementById("subjectEnglishBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
   document.getElementById("subjectHistoryBtn").addEventListener("click", function () { soundClick(); showHistory(); });
   document.getElementById("subjectScienceBtn").addEventListener("click", function () { soundClick(); showScience(); });
+  document.getElementById("subjectFinanceBtn").addEventListener("click", function () { soundClick(); showFinance(); });
   document.getElementById("histBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("sciBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
+  document.getElementById("finBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("engBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("storiesEntryCard").addEventListener("click", function () { soundClick(); showStories(); });
   document.getElementById("storiesBackBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
-  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else if (lesCur && lesCur.isScience) showScience(); else if (lesCur && lesCur.isHistory) showHistory(); else showEnglish(); });
+  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else if (lesCur && lesCur.isFinance) showFinance(); else if (lesCur && lesCur.isScience) showScience(); else if (lesCur && lesCur.isHistory) showHistory(); else showEnglish(); });
   document.getElementById("petSnackBtn").addEventListener("click", function () { soundClick(); petAction("snack"); });
   document.getElementById("petFishBtn").addEventListener("click", function () { soundClick(); petAction("fish"); });
   document.getElementById("petBathBtn").addEventListener("click", function () { soundClick(); petAction("bath"); });
@@ -6865,7 +7297,7 @@
     return true;
   }
   function recordLessonMistake(q) {
-    var kind = lesCur.isStory ? "story" : lesCur.isScience ? "science" : lesCur.isHistory ? "history" : "lesson";
+    var kind = lesCur.isStory ? "story" : lesCur.isFinance ? "finance" : lesCur.isScience ? "science" : lesCur.isHistory ? "history" : "lesson";
     if (recordMistake({ kind: kind, refId: lesCur.id, qText: q.q, opts: q.opts.slice(), answer: q.opts[q.ans], why: q.why || "" })) lesMistakes++;
   }
   function mathQuestionPlainText(q) {
@@ -6892,7 +7324,7 @@
     renderReviewItem();
   }
   function closeReview() { reviewModalEl.classList.add("hidden"); refreshReviewEntry(); showSubjects(); }
-  function reviewKindLabel(it) { return it.kind === "math" ? "Math" : it.kind === "story" ? "Short Story" : it.kind === "science" ? "Science" : it.kind === "history" ? "History" : "English Lesson"; }
+  function reviewKindLabel(it) { return it.kind === "math" ? "Math" : it.kind === "story" ? "Short Story" : it.kind === "finance" ? "Money" : it.kind === "science" ? "Science" : it.kind === "history" ? "History" : "English Lesson"; }
   function renderReviewProgress() {
     var f = document.getElementById("reviewProgressFill");
     if (f) f.style.transform = "scaleX(" + (reviewQueue.length ? reviewIdx / reviewQueue.length : 0) + ")";
@@ -7966,6 +8398,7 @@
     storiesView.classList.add("hidden");
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
+    financeView.classList.add("hidden");
     lessonView.classList.add("hidden");
     ranksView.classList.add("hidden");
     devView.classList.remove("hidden");
@@ -7993,12 +8426,18 @@
     try {
       if (!ranksSocketAvailable()) return;
       connectOnlineRanks();
-      if (!ranksSocket || typeof ranksSocket.proveDev !== "function") return;
+      var revealedOnce = false;
       var ask = function () {
-        try { ranksSocket.proveDev().then(function (ok) { if (ok) revealDevLink(); }).catch(function () {}); } catch (e) {}
+        if (revealedOnce) return;
+        try {
+          if (!ranksSocket || typeof ranksSocket.proveDev !== "function") return;
+          ranksSocket.proveDev().then(function (ok) { if (ok && !revealedOnce) { revealedOnce = true; revealDevLink(); } }).catch(function () {});
+        } catch (e) {}
       };
       ask();
-      if (ranksSocket.addEventListener) ranksSocket.addEventListener("open", ask);
+      if (ranksSocket && ranksSocket.addEventListener) ranksSocket.addEventListener("open", ask);
+      var revealIv = setInterval(ask, 3000);
+      setTimeout(function () { clearInterval(revealIv); }, 60000);
     } catch (e) {}
   }
   (function initSeasonalThemes() {
