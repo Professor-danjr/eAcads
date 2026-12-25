@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>eAcads — Math, English, History, Science &amp; Money Practice</title>
+<title>eAcads — Math, English, History, Science, Money &amp; Business Practice</title>
 <meta name="description" content="Master Addition, Subtraction, Multiplication, Division, Percentage, PEMDAS, Missing Number, and Problem Solving with timed quizzes, English lessons and short stories, Philippine history lessons, rankings, and a kitten you can feed and dress up.">
 <link rel="icon" href="https://user.uploads.dev/file/cdd70aba395ef7ad12d2aa071e9fb9ba.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="eAcads">
-<meta property="og:title" content="eAcads — Math, English, History, Science &amp; Money Practice">
+<meta property="og:title" content="eAcads — Math, English, History, Science, Money &amp; Business Practice">
 <meta property="og:description" content="Free practice games, lessons, and stories for Filipino learners. Play, earn stars, and climb the leaderboard!">
 <meta property="og:url" content="https://eacads.vercel.app/">
 <meta property="og:image" content="https://user.uploads.dev/file/35723bf6ef2fa954a120c906b6a1aeff.jpg">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="eAcads — Math, English, and History practice for Filipino learners">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="eAcads — Math, English, History, Science &amp; Money Practice">
+<meta name="twitter:title" content="eAcads — Math, English, History, Science, Money &amp; Business Practice">
 <meta name="twitter:description" content="Free practice games, lessons, and stories for Filipino learners. Play, earn stars, and climb the leaderboard!">
 <meta name="twitter:image" content="https://user.uploads.dev/file/35723bf6ef2fa954a120c906b6a1aeff.jpg">
 <link rel="canonical" href="https://eacads.vercel.app/">
@@ -92,6 +92,7 @@
   .subj-history { background: #c2410c; }
   .subj-science { background: #059669; }
   .subj-finance { background: #b45309; }
+  .subj-entre { background: #15803d; }
   .subject-tag { align-self: flex-start; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35); padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 900; }
   .subject-symbol { font-size: 54px; font-weight: 900; line-height: 1.08; margin: 12px 0 4px; text-shadow: 0 3px 10px rgba(0,0,0,.18); }
   .subject-title { font-size: 27px; font-weight: 900; margin: 2px 0 6px; letter-spacing: -.01em; }
@@ -1101,7 +1102,7 @@
   .chest-big.opened { animation: none; cursor: default; }
   @media (prefers-reduced-motion: reduce) { .chest-big { animation: none; } }
   /* Christmas overlay (temporary — scoped under body.christmas, flag in client script) */
-  body.christmas .subj-math { background: #b91c1c; } body.christmas .subj-english { background: #15803d; } body.christmas .subj-history { background: #92400e; } body.christmas .subj-science { background: #166534; } body.christmas .subj-finance { background: #713f12; }
+  body.christmas .subj-math { background: #b91c1c; } body.christmas .subj-english { background: #15803d; } body.christmas .subj-history { background: #92400e; } body.christmas .subj-science { background: #166534; } body.christmas .subj-finance { background: #713f12; } body.christmas .subj-entre { background: #14532d; }
   body.christmas .card-add { background: #dc2626; } body.christmas .card-sub { background: #b91c1c; } body.christmas .card-mul { background: #15803d; } body.christmas .card-div { background: #16a34a; } body.christmas .card-pct { background: #d97706; } body.christmas .card-pemdas { background: #991b1b; } body.christmas .card-missing { background: #14532d; } body.christmas .card-word { background: #ca8a04; }
   body.christmas .mixed-banner { background: #052e16; } body.christmas .stories-entry-card { background: #b91c1c !important; }
   .christmas-only { display: none; }
@@ -1112,16 +1113,16 @@
   .logo-rel { position: relative; display: inline-block; }
   .christmas-hat { position: absolute; top: -24px; right: -14px; font-size: 38px; line-height: 1; transform: rotate(14deg); pointer-events: none; }
   /* Seasonal themes (developer-triggered — only one body.season-* class at a time) */
-  body.season-newyear .subj-math { background: #172554; } body.season-newyear .subj-english { background: #854d0e; } body.season-newyear .subj-history { background: #3b0764; } body.season-newyear .subj-science { background: #134e4a; } body.season-newyear .subj-finance { background: #854d0e; }
+  body.season-newyear .subj-math { background: #172554; } body.season-newyear .subj-english { background: #854d0e; } body.season-newyear .subj-history { background: #3b0764; } body.season-newyear .subj-science { background: #134e4a; } body.season-newyear .subj-finance { background: #854d0e; } body.season-newyear .subj-entre { background: #365314; }
   body.season-newyear .card-add { background: #1e40af; } body.season-newyear .card-sub { background: #172554; } body.season-newyear .card-mul { background: #a16207; } body.season-newyear .card-div { background: #7c3aed; } body.season-newyear .card-pct { background: #854d0e; } body.season-newyear .card-pemdas { background: #111827; } body.season-newyear .card-missing { background: #065f46; } body.season-newyear .card-word { background: #312e81; }
   body.season-newyear .mixed-banner { background: #020617; } body.season-newyear .stories-entry-card { background: #312e81 !important; }
-  body.season-valentine .subj-math { background: #db2777; } body.season-valentine .subj-english { background: #e11d48; } body.season-valentine .subj-history { background: #be185d; } body.season-valentine .subj-science { background: #f472b6; } body.season-valentine .subj-finance { background: #9d174d; }
+  body.season-valentine .subj-math { background: #db2777; } body.season-valentine .subj-english { background: #e11d48; } body.season-valentine .subj-history { background: #be185d; } body.season-valentine .subj-science { background: #f472b6; } body.season-valentine .subj-finance { background: #9d174d; } body.season-valentine .subj-entre { background: #831843; }
   body.season-valentine .card-add { background: #ec4899; } body.season-valentine .card-sub { background: #db2777; } body.season-valentine .card-mul { background: #f43f5e; } body.season-valentine .card-div { background: #fb7185; } body.season-valentine .card-pct { background: #e11d48; } body.season-valentine .card-pemdas { background: #9d174d; } body.season-valentine .card-missing { background: #f9a8d4; } body.season-valentine .card-word { background: #be185d; }
   body.season-valentine .mixed-banner { background: #500724; } body.season-valentine .stories-entry-card { background: #db2777 !important; }
-  body.season-anniversary .subj-math { background: #4f46e5; } body.season-anniversary .subj-english { background: #db2777; } body.season-anniversary .subj-history { background: #0d9488; } body.season-anniversary .subj-science { background: #d97706; } body.season-anniversary .subj-finance { background: #92400e; }
+  body.season-anniversary .subj-math { background: #4f46e5; } body.season-anniversary .subj-english { background: #db2777; } body.season-anniversary .subj-history { background: #0d9488; } body.season-anniversary .subj-science { background: #d97706; } body.season-anniversary .subj-finance { background: #92400e; } body.season-anniversary .subj-entre { background: #065f46; }
   body.season-anniversary .card-add { background: #6366f1; } body.season-anniversary .card-sub { background: #4f46e5; } body.season-anniversary .card-mul { background: #db2777; } body.season-anniversary .card-div { background: #0d9488; } body.season-anniversary .card-pct { background: #d97706; } body.season-anniversary .card-pemdas { background: #4338ca; } body.season-anniversary .card-missing { background: #0891b2; } body.season-anniversary .card-word { background: #059669; }
   body.season-anniversary .mixed-banner { background: #1e1b4b; } body.season-anniversary .stories-entry-card { background: #4f46e5 !important; }
-  body.season-halloween .subj-math { background: #3b0764; } body.season-halloween .subj-english { background: #571c0e; } body.season-halloween .subj-history { background: #7c2d12; } body.season-halloween .subj-science { background: #14532d; } body.season-halloween .subj-finance { background: #713f12; }
+  body.season-halloween .subj-math { background: #3b0764; } body.season-halloween .subj-english { background: #571c0e; } body.season-halloween .subj-history { background: #7c2d12; } body.season-halloween .subj-science { background: #14532d; } body.season-halloween .subj-finance { background: #713f12; } body.season-halloween .subj-entre { background: #3f6212; }
   body.season-halloween .card-add { background: #7c2d12; } body.season-halloween .card-sub { background: #431407; } body.season-halloween .card-mul { background: #ea580c; } body.season-halloween .card-div { background: #581c0e; } body.season-halloween .card-pct { background: #f97316; } body.season-halloween .card-pemdas { background: #1e1b2e; } body.season-halloween .card-missing { background: #365314; } body.season-halloween .card-word { background: #9a3412; }
   body.season-halloween .mixed-banner { background: #170a1f; } body.season-halloween .stories-entry-card { background: #7c2d12 !important; }
   .newyear-only, .valentine-only, .anniversary-only, .halloween-only { display: none; }
@@ -1236,6 +1237,14 @@
         <h3 class="subject-title">Financial Literacy</h3>
         <p class="subject-desc">Needs and wants, coins and bills, saving, budgeting, and spending wisely — money skills for life.</p>
         <div class="subject-avg" id="subjectFinanceAvg"></div>
+        <div class="subject-go"><span>Enter</span></div>
+      </button>
+      <button type="button" class="subject-card subj-entre" id="subjectEntreBtn" style="grid-column: span 2;">
+        <span class="subject-tag">Now Available</span>
+        <div class="subject-symbol">🏪</div>
+        <h3 class="subject-title">Entrepreneurship</h3>
+        <p class="subject-desc">Start a small business: ideas, making products, selling, and earning profit — the young entrepreneur's guide.</p>
+        <div class="subject-avg" id="subjectEntreAvg"></div>
         <div class="subject-go"><span>Enter</span></div>
       </button>
     </div>
@@ -1632,6 +1641,31 @@
       <div class="pill-stat">Learn → Practice → Master</div>
     </div>
     <div class="subject-cards" id="financeCards"></div>
+  </div>
+
+  <!-- ======= ENTREPRENEURSHIP VIEW (Entrepreneurship lessons) ======= -->
+  <div id="entreView" class="hidden">
+    <div class="subjects-back-row">
+      <button type="button" class="back-btn" id="entreBackBtn">← Subjects</button>
+    </div>
+    <div class="hero">
+      <span class="hero-eyebrow">Be Your Own Boss</span>
+      <h1>Learn <span class="grad">Business</span><br>One Lesson at a Time</h1>
+      <div class="hero-symbols">
+        <div class="mini-sym" style="background:#15803d">🏪</div>
+        <div class="mini-sym" style="background:#b45309">💡</div>
+        <div class="mini-sym" style="background:#0369a1">🧮</div>
+        <div class="mini-sym" style="background:#be185d">🎨</div>
+      </div>
+    </div>
+    <div class="section-head">
+      <div>
+        <h2>Choose Your Lesson</h2>
+        <p>Read the lecture first, learn how businesses work, then take the Quick Check practice.</p>
+      </div>
+      <div class="pill-stat">Learn → Practice → Master</div>
+    </div>
+    <div class="subject-cards" id="entreCards"></div>
   </div>
 
   <!-- ======= LESSON VIEW (lecture + practice) ======= -->
@@ -2284,6 +2318,7 @@
         localStorage.removeItem("mathmaster_history_progress");
         localStorage.removeItem("mathmaster_science_progress");
         localStorage.removeItem("mathmaster_finance_progress");
+        localStorage.removeItem("mathmaster_entrepreneurship_progress");
         localStorage.setItem("mathmaster_season_start", cur);
       } catch (e) {}
     }
@@ -3166,6 +3201,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     financeView.classList.add("hidden");
+    entreView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     homeView.classList.remove("hidden");
@@ -3180,6 +3216,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     financeView.classList.add("hidden");
+    entreView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     subjectsView.classList.remove("hidden");
@@ -3202,6 +3239,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     financeView.classList.add("hidden");
+    entreView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     ranksView.classList.remove("hidden");
@@ -3410,6 +3448,7 @@
     var hist = historySubjectScore();
     var sci = scienceSubjectScore();
     var fin = financeSubjectScore();
+    var entre = entreSubjectScore();
     var mEl = document.getElementById("subjectMathAvg");
     if (mEl) mEl.textContent = mathAvg === null ? "" : "DepEd grade: " + mathAvg;
     var eEl = document.getElementById("subjectEnglishAvg");
@@ -3420,6 +3459,8 @@
     if (sEl) sEl.textContent = sci ? "Average: " + sci.score + "% • " + sci.doneCount + "/" + sci.totalLessons + " finished" : "";
     var fEl = document.getElementById("subjectFinanceAvg");
     if (fEl) fEl.textContent = fin ? "Average: " + fin.score + "% • " + fin.doneCount + "/" + fin.totalLessons + " finished" : "";
+    var bEl = document.getElementById("subjectEntreAvg");
+    if (bEl) bEl.textContent = entre ? "Average: " + entre.score + "% • " + entre.doneCount + "/" + entre.totalLessons + " finished" : "";
     renderStreak();
     refreshReviewEntry();
   }
@@ -3920,7 +3961,7 @@
       var k = key || (name || "").trim().toLowerCase();
       if (!k) return null;
       var p = byKey[k];
-      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, lesGames: 0, lesCorrect: 0, lesTotal: 0, lesPoints: 0, lesStars: 0, eng: {}, stories: {}, hist: {}, sci: {}, fin: {} }; order.push(k); }
+      if (!p) { p = byKey[k] = { name: name, key: k, sessions: 0, timedCorrect: 0, timedTotal: 0, adjCorrect: 0, stars: 0, score: 0, best: 0, lesGames: 0, lesCorrect: 0, lesTotal: 0, lesPoints: 0, lesStars: 0, eng: {}, stories: {}, hist: {}, sci: {}, fin: {}, entre: {} }; order.push(k); }
       if (name) p.name = name;
       return p;
     }
@@ -4019,6 +4060,24 @@
       var fGuest = guestP || ensureP("Guest Player", "__device");
       for (var fd2 in fAll.device) { if (fAll.device[fd2] && fAll.device[fd2].done) fGuest.fin[fd2] = fAll.device[fd2].best || 0; }
     }
+    var enAll = loadEntreAll();
+    for (var enb in (enAll.byName || {})) {
+      if (!Object.prototype.hasOwnProperty.call(enAll.byName, enb)) continue;
+      var enProg2 = enAll.byName[enb];
+      var enpp = ensureP(enb === "__device" ? "Guest Player" : enb, enb);
+      if (!enpp) continue;
+      for (var enid2 in enProg2) { if (enProg2[enid2] && enProg2[enid2].done) enpp.entre[enid2] = enProg2[enid2].best || 0; }
+    }
+    if (curKey) {
+      var enDev = enAll.device || {};
+      if (Object.keys(enDev).some(function (dk) { return enDev[dk] && enDev[dk].done; })) {
+        var enMe = ensureP(curName, curKey);
+        for (var end1 in enDev) { if (enDev[end1] && enDev[end1].done) enMe.entre[end1] = Math.max(enMe.entre[end1] || 0, enDev[end1].best || 0); }
+      }
+    } else if (Object.keys(enAll.device || {}).some(function (dk) { return enAll.device[dk] && enAll.device[dk].done; })) {
+      var enGuest = guestP || ensureP("Guest Player", "__device");
+      for (var end2 in enAll.device) { if (enAll.device[end2] && enAll.device[end2].done) enGuest.entre[end2] = enAll.device[end2].best || 0; }
+    }
     // Lesson-type aggregates (games/correct/points/stars from every English, Story, and
     // History attempt) so the shared rankings count lesson play the same way as Math.
     order.forEach(function (kk) {
@@ -4028,11 +4087,12 @@
       var ha = kk === "__device" ? historyScoreFor("") : historyScoreFor(kk);
       var sa = kk === "__device" ? scienceScoreFor("") : scienceScoreFor(kk);
       var fa = kk === "__device" ? financeScoreFor("") : financeScoreFor(kk);
-      pp2.lesGames = (ea ? ea.games || 0 : 0) + (ha ? ha.games || 0 : 0) + (sa ? sa.games || 0 : 0) + (fa ? fa.games || 0 : 0);
-      pp2.lesCorrect = (ea ? ea.correct || 0 : 0) + (ha ? ha.correct || 0 : 0) + (sa ? sa.correct || 0 : 0) + (fa ? fa.correct || 0 : 0);
-      pp2.lesTotal = (ea ? ea.total || 0 : 0) + (ha ? ha.total || 0 : 0) + (sa ? sa.total || 0 : 0) + (fa ? fa.total || 0 : 0);
-      pp2.lesPoints = (ea ? ea.points || 0 : 0) + (ha ? ha.points || 0 : 0) + (sa ? sa.points || 0 : 0) + (fa ? fa.points || 0 : 0);
-      pp2.lesStars = (ea ? ea.stars || 0 : 0) + (ha ? ha.stars || 0 : 0) + (sa ? sa.stars || 0 : 0) + (fa ? fa.stars || 0 : 0);
+      var enA = kk === "__device" ? entreScoreFor("") : entreScoreFor(kk);
+      pp2.lesGames = (ea ? ea.games || 0 : 0) + (ha ? ha.games || 0 : 0) + (sa ? sa.games || 0 : 0) + (fa ? fa.games || 0 : 0) + (enA ? enA.games || 0 : 0);
+      pp2.lesCorrect = (ea ? ea.correct || 0 : 0) + (ha ? ha.correct || 0 : 0) + (sa ? sa.correct || 0 : 0) + (fa ? fa.correct || 0 : 0) + (enA ? enA.correct || 0 : 0);
+      pp2.lesTotal = (ea ? ea.total || 0 : 0) + (ha ? ha.total || 0 : 0) + (sa ? sa.total || 0 : 0) + (fa ? fa.total || 0 : 0) + (enA ? enA.total || 0 : 0);
+      pp2.lesPoints = (ea ? ea.points || 0 : 0) + (ha ? ha.points || 0 : 0) + (sa ? sa.points || 0 : 0) + (fa ? fa.points || 0 : 0) + (enA ? enA.points || 0 : 0);
+      pp2.lesStars = (ea ? ea.stars || 0 : 0) + (ha ? ha.stars || 0 : 0) + (sa ? sa.stars || 0 : 0) + (fa ? fa.stars || 0 : 0) + (enA ? enA.stars || 0 : 0);
     });
     // Attach this device's profile photo for YOURSELF only, so it shows in the online
     // rankings. (Another player's photo is only ever sent from their own device/name.)
@@ -4311,7 +4371,7 @@
       (total > 0 ? (" • " + correct + "/" + total + " correct") : " • no timed games") +
       (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") +
       (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") +
-      (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + (pl.finScore !== null && pl.finScore !== undefined ? (" • Money " + pl.finScore + "%") : "") +
+      (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + (pl.finScore !== null && pl.finScore !== undefined ? (" • Money " + pl.finScore + "%") : "") + (pl.entreScore !== null && pl.entreScore !== undefined ? (" • Business " + pl.entreScore + "%") : "") +
       '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + starsVal + "</span>";
   }
   function applyRankJob(job, vals) {
@@ -4501,22 +4561,25 @@
       pl.sciScore = sciP ? sciP.score : null;
       var finP = financeScoreFor(pl.key);
       pl.finScore = finP ? finP.score : null;
+      var entreP = entreScoreFor(pl.key);
+      pl.entreScore = entreP ? entreP.score : null;
       var parts = [];
       if (pl.mathGrade !== null) parts.push(pl.mathGrade);
       if (engP) parts.push(engP.score);
       if (histP) parts.push(histP.score);
       if (sciP) parts.push(sciP.score);
       if (finP) parts.push(finP.score);
+      if (entreP) parts.push(entreP.score);
       pl.overall = parts.length ? Math.round(parts.reduce(function (a2, b2) { return a2 + b2; }, 0) / parts.length) : null;
       pl.avg = pl.overall === null ? 60 : pl.overall;
       // Lesson-type work (English lessons + Short Stories + History) earns Leaderboard
       // points and stars on EVERY attempt (credited %), and every attempt also counts
       // as a game with its correct answers — shown in the display totals below.
-      pl.score += (engP ? engP.points || 0 : 0) + (histP ? histP.points || 0 : 0) + (sciP ? sciP.points || 0 : 0) + (finP ? finP.points || 0 : 0);
-      pl.stars += (engP ? engP.stars || 0 : 0) + (histP ? histP.stars || 0 : 0) + (sciP ? sciP.stars || 0 : 0) + (finP ? finP.stars || 0 : 0);
-      pl.dispSessions = pl.sessions + (engP ? engP.games || 0 : 0) + (histP ? histP.games || 0 : 0) + (sciP ? sciP.games || 0 : 0) + (finP ? finP.games || 0 : 0);
-      pl.dispCorrect = pl.correct + (engP ? engP.correct || 0 : 0) + (histP ? histP.correct || 0 : 0) + (sciP ? sciP.correct || 0 : 0) + (finP ? finP.correct || 0 : 0);
-      pl.dispTotal = pl.total + (engP ? engP.total || 0 : 0) + (histP ? histP.total || 0 : 0) + (sciP ? sciP.total || 0 : 0) + (finP ? finP.total || 0 : 0);
+      pl.score += (engP ? engP.points || 0 : 0) + (histP ? histP.points || 0 : 0) + (sciP ? sciP.points || 0 : 0) + (finP ? finP.points || 0 : 0) + (entreP ? entreP.points || 0 : 0);
+      pl.stars += (engP ? engP.stars || 0 : 0) + (histP ? histP.stars || 0 : 0) + (sciP ? sciP.stars || 0 : 0) + (finP ? finP.stars || 0 : 0) + (entreP ? entreP.stars || 0 : 0);
+      pl.dispSessions = pl.sessions + (engP ? engP.games || 0 : 0) + (histP ? histP.games || 0 : 0) + (sciP ? sciP.games || 0 : 0) + (finP ? finP.games || 0 : 0) + (entreP ? entreP.games || 0 : 0);
+      pl.dispCorrect = pl.correct + (engP ? engP.correct || 0 : 0) + (histP ? histP.correct || 0 : 0) + (sciP ? sciP.correct || 0 : 0) + (finP ? finP.correct || 0 : 0) + (entreP ? entreP.correct || 0 : 0);
+      pl.dispTotal = pl.total + (engP ? engP.total || 0 : 0) + (histP ? histP.total || 0 : 0) + (sciP ? sciP.total || 0 : 0) + (finP ? finP.total || 0 : 0) + (entreP ? entreP.total || 0 : 0);
     });
     // The current player joins the rankings with English progress alone (no Math games yet).
     var curKey2 = savedName().trim().toLowerCase();
@@ -4525,14 +4588,16 @@
       var myHist2 = historyScoreFor(curKey2);
       var mySci2 = scienceScoreFor(curKey2);
       var myFin2 = financeScoreFor(curKey2);
-      if (myEng2 || myHist2 || mySci2 || myFin2) {
+      var myEntre2 = entreScoreFor(curKey2);
+      if (myEng2 || myHist2 || mySci2 || myFin2 || myEntre2) {
         var myParts = [];
         if (myEng2) myParts.push(myEng2.score);
         if (myHist2) myParts.push(myHist2.score);
         if (mySci2) myParts.push(mySci2.score);
         if (myFin2) myParts.push(myFin2.score);
+        if (myEntre2) myParts.push(myEntre2.score);
         var myOverall = Math.round(myParts.reduce(function (a3, b3) { return a3 + b3; }, 0) / myParts.length);
-        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, dispSessions: (myEng2 ? myEng2.games || 0 : 0) + (myHist2 ? myHist2.games || 0 : 0) + (mySci2 ? mySci2.games || 0 : 0) + (myFin2 ? myFin2.games || 0 : 0), dispCorrect: (myEng2 ? myEng2.correct || 0 : 0) + (myHist2 ? myHist2.correct || 0 : 0) + (mySci2 ? mySci2.correct || 0 : 0) + (myFin2 ? myFin2.correct || 0 : 0), dispTotal: (myEng2 ? myEng2.total || 0 : 0) + (myHist2 ? myHist2.total || 0 : 0) + (mySci2 ? mySci2.total || 0 : 0) + (myFin2 ? myFin2.total || 0 : 0), stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0) + (mySci2 ? mySci2.stars || 0 : 0) + (myFin2 ? myFin2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0) + (mySci2 ? mySci2.points || 0 : 0) + (myFin2 ? myFin2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, sciScore: mySci2 ? mySci2.score : null, finScore: myFin2 ? myFin2.score : null, overall: myOverall, avg: myOverall });
+        players.push({ name: savedName(), key: curKey2, sessions: 0, total: 0, correct: 0, dispSessions: (myEng2 ? myEng2.games || 0 : 0) + (myHist2 ? myHist2.games || 0 : 0) + (mySci2 ? mySci2.games || 0 : 0) + (myFin2 ? myFin2.games || 0 : 0) + (myEntre2 ? myEntre2.games || 0 : 0), dispCorrect: (myEng2 ? myEng2.correct || 0 : 0) + (myHist2 ? myHist2.correct || 0 : 0) + (mySci2 ? mySci2.correct || 0 : 0) + (myFin2 ? myFin2.correct || 0 : 0) + (myEntre2 ? myEntre2.correct || 0 : 0), dispTotal: (myEng2 ? myEng2.total || 0 : 0) + (myHist2 ? myHist2.total || 0 : 0) + (mySci2 ? mySci2.total || 0 : 0) + (myFin2 ? myFin2.total || 0 : 0) + (myEntre2 ? myEntre2.total || 0 : 0), stars: (myEng2 ? myEng2.stars || 0 : 0) + (myHist2 ? myHist2.stars || 0 : 0) + (mySci2 ? mySci2.stars || 0 : 0) + (myFin2 ? myFin2.stars || 0 : 0) + (myEntre2 ? myEntre2.stars || 0 : 0), score: (myEng2 ? myEng2.points || 0 : 0) + (myHist2 ? myHist2.points || 0 : 0) + (mySci2 ? mySci2.points || 0 : 0) + (myFin2 ? myFin2.points || 0 : 0) + (myEntre2 ? myEntre2.points || 0 : 0), best: 0, mathGrade: null, engScore: myEng2 ? myEng2.score : null, histScore: myHist2 ? myHist2.score : null, sciScore: mySci2 ? mySci2.score : null, finScore: myFin2 ? myFin2.score : null, entreScore: myEntre2 ? myEntre2.score : null, overall: myOverall, avg: myOverall });
       }
     }
     // No saved name yet, but English was finished on this device (lessons/stories done before the
@@ -4543,14 +4608,16 @@
       var guestHist = historyScoreFor("");
       var guestSci = scienceScoreFor("");
       var guestFin = financeScoreFor("");
-      if (guestEng || guestHist || guestSci || guestFin) {
+      var guestEntre = entreScoreFor("");
+      if (guestEng || guestHist || guestSci || guestFin || guestEntre) {
         var guestParts = [];
         if (guestEng) guestParts.push(guestEng.score);
         if (guestHist) guestParts.push(guestHist.score);
         if (guestSci) guestParts.push(guestSci.score);
         if (guestFin) guestParts.push(guestFin.score);
+        if (guestEntre) guestParts.push(guestEntre.score);
         var guestOverall = Math.round(guestParts.reduce(function (a4, b4) { return a4 + b4; }, 0) / guestParts.length);
-        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, dispSessions: (guestEng ? guestEng.games || 0 : 0) + (guestHist ? guestHist.games || 0 : 0) + (guestSci ? guestSci.games || 0 : 0) + (guestFin ? guestFin.games || 0 : 0), dispCorrect: (guestEng ? guestEng.correct || 0 : 0) + (guestHist ? guestHist.correct || 0 : 0) + (guestSci ? guestSci.correct || 0 : 0) + (guestFin ? guestFin.correct || 0 : 0), dispTotal: (guestEng ? guestEng.total || 0 : 0) + (guestHist ? guestHist.total || 0 : 0) + (guestSci ? guestSci.total || 0 : 0) + (guestFin ? guestFin.total || 0 : 0), stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0) + (guestSci ? guestSci.stars || 0 : 0) + (guestFin ? guestFin.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0) + (guestSci ? guestSci.points || 0 : 0) + (guestFin ? guestFin.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, sciScore: guestSci ? guestSci.score : null, finScore: guestFin ? guestFin.score : null, overall: guestOverall, avg: guestOverall });
+        players.push({ name: "Guest Player", key: "__device", sessions: 0, total: 0, correct: 0, dispSessions: (guestEng ? guestEng.games || 0 : 0) + (guestHist ? guestHist.games || 0 : 0) + (guestSci ? guestSci.games || 0 : 0) + (guestFin ? guestFin.games || 0 : 0) + (guestEntre ? guestEntre.games || 0 : 0), dispCorrect: (guestEng ? guestEng.correct || 0 : 0) + (guestHist ? guestHist.correct || 0 : 0) + (guestSci ? guestSci.correct || 0 : 0) + (guestFin ? guestFin.correct || 0 : 0) + (guestEntre ? guestEntre.correct || 0 : 0), dispTotal: (guestEng ? guestEng.total || 0 : 0) + (guestHist ? guestHist.total || 0 : 0) + (guestSci ? guestSci.total || 0 : 0) + (guestFin ? guestFin.total || 0 : 0) + (guestEntre ? guestEntre.total || 0 : 0), stars: (guestEng ? guestEng.stars || 0 : 0) + (guestHist ? guestHist.stars || 0 : 0) + (guestSci ? guestSci.stars || 0 : 0) + (guestFin ? guestFin.stars || 0 : 0) + (guestEntre ? guestEntre.stars || 0 : 0), score: (guestEng ? guestEng.points || 0 : 0) + (guestHist ? guestHist.points || 0 : 0) + (guestSci ? guestSci.points || 0 : 0) + (guestFin ? guestFin.points || 0 : 0) + (guestEntre ? guestEntre.points || 0 : 0), best: 0, mathGrade: null, engScore: guestEng ? guestEng.score : null, histScore: guestHist ? guestHist.score : null, sciScore: guestSci ? guestSci.score : null, finScore: guestFin ? guestFin.score : null, entreScore: guestEntre ? guestEntre.score : null, overall: guestOverall, avg: guestOverall });
       }
     }
     // Merge shared-server (online) players with the device-local list by player key.
@@ -4567,6 +4634,7 @@
           histScore: ("histScore" in op ? op.histScore : null),
           sciScore: ("sciScore" in op ? op.sciScore : null),
           finScore: ("finScore" in op ? op.finScore : null),
+          entreScore: ("entreScore" in op ? op.entreScore : null),
           overall: ("overall" in op ? op.overall : null),
           avg: ("avg" in op ? op.avg : 60),
           photo: validLocalPhoto(op.photo)
@@ -4678,7 +4746,7 @@
         '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>" +
         '<div class="rr-main">' +
           '<div class="rr-name">' + escapeHtml(pl.name || "") + (isMe ? '<span class="you-badge">YOU</span>' : "") + "</div>" +
-          '<div class="rr-meta">' + ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) + (((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) === 1 ? " game" : " games") + (((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) > 0 ? (" • " + ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0) + "/" + ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + (pl.finScore !== null && pl.finScore !== undefined ? (" • Money " + pl.finScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
+          '<div class="rr-meta">' + ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) + (((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) === 1 ? " game" : " games") + (((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) > 0 ? (" • " + ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0) + "/" + ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + (pl.finScore !== null && pl.finScore !== undefined ? (" • Money " + pl.finScore + "%") : "") + (pl.entreScore !== null && pl.entreScore !== undefined ? (" • Business " + pl.entreScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
         "</div>" +
         '<div class="rr-tip"><span class="rr-rank">' + rank + '</span><span class="rr-suf">' + rrSuf + "</span></div>" +
       "</div>";
@@ -5203,6 +5271,7 @@
   var historyView = document.getElementById("historyView");
   var scienceView = document.getElementById("scienceView");
   var financeView = document.getElementById("financeView");
+  var entreView = document.getElementById("entreView");
   var lessonView = document.getElementById("lessonView");
   var lesCur = null, lesIdx = 0, lesScore = 0, lesMistakes = 0;
 
@@ -6534,6 +6603,277 @@
     showLessonView();
   }
 
+  // ---------- Entrepreneurship: professor-style lessons (Learn -> Practice -> Master) ----------
+  // Progress lives in its own by-name store (mathmaster_entrepreneurship_progress), mirroring Finance,
+  // so Entrepreneurship joins the landing average and the Leaderboard overall like Math, English, History, Science.
+  var ENTRE_PROGRESS_KEY = "mathmaster_entrepreneurship_progress";
+  function loadEntreAll() {
+    try {
+      var v = JSON.parse(localStorage.getItem(ENTRE_PROGRESS_KEY) || "{}");
+      if (!v || typeof v !== "object") return { byName: {}, device: {} };
+      if (!v.byName || typeof v.byName !== "object") v.byName = {};
+      if (!v.device || typeof v.device !== "object") v.device = {};
+      return v;
+    } catch (e) { return { byName: {}, device: {} }; }
+  }
+  function saveEntreAll(all) { try { localStorage.setItem(ENTRE_PROGRESS_KEY, JSON.stringify(all)); } catch (e) {} }
+  function loadEntreProgress() {
+    var all = loadEntreAll(), k = engNameKey();
+    var mine = all.byName[k] || {};
+    if (k !== "__device") return mergeEngProg(all.device, mine);
+    return mine;
+  }
+  function saveEntreProgress(p) {
+    var all = loadEntreAll(), k = engNameKey();
+    if (k === "__device") all.device = p; else all.byName[k] = p;
+    saveEntreAll(all);
+  }
+  // One player's Entrepreneurship average: mean of best scores over completed lessons (null if none).
+  function entreScoreFor(nameKey) {
+    if (typeof ENTRE_LESSONS === "undefined" || !ENTRE_LESSONS) return null;
+    var all = loadEntreAll();
+    var prog = all.byName[nameKey] || {};
+    var curKey = savedName().trim().toLowerCase();
+    if (nameKey && nameKey === curKey) prog = mergeEngProg(all.device, prog);
+    else if (!nameKey) prog = all.device || {};
+    var sum = 0, n = 0, pts = 0, sts = 0, games = 0, cor = 0, tot = 0;
+    for (var i = 0; i < ENTRE_LESSONS.length; i++) {
+      var pr = prog[ENTRE_LESSONS[i].id];
+      if (pr && pr.done) { sum += pr.best || 0; n++; pts += pr.pts != null ? pr.pts : (pr.best || 0); sts += pr.sts != null ? pr.sts : lessonStarsFor(pr.best || 0); games += pr.attempts || 1; cor += pr.correct || 0; tot += pr.total || 0; }
+    }
+    if (!n) return null;
+    return { score: Math.round(sum / n), doneCount: n, totalLessons: ENTRE_LESSONS.length, points: pts, stars: sts, games: games, correct: cor, total: tot };
+  }
+  function entreSubjectScore() {
+    return entreScoreFor(savedName().trim().toLowerCase());
+  }
+
+  var ENTRE_LESSONS = [
+    {
+      id: "what-is-a-business", tag: "Beginner Lesson", symbol: "🏪", title: "What Is a Business?",
+      desc: "Meet the entrepreneur: people who spot needs and sell goods or services.",
+      grad: "#b45309",
+      intro: `Have you seen a <strong>sari-sari store</strong>, a palengke stall, or a classmate selling handmade bookmarks? Those are <strong>businesses</strong>! In this lesson you will learn what a business is and who runs one.`,
+      sections: [
+        { h: "What is a business?", b: `<p>A <strong>business</strong> is work that sells something people need or want. The store sells rice and soap. The tricycle driver offers rides. The person who fixes bikes sells a service. Every business helps people by giving them useful things — and earns money in return.</p>` },
+        { h: "Goods vs. services", b: `<p>Things you can hold are <strong>goods</strong>: candies, notebooks, turon. Help you receive is a <strong>service</strong>: a haircut, a ride to school, tutoring. Many businesses sell both — a bakery sells bread (goods) and accepts made-to-order cake orders (a service).</p><div class="example-box">✅ sari-sari store: sells goods (rice, shampoo sachets) &nbsp;•&nbsp; ✅ manicurist: sells a service (nail care)</div>` },
+        { h: "Who is an entrepreneur?", b: `<p>An <strong>entrepreneur</strong> is a person who <strong>starts a business</strong>. Entrepreneurs spot a need — “my classmates keep forgetting pencils!” — then create a product or service to fill it. They take a small risk (spending money first) hoping to earn it back and more. Every big company, from a jeepney franchise to a bakery chain, began with one entrepreneur and one idea.</p>` },
+        { h: "Businesses help the community", b: `<p>Businesses are not only about earning. A sari-sari store lets neighbors buy bigas by the takal without going far. A materyal supply shop keeps houses built. When a business does its job well — honest prices, good products — the whole barangay benefits.</p><div class="tip-box">⚠️ Tip: The next time you buy from a store or stall, ask yourself: goods or service? Spotting the difference is an entrepreneur's eye in training!</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> A <strong>business</strong> sells goods (things) or services (help) that people need or want. An <strong>entrepreneur</strong> starts a business to fill a need, takes a small risk, and earns money by helping others well.`,
+      practice: [
+        { q: "A business is…", opts: ["Work that sells something people need or want", "A place to hide money", "A free gift shop", "A school subject"], ans: 0, why: "A business sells goods or services that people need or want, and earns money in return." },
+        { q: "Bread sold at a bakery is a…", opts: ["Service", "Good", "Loan", "Tax"], ans: 1, why: "Bread is a thing you can hold, so it is a good." },
+        { q: "An entrepreneur is a person who…", opts: ["Buys everything on sale", "Starts a business to fill a need", "Never takes any risk", "Only saves coins"], ans: 1, why: "Entrepreneurs start businesses by spotting needs and creating products or services to fill them." },
+        { q: "A haircut is an example of a…", opts: ["Good", "Service", "Coin", "Bill"], ans: 1, why: "A haircut is help you receive — a service, not a thing you keep." },
+        { q: "How do businesses help the community?", opts: ["By hiding products", "By providing useful goods and services nearby", "By raising prices secretly", "By never opening"], ans: 1, why: "Good businesses serve neighbors with honest prices and useful products." }
+      ]
+    },
+    {
+      id: "business-ideas", tag: "Beginner Lesson", symbol: "💡", title: "Finding a Business Idea",
+      desc: "Great ideas come from needs you see every day — at home, school, and barangay.",
+      grad: "#c026d3",
+      intro: `Where do business ideas come from? Not from magic — from <strong>looking around</strong>. In this lesson you will learn where to find ideas hiding in plain sight: needs, skills, and problems asking to be solved.`,
+      sections: [
+        { h: "Look for needs around you", b: `<p>Every day you see small needs: a classmate without a pencil, a neighbor whose phone charger broke, wrappers left after lunch. Each need is a <strong>business idea in disguise</strong>. Entrepreneurs keep their eyes open and ask: “How can I help — with something useful I can make or offer?”</p>` },
+        { h: "Use your skills and hobbies", b: `<p>The best first business uses what you already love doing. Good at drawing? Sell bookmarks or name tags. Good at folding paper? Make paper flowers. Love plants? Grow santan or gumamela seedlings in cans. A business built on your <strong>skill</strong> is easier to start — and more fun to run.</p><div class="example-box">✅ Skill: drawing → custom bookmarks for classmates &nbsp;•&nbsp; ✅ Hobby: planting → seedlings in used cans</div>` },
+        { h: "Solve a small problem", b: `<p>Problems are ideas wearing work clothes. Long lines at the school canteen? A pre-order list helps. Classmates losing notes? A well-made reviewer sheet helps. Think <strong>small and solvable</strong> — a business does not need to be huge to be useful and profitable.</p>` },
+        { h: "Check: can you actually do it?", b: `<p>Test every idea with three questions: <strong>1) Do people need or want it?</strong> <strong>2) Can I make it safely with adult approval?</strong> <strong>3) Do I have (or can I get) the materials?</strong> Three yeses mean go. A “no” means adjust the idea — maybe a simpler version works.</p><div class="tip-box">⚠️ Tip: Write ideas in a notebook. Ideas you write down can grow; ideas you only think about usually melt away.</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Business ideas come from <strong>needs around you</strong>, your own <strong>skills and hobbies</strong>, and <strong>small problems</strong> you can solve. Test each idea: Is it wanted? Can you do it safely? Do you have the materials?`,
+      practice: [
+        { q: "Business ideas usually start from…", opts: ["Watching TV all day", "Needs you see around you", "Guessing lottery numbers", "Copying a stranger"], ans: 1, why: "Entrepreneurs find ideas by noticing needs and problems in daily life." },
+        { q: "A good first business uses…", opts: ["Something you hate doing", "Your skills and hobbies", "Expensive machines", "Borrowed money"], ans: 1, why: "Building on skills you already have makes starting easier and more fun." },
+        { q: "Classmates keep losing review notes. A business idea could be…", opts: ["Selling well-made reviewer sheets", "Hiding their notes", "Losing your own notes", "Doing nothing"], ans: 0, why: "A small problem like lost notes can be solved with a useful product." },
+        { q: "Before starting, ask: “Do people want it?” This checks if…", opts: ["The idea has customers", "You are rich", "The materials are free", "It is allowed at school"], ans: 0, why: "A business needs people who truly want what you offer." },
+        { q: "You love drawing. Which idea fits your skill?", opts: ["Fixing engines", "Selling handmade bookmarks", "Driving a jeep", "Cooking for a crowd"], ans: 1, why: "Custom bookmarks turn a drawing skill into a sellable product." }
+      ]
+    },
+    {
+      id: "cost-price-profit", tag: "Everyday Lesson", symbol: "🧮", title: "Cost, Price, and Profit",
+      desc: "The entrepreneur's math: what a product costs you vs. what you sell it for.",
+      grad: "#0369a1",
+      intro: `A business earns (or loses) money through three numbers: <strong>cost, price, and profit</strong>. Learn this simple math and you will never wonder why a ₱45 item is sold at ₱60. Let us compute!`,
+      sections: [
+        { h: "Cost: what the product takes from you", b: `<p>The <strong>cost</strong> is everything you spend to make or buy the product: materials, packaging, even a small amount for electricity or transport. If your handmade bracelet uses ₱18 of beads and ₱2 of string, its cost is <strong>₱20</strong>. Forget even one cost and your math will lie to you.</p>` },
+        { h: "Price: what the buyer pays you", b: `<p>The <strong>price</strong> is what customers pay. Price must be <strong>higher than cost</strong> — otherwise you lose money on every sale! A fair price covers your cost and still feels worth it to the buyer. Too high and nobody buys; too low and you earn nothing.</p>` },
+        { h: "Profit: price minus cost", b: `<p><strong>Profit = Price − Cost.</strong> Sell the bracelet (cost ₱20) at ₱35 and your profit is <strong>₱35 − ₱20 = ₱15</strong> per piece. Sell 10 bracelets and you earn ₱150 profit. If price is below cost, the result is a <strong>loss</strong> — the opposite of profit.</p><div class="example-box">✅ Cost ₱20, price ₱35 → profit ₱15 &nbsp;•&nbsp; ❌ Cost ₱20, price ₱15 → loss of ₱5</div>` },
+        { h: "Try a mini computation", b: `<p>Turon business: bananas and lumpia wrapper cost ₱12 per piece. You sell at ₱20. Profit per piece = ₱20 − ₱12 = <strong>₱8</strong>. Selling 15 pieces a day gives ₱8 × 15 = <strong>₱120 profit</strong> a day — from one small stall idea!</p><div class="tip-box">⚠️ Tip: Always write the cost per piece FIRST, then choose the price. Entrepreneurs who guess prices often sell at a loss without knowing.</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> <strong>Cost</strong> = all you spend to make the product. <strong>Price</strong> = what buyers pay (must be higher than cost). <strong>Profit = Price − Cost</strong>; if price is lower, you lose money.`,
+      practice: [
+        { q: "Cost ₱20, price ₱35. Profit per piece is…", opts: ["₱55", "₱15", "₱20", "₱35"], ans: 1, why: "Profit = price − cost = ₱35 − ₱20 = ₱15." },
+        { q: "Cost includes…", opts: ["Only the biggest material", "All you spend: materials, packaging, and more", "Just the price tag", "The buyer's bag"], ans: 1, why: "Cost counts everything spent to make or buy the product." },
+        { q: "If price is LOWER than cost, you get a…", opts: ["Profit", "Loss", "Free item", "Discount"], ans: 1, why: "Selling below cost means losing money on every piece." },
+        { q: "A bracelet costs ₱20 to make. A fair selling price could be…", opts: ["₱15", "₱20", "₱35", "₱10"], ans: 2, why: "The price must be higher than the ₱20 cost to earn profit." },
+        { q: "Turon costs ₱12, sells at ₱20. Profit from selling 15 pieces is…", opts: ["₱8", "₱120", "₱32", "₱300"], ans: 1, why: "Profit per piece is ₱8, and ₱8 × 15 = ₱120." }
+      ]
+    },
+    {
+      id: "starting-small", tag: "Everyday Lesson", symbol: "🌱", title: "Starting a Small Business",
+      desc: "Capital, permission, and starting small — the safe first steps of young entrepreneurs.",
+      grad: "#15803d",
+      intro: `Every big business started small. In this lesson you will learn the safe first steps: your <strong>starting money</strong>, asking <strong>permission</strong>, and beginning with one small, doable product.`,
+      sections: [
+        { h: "Capital: money to start", b: `<p>The money you use to start a business is called <strong>capital</strong>. For kids, capital often comes from savings — part of your alkansya set aside for materials. Example: you save ₱100 from allowance and savings to buy beads and string. Keep the rest of your savings safe; never spend your needs money on a business.</p>` },
+        { h: "Permission first, always", b: `<p>Kid businesses need <strong>adult permission</strong>: parents or guardians first, and school approval if you sell inside school grounds (like during a school fair). Selling food needs a grown-up checking cleanliness and ingredients. Permission is not a delay — it is protection for you and your customers.</p><div class="example-box">✅ “Mama, may I sell handmade bookmarks at the school fair with teacher's approval?” &nbsp;•&nbsp; ❌ Secretly selling candies in class during lessons</div>` },
+        { h: "Start small, test the idea", b: `<p>Begin with a <strong>small batch</strong>: make 10 pieces first, not 100. A school fair, a family gathering, or a weekend stall with permission is a perfect test. Small beginnings mean small losses if the idea flops — and real lessons either way. Grow only after customers happily buy.</p>` },
+        { h: "Safety rules for young sellers", b: `<p>Keep it safe: sell in <strong>public, well-lit places</strong> with adults nearby; never go with strangers; handle food with clean hands and covered hair; keep money in a bag you guard. If anything feels wrong, stop and tell an adult. A business is never worth risking your safety.</p><div class="tip-box">⚠️ Tip: Selling during class time disturbs learning — young entrepreneurs sell at fairs, recess with permission, or community events, never during lessons.</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Start with <strong>capital</strong> from savings (never your needs money), get <strong>permission</strong> from parents and school first, begin with a <strong>small batch</strong> to test the idea, and always follow <strong>safety rules</strong> with adults nearby.`,
+      practice: [
+        { q: "Capital means…", opts: ["Money kept only for toys", "Money used to start a business", "A bank loan for kids", "Coins you found"], ans: 1, why: "Capital is the starting money spent on materials and needs of the business." },
+        { q: "Before selling at school, a kid entrepreneur should…", opts: ["Hide the products", "Get permission from parents and school", "Sell during lessons secretly", "Tell no adult"], ans: 1, why: "Permission from adults protects the seller and the customers." },
+        { q: "Starting with a small batch (10 pieces) helps you…", opts: ["Lose more money", "Test the idea with small risk", "Avoid all customers", "Skip quality checks"], ans: 1, why: "Small batches limit possible loss while you learn what sells." },
+        { q: "Which money should NOT be used as capital?", opts: ["Part of your savings you set aside", "Your lunch and school needs money", "Earnings from chores", "Fair booth fees you planned"], ans: 1, why: "Needs money for food and school must stay protected." },
+        { q: "A safe place to sell is…", opts: ["A dark alley alone", "A public fair with adults nearby", "A stranger's house", "While crossing the highway"], ans: 1, why: "Public, supervised places keep young sellers safe." }
+      ]
+    },
+    {
+      id: "making-products", tag: "Everyday Lesson", symbol: "🎨", title: "Making Products to Sell",
+      desc: "From materials list to neat packaging: making products buyers love to buy.",
+      grad: "#be185d",
+      intro: `A product buyers happily pay for is <strong>well-made and well-presented</strong>. In this lesson you will learn to list materials, make with quality, and package neatly — the craft of making products to sell.`,
+      sections: [
+        { h: "List every material and its cost", b: `<p>Before making anything, write the <strong>materials list</strong> with prices: beads ₱60/pack, string ₱10, packaging ₱15. From this you compute cost per piece — the number your selling price depends on. No list, no honest profit math.</p>` },
+        { h: "Quality you can be proud of", b: `<p>Check each piece before selling: tight knots, straight edges, clean surfaces, no cracks or sharp parts. A <strong>quality check</strong> takes one minute and saves your reputation. Customers who receive good quality come back — and bring friends.</p><div class="example-box">✅ Bookmark: smooth edges, no smudges &nbsp;•&nbsp; ❌ Bracelet with loose knots that break on day one</div>` },
+        { h: "Food products: cleanliness with grown-ups", b: `<p>Homemade food (like turon or banana cue at a family stall) must be made <strong>with an adult</strong>: washed hands, clean utensils, fresh ingredients, and no selling expired items. Fryers, hot oil, and stoves are grown-up zones. Kids can help measure, pack, and sell — safely.</p>` },
+        { h: "Packaging that sells", b: `<p>Neat <strong>packaging</strong> tells buyers “this is cared for.” A simple plastic labo with a folded top, a paper tag with the product name, or a small box turns a plain item into a gift-ready one. Packaging costs money too — count it in your cost per piece.</p><div class="tip-box">⚠️ Tip: Practice making a few pieces for family first. Their honest feedback — “the clasp is hard to open” — is free quality control.</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Making products to sell = <strong>materials list with costs → careful making → quality check → clean, safe food handling with adults → neat packaging</strong> (counted in the cost).`,
+      practice: [
+        { q: "Why list materials with their prices first?", opts: ["To decorate the notebook", "To compute your cost per piece honestly", "To impress classmates", "To waste time"], ans: 1, why: "The materials list gives the true cost your price depends on." },
+        { q: "A quality check means…", opts: ["Selling broken items fast", "Inspecting each piece for defects before selling", "Hiding flaws", "Skipping packaging"], ans: 1, why: "Checking pieces protects your reputation and brings repeat buyers." },
+        { q: "Kids making food to sell must…", opts: ["Work alone with hot oil", "Work with an adult, clean hands and fresh ingredients", "Use expired ingredients", "Skip washing hands"], ans: 1, why: "Food safety and hot cooking tools require adult supervision." },
+        { q: "Packaging is part of…", opts: ["Free decoration", "Your cost per piece", "The customer's problem", "A secret"], ans: 1, why: "Packaging costs money, so it belongs in your cost computation." },
+        { q: "Getting family feedback before selling helps you…", opts: ["Show off", "Improve quality free of charge", "Delay forever", "Avoid customers"], ans: 1, why: "Honest family feedback catches flaws before paying customers do." }
+      ]
+    },
+    {
+      id: "selling-to-customers", tag: "Everyday Lesson", symbol: "🤝", title: "Selling and Helping Customers",
+      desc: "A friendly greeting, honest prices, and correct sukli — the seller's golden habits.",
+      grad: "#0f766e",
+      intro: `Making the product is only half the job — <strong>selling</strong> is the other half. In this lesson you will learn how friendly, honest sellers win happy customers who come back again and again.`,
+      sections: [
+        { h: "Greet every customer warmly", b: `<p>“<strong>Good day po!</strong>” with a smile opens doors that shouting never will. Greet people, answer questions patiently, and never force anyone to buy. Customers remember how you made them feel — respected buyers become loyal buyers.</p>` },
+        { h: "Honest prices, always", b: `<p>State prices <strong>truthfully</strong> and keep them consistent: the ₱35 bracelet is ₱35 for everyone. Never secretly raise the price for a “rich-looking” buyer or hide defects. One honest seller's reputation in the barangay is worth more than a hundred one-time tricks.</p><div class="example-box">✅ “₱35 po each, and here is a free sticker for buying two.” &nbsp;•&nbsp; ❌ “₱35… wait, for you it's ₱50.”</div>` },
+        { h: "Sukli: exact change, carefully counted", b: `<p>Give <strong>sukli</strong> correctly and count it out loud: “₱100 minus ₱35 is ₱65 po.” Counting aloud protects both you and the buyer from mistakes and arguments. Double-check big bills, and keep large amounts in your bag, not loose on the table.</p>` },
+        { h: "Handle questions and complaints kindly", b: `<p>If a buyer says “the knot came loose,” listen calmly, apologize, and offer a quick fix or replacement. Kind handling turns an unhappy buyer into a loyal one. Arguing, blaming, or ignoring complaints teaches the whole neighborhood to avoid your stall.</p><div class="tip-box">⚠️ Tip: Thank every buyer — even those who only looked. “Salamat po, balik po kayo!” costs nothing and builds your business.</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Great sellers <strong>greet warmly</strong>, charge <strong>honest consistent prices</strong>, count <strong>sukli</strong> out loud, and handle complaints <strong>kindly</strong>. Customers who feel respected come back — and bring friends.`,
+      practice: [
+        { q: "The best way to greet a customer is…", opts: ["Ignore them", "“Good day po!” with a smile", "Shout the price", "Force them to buy"], ans: 1, why: "A warm greeting makes buyers feel respected and welcome." },
+        { q: "Honest selling means…", opts: ["Charging rich-looking buyers more", "The same true price for everyone", "Hiding defects", "Never giving sukli"], ans: 1, why: "Consistent, truthful pricing builds a reputation worth more than tricks." },
+        { q: "Counting sukli out loud helps…", opts: ["Slow down the line for fun", "Both seller and buyer avoid mistakes", "Confuse the buyer", "Hide the change"], ans: 1, why: "Saying the amount aloud lets both sides catch errors right away." },
+        { q: "A buyer complains a knot came loose. You should…", opts: ["Argue loudly", "Listen calmly and offer a fix or replacement", "Ignore them", "Blame their hands"], ans: 1, why: "Kind complaint handling turns unhappy buyers into loyal ones." },
+        { q: "Customers who feel respected usually…", opts: ["Never return", "Come back and bring friends", "Complain more", "Forget the stall"], ans: 1, why: "Respect and kindness create repeat buyers and referrals." }
+      ]
+    },
+    {
+      id: "advertising-honestly", tag: "Everyday Lesson", symbol: "📣", title: "Advertising Honestly",
+      desc: "Posters and signs that attract buyers — without ever lying about the product.",
+      grad: "#9333ea",
+      intro: `How do buyers find your stall? Through <strong>advertising</strong> — posters, signs, and friendly announcements like “Turon for ₱20 here!” In this lesson you will learn to advertise attractively and truthfully.`,
+      sections: [
+        { h: "What advertising does", b: `<p><strong>Advertising</strong> tells people what you sell, where, and for how much — before they even reach your stall. A clear sign (“Handmade Bookmarks ₱15 — School Fair Booth 3”) stops walkers and invites questions. Good advertising brings customers; bad advertising brings complaints.</p>` },
+        { h: "Make a poster that works", b: `<p>A good poster has <strong>big readable letters</strong>, the product name, the price, and bright colors. Draw the product or let a friend with neat handwriting help. Post it where your buyers actually pass: the school fair entrance, the barangay hall board (with permission), or near the sari-sari store.</p><div class="example-box">✅ “Banana Cue ₱20 — Fresh This Afternoon!” &nbsp;•&nbsp; ❌ Tiny scribbles nobody can read from two steps away</div>` },
+        { h: "Truth in every word", b: `<p>Never claim what is not true: do not write “100% pure honey” for sugar syrup, “lifetime warranty” for a paper bookmark, or a price lower than you will actually charge. False advertising cheats buyers once — and destroys trust forever. <strong>Honest posters sell slower today but build a business for years.</strong></p>` },
+        { h: "Permission for posters and posts", b: `<p>Ask before posting: teachers for school boards, parents for store walls, barangay officials for public boards. For online posts, ask a parent to review — and never share your home address or personal details publicly. Permission keeps your advertising legal and safe.</p><div class="tip-box">⚠️ Tip: Read your poster from three big steps away. If you cannot read the price, neither can your customers — make the letters bigger!</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Advertising tells people <strong>what you sell, where, and the price</strong>. Great posters are big, clear, and colorful — and always <strong>truthful</strong>. Ask permission before posting, and keep personal details private.`,
+      practice: [
+        { q: "Advertising mainly tells people…", opts: ["Your home address", "What you sell, where, and the price", "Your PIN", "Secrets"], ans: 1, why: "Ads announce the product, place, and price so buyers can find you." },
+        { q: "A good poster has…", opts: ["Tiny unreadable letters", "Big readable letters, product name, and price", "False claims", "No price"], ans: 1, why: "Clear, big, colorful posters attract and inform buyers fast." },
+        { q: "Writing “100% pure honey” for sugar syrup is…", opts: ["Clever marketing", "False advertising", "Saving", "Packaging"], ans: 1, why: "Lying on ads cheats buyers and destroys trust in your business." },
+        { q: "Before putting a poster on the school board, you should…", opts: ["Sneak it at midnight", "Ask the teacher's permission", "Cover other posters", "Post your home address"], ans: 1, why: "Permission keeps posters legal, respectful, and safe." },
+        { q: "An honest poster may sell slower today, but it…", opts: ["Fails forever", "Builds trust for years", "Pays fees", "Needs no customers"], ans: 1, why: "Truthful advertising earns long-term trust and repeat buyers." }
+      ]
+    },
+    {
+      id: "keeping-records", tag: "Everyday Lesson", symbol: "📓", title: "Keeping Business Records",
+      desc: "A small notebook that tells the truth: sales, expenses, and lessons from slow days.",
+      grad: "#475569",
+      intro: `How do you know if your little business is truly earning? You check your <strong>records</strong> — a simple notebook of money in and money out. In this lesson you will learn to keep records like a real entrepreneur.`,
+      sections: [
+        { h: "The sales notebook", b: `<p>A <strong>sales notebook</strong> lists each sale: date, item, quantity, and amount. “Saturday — 5 bracelets × ₱35 = ₱175.” Writing sales down the same day keeps the numbers honest — memory loves to “round up” earnings and forget expenses.</p>` },
+        { h: "Money in, money out", b: `<p>Records show both sides: <strong>money in</strong> (sales) and <strong>money out</strong> (materials, packaging, fair fees). At week's end compute: total sales − total expenses = your real <strong>profit</strong>. Many young sellers feel rich holding ₱200 — until the notebook reveals ₱150 of it went to materials.</p><div class="example-box">✅ Sales ₱500 − expenses ₱320 = profit ₱180 &nbsp;•&nbsp; ❌ “I have ₱500!” (forgetting ₱320 of costs)</div>` },
+        { h: "Count what is left", b: `<p>Each week, count <strong>unsold items</strong>. Too many leftovers mean you made too much — make fewer next time. Items that sell out fast mean make more. This simple count is how real shops set their next production, and it teaches you to adjust like a true entrepreneur.</p>` },
+        { h: "When sales are slow", b: `<p>Some days sell almost nothing — rain, a holiday, or simply a product people do not want yet. Slow days are <strong>lessons, not failures</strong>: lower the price a little, improve the product, try a new spot or poster, or ask customers what they wish you sold. Entrepreneurs adjust and try again.</p><div class="tip-box">⚠️ Tip: Review your notebook every Sunday. Circle your best-selling item — that is where your next capital should go.</div>` }
+      ],
+      summary: `💡 <strong>Summary:</strong> Keep a <strong>sales notebook</strong>: record money in and money out daily, compute real profit weekly (sales − expenses), count unsold items, and treat slow days as lessons — adjust price, product, or place and try again.`,
+      practice: [
+        { q: "A sales notebook records…", opts: ["Only your dreams", "Date, item, quantity, and amount of each sale", "Classmates' secrets", "Nothing — memory is enough"], ans: 1, why: "Written records keep earnings and expenses honest and exact." },
+        { q: "Sales ₱500, expenses ₱320. Real profit is…", opts: ["₱500", "₱180", "₱320", "₱820"], ans: 1, why: "Profit = money in − money out = ₱500 − ₱320 = ₱180." },
+        { q: "Counting unsold items each week tells you…", opts: ["To make the same amount forever", "Whether to make more or fewer next time", "Nothing useful", "Only the weather"], ans: 1, why: "Leftover counts guide how much to produce next week." },
+        { q: "A slow sales day is best treated as…", opts: ["Proof you should quit forever", "A lesson: adjust price, product, or place and try again", "A reason to lie on posters", "A reason to hide the notebook"], ans: 1, why: "Entrepreneurs learn from slow days and adjust instead of quitting." },
+        { q: "Why write sales the same day?", opts: ["To fill pages", "Memory forgets expenses and rounds up earnings", "To impress buyers", "Faster spending"], ans: 1, why: "Same-day records stay accurate; memory quietly edits the truth." }
+      ]
+    }
+  ];
+
+  function showEntre() {
+    subjectsView.classList.add("hidden");
+    homeView.classList.add("hidden");
+    ranksView.classList.add("hidden");
+    englishView.classList.add("hidden");
+    storiesView.classList.add("hidden");
+    historyView.classList.add("hidden");
+    scienceView.classList.add("hidden");
+    lessonView.classList.add("hidden");
+    devView.classList.add("hidden");
+    financeView.classList.add("hidden");
+    entreView.classList.remove("hidden");
+    renderEntreLessons();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderEntreLessons() {
+    var prog = loadEntreProgress();
+    var html = "";
+    ENTRE_LESSONS.forEach(function (les) {
+      var pr = prog[les.id];
+      var done = !!(pr && pr.done);
+      var meta = done ? ("✅ Completed • Best " + pr.best + "% • " + starsTextEng(pr.best)) : "Not started yet. Read the lecture first.";
+      html += '<button type="button" class="subject-card" data-entre="' + les.id + '" style="background:' + les.grad + '">' +
+        '<span class="subject-tag">' + les.tag + '</span>' +
+        '<div class="subject-symbol">' + les.symbol + '</div>' +
+        '<h3 class="subject-title">' + les.title + '</h3>' +
+        '<p class="subject-desc">' + les.desc + '</p>' +
+        '<div class="lesson-meta">' + meta + '</div>' +
+        '<div class="subject-go"><span>' + (done ? "Review Lesson" : "Start Lesson") + '</span></div>' +
+        '</button>';
+    });
+    document.getElementById("entreCards").innerHTML = html;
+    document.querySelectorAll("#entreCards .subject-card").forEach(function (b) {
+      b.addEventListener("click", function () { soundClick(); openEntreLesson(b.dataset.entre); });
+    });
+  }
+
+  function openEntreLesson(id) {
+    var les = null;
+    ENTRE_LESSONS.forEach(function (L) { if (L.id === id) les = L; });
+    if (!les) return;
+    les.isEntre = true;
+    lesCur = les;
+    document.getElementById("lessonBackBtn").textContent = "← Business";
+    document.getElementById("lessonHead").innerHTML =
+      '<span class="lec-kicker">' + les.tag + '</span><h2>' + les.title + '</h2><p class="lec-intro">' + les.intro + '</p>';
+    document.getElementById("lessonHead").classList.remove("hidden");
+    var html = "";
+    les.sections.forEach(function (sec, i) {
+      html += '<div class="lec-sec"><h3><span class="lec-num">' + (i + 1) + '</span>' + sec.h + '</h3>' + sec.b + '</div>';
+    });
+    html += '<div class="summary-box">' + les.summary + '</div>';
+    html += '<button type="button" class="big-action-btn" id="lesReadyBtn"><span>I understood it: Start Quick Check</span></button>';
+    var lecBox = document.getElementById("lectureBox");
+    lecBox.innerHTML = html;
+    lecBox.classList.remove("hidden");
+    document.getElementById("practiceBox").classList.add("hidden");
+    document.getElementById("lessonResult").classList.add("hidden");
+    lecBox.querySelector("#lesReadyBtn").addEventListener("click", function () { soundClick(); startPractice(); });
+    showLessonView();
+  }
+
   function showHistory() {
     subjectsView.classList.add("hidden");
     homeView.classList.add("hidden");
@@ -6542,6 +6882,7 @@
     storiesView.classList.add("hidden");
     scienceView.classList.add("hidden");
     financeView.classList.add("hidden");
+    entreView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     historyView.classList.remove("hidden");
@@ -6605,6 +6946,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     financeView.classList.add("hidden");
+    entreView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     englishView.classList.remove("hidden");
@@ -6620,6 +6962,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     financeView.classList.add("hidden");
+    entreView.classList.add("hidden");
     lessonView.classList.add("hidden");
     devView.classList.add("hidden");
     storiesView.classList.remove("hidden");
@@ -6635,6 +6978,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     financeView.classList.add("hidden");
+    entreView.classList.add("hidden");
     devView.classList.add("hidden");
     lessonView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -7130,6 +7474,7 @@
     var isHistory = !!lesCur.isHistory;
     var isScience = !!lesCur.isScience;
     var isFinance = !!lesCur.isFinance;
+    var isEntre = !!lesCur.isEntre;
     var prog, prev, credit;
     var boostFactorP = totalPointsBoostFactor();
     if (isStory) {
@@ -7156,6 +7501,12 @@
       credit = englishAttemptCredit(prev, pct);
       prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * boostFactorP, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
       saveFinProgress(prog);
+    } else if (isEntre) {
+      prog = loadEntreProgress();
+      prev = prog[lesCur.id] || { best: 0, done: false };
+      credit = englishAttemptCredit(prev, pct);
+      prog[lesCur.id] = { best: Math.max(prev.best || 0, credit.credited), done: true, attempts: credit.attempts, correct: (prev.correct || 0) + lesScore, total: (prev.total || 0) + total, pts: (prev.pts != null ? prev.pts : (prev.best || 0)) + credit.credited * boostFactorP, sts: (prev.sts != null ? prev.sts : lessonStarsFor(prev.best || 0)) + lessonStarsFor(credit.credited) };
+      saveEntreProgress(prog);
     } else {
       prog = loadEngProgress();
       prev = prog[lesCur.id] || { best: 0, done: false };
@@ -7185,12 +7536,12 @@
       '<div class="les-result-btns">' +
       '<button type="button" class="big-action-btn" id="lesRetryBtn" style="margin-top:0"><span>↻ Retake ' + (isStory ? "Questionnaire" : "Quick Check") + '</span></button>' +
       '<button type="button" class="ghost-action-btn" id="lesReviewBtn">' + (isStory ? "Read the Story Again" : "Review the Lecture") + '</button>' +
-      '<button type="button" class="ghost-action-btn" id="lesBackBtn2">← Back to ' + (isStory ? "Stories" : isFinance ? "Money" : isScience ? "Science" : isHistory ? "History" : "Lessons") + '</button></div>';
+      '<button type="button" class="ghost-action-btn" id="lesBackBtn2">← Back to ' + (isStory ? "Stories" : isFinance ? "Money" : isEntre ? "Business" : isScience ? "Science" : isHistory ? "History" : "Lessons") + '</button></div>';
     res.classList.remove("hidden");
     if (pct >= 70) { soundWin(); launchConfetti(); }
     document.getElementById("lesRetryBtn").addEventListener("click", function () { soundClick(); startPractice(); });
     document.getElementById("lesReviewBtn").addEventListener("click", function () { soundClick(); document.getElementById("lessonResult").classList.add("hidden"); document.getElementById("lessonHead").classList.remove("hidden"); document.getElementById("lectureBox").classList.remove("hidden"); window.scrollTo({ top: 0, behavior: "smooth" }); });
-    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else if (isFinance) showFinance(); else if (isScience) showScience(); else if (isHistory) showHistory(); else showEnglish(); });
+    document.getElementById("lesBackBtn2").addEventListener("click", function () { soundClick(); if (isStory) showStories(); else if (isFinance) showFinance(); else if (isEntre) showEntre(); else if (isScience) showScience(); else if (isHistory) showHistory(); else showEnglish(); });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -7198,13 +7549,15 @@
   document.getElementById("subjectHistoryBtn").addEventListener("click", function () { soundClick(); showHistory(); });
   document.getElementById("subjectScienceBtn").addEventListener("click", function () { soundClick(); showScience(); });
   document.getElementById("subjectFinanceBtn").addEventListener("click", function () { soundClick(); showFinance(); });
+  document.getElementById("subjectEntreBtn").addEventListener("click", function () { soundClick(); showEntre(); });
   document.getElementById("histBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("sciBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("finBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
+  document.getElementById("entreBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("engBackBtn").addEventListener("click", function () { soundClick(); showSubjects(); });
   document.getElementById("storiesEntryCard").addEventListener("click", function () { soundClick(); showStories(); });
   document.getElementById("storiesBackBtn").addEventListener("click", function () { soundClick(); showEnglish(); });
-  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else if (lesCur && lesCur.isFinance) showFinance(); else if (lesCur && lesCur.isScience) showScience(); else if (lesCur && lesCur.isHistory) showHistory(); else showEnglish(); });
+  document.getElementById("lessonBackBtn").addEventListener("click", function () { soundClick(); stopListenAudio(); if (lesCur && lesCur.isStory) showStories(); else if (lesCur && lesCur.isFinance) showFinance(); else if (lesCur && lesCur.isEntre) showEntre(); else if (lesCur && lesCur.isScience) showScience(); else if (lesCur && lesCur.isHistory) showHistory(); else showEnglish(); });
   document.getElementById("petSnackBtn").addEventListener("click", function () { soundClick(); petAction("snack"); });
   document.getElementById("petFishBtn").addEventListener("click", function () { soundClick(); petAction("fish"); });
   document.getElementById("petBathBtn").addEventListener("click", function () { soundClick(); petAction("bath"); });
@@ -7297,7 +7650,7 @@
     return true;
   }
   function recordLessonMistake(q) {
-    var kind = lesCur.isStory ? "story" : lesCur.isFinance ? "finance" : lesCur.isScience ? "science" : lesCur.isHistory ? "history" : "lesson";
+    var kind = lesCur.isStory ? "story" : lesCur.isFinance ? "finance" : lesCur.isEntre ? "entrepreneurship" : lesCur.isScience ? "science" : lesCur.isHistory ? "history" : "lesson";
     if (recordMistake({ kind: kind, refId: lesCur.id, qText: q.q, opts: q.opts.slice(), answer: q.opts[q.ans], why: q.why || "" })) lesMistakes++;
   }
   function mathQuestionPlainText(q) {
@@ -7324,7 +7677,7 @@
     renderReviewItem();
   }
   function closeReview() { reviewModalEl.classList.add("hidden"); refreshReviewEntry(); showSubjects(); }
-  function reviewKindLabel(it) { return it.kind === "math" ? "Math" : it.kind === "story" ? "Short Story" : it.kind === "finance" ? "Money" : it.kind === "science" ? "Science" : it.kind === "history" ? "History" : "English Lesson"; }
+  function reviewKindLabel(it) { return it.kind === "math" ? "Math" : it.kind === "story" ? "Short Story" : it.kind === "finance" ? "Money" : it.kind === "entrepreneurship" ? "Entrepreneurship" : it.kind === "science" ? "Science" : it.kind === "history" ? "History" : "English Lesson"; }
   function renderReviewProgress() {
     var f = document.getElementById("reviewProgressFill");
     if (f) f.style.transform = "scaleX(" + (reviewQueue.length ? reviewIdx / reviewQueue.length : 0) + ")";
@@ -8399,6 +8752,7 @@
     historyView.classList.add("hidden");
     scienceView.classList.add("hidden");
     financeView.classList.add("hidden");
+    entreView.classList.add("hidden");
     lessonView.classList.add("hidden");
     ranksView.classList.add("hidden");
     devView.classList.remove("hidden");
