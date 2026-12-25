@@ -7,8 +7,8 @@
 var ENG_IDS = ["pos", "sva", "articles", "plurals", "compare", "sentences", "greetings", "polite-requests", "conversations", "formal-speaking"];
 var STORY_IDS = ["broken-jar", "mango-tree", "brave-puppy", "singing-river", "lost-kitten", "wooden-boat", "big-umbrella", "library-book"];
 var HIST_IDS = ["geography", "ancient", "barangay", "sultanates", "magellan", "spanish-era", "revolts", "propaganda", "revolution", "american-era", "wwii", "independence", "presidents", "martial-law", "heroes", "more-heroes", "women-heroes", "government", "resilience", "firsts", "arts-music", "symbols", "culture", "heritage-sites", "timeline"];
-var FIN_IDS = ["needs-wants", "coins-and-bills", "piggy-bank-saving", "budgeting-allowance", "making-a-budget", "prices-and-change", "comparing-prices", "spending-wisely", "saving-for-a-goal", "earning-money", "sharing-and-giving", "banks-and-safety"];
-var ENTRE_IDS = ["what-is-a-business", "business-ideas", "cost-price-profit", "starting-small", "making-products", "selling-to-customers", "advertising-honestly", "keeping-records"];
+var FIN_IDS = ["needs-wants", "coins-and-bills", "piggy-bank-saving", "budgeting-allowance", "making-a-budget", "prices-and-change", "comparing-prices", "spending-wisely", "saving-for-a-goal", "earning-money", "sharing-and-giving", "banks-and-safety", "handling-gift-money", "save-first-spend-later", "saving-for-emergencies", "reading-receipts", "borrowing-and-lending", "spotting-money-scams"];
+var ENTRE_IDS = ["what-is-a-business", "business-ideas", "cost-price-profit", "starting-small", "making-products", "selling-to-customers", "advertising-honestly", "keeping-records", "know-your-customers", "pricing-fairly", "teamwork-in-business", "growing-your-business", "learning-from-mistakes", "selling-safely-online"];
 var SCI_IDS = ["scientific-method", "living-things", "animals", "plants", "matter", "senses-health", "ecosystems", "human-body", "light-sound-heat", "weather-water", "earth-space", "forces-motion", "electricity-magnetism", "rocks-earth", "environment"];
 var MAX_PLAYERS = 5000;
 var MAX_SYNC_PLAYERS = 200;
