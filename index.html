@@ -1078,6 +1078,62 @@
   .bee-result-sub, .bee-final { text-align: center; color: #475569; font-weight: 700; margin: 4px 0; }
   /* ---------- Arcade modes (v154) ---------- */
   .tower-entry { background: linear-gradient(135deg,#6366f1,#8b5cf6); box-shadow: 0 8px 20px rgba(99,102,241,.35); }
+  /* Endless Tower climb scene: blocky climber + scrolling shaft (Roblox-obby style) */
+  .tw-scene { position: relative; height: 168px; border-radius: 14px; overflow: hidden; margin: 2px 0 10px; background: linear-gradient(#7dd3fc, #e0f2fe 62%, #fef9c3); border: 2px solid rgba(15,23,42,.14); box-shadow: inset 0 -18px 24px rgba(15,23,42,.08); }
+  .tw-sun { position: absolute; top: 10px; right: 16px; width: 26px; height: 26px; border-radius: 50%; background: #fde047; border: 2px solid rgba(202,138,4,.35); }
+  .tw-cloud { position: absolute; background: #fff; border-radius: 999px; opacity: .92; }
+  .tw-cloud::before { content: ""; position: absolute; left: 9px; top: -7px; width: 18px; height: 12px; background: #fff; border-radius: 50%; }
+  .tw-cloud.c1 { top: 46px; left: 10px; width: 44px; height: 13px; border-bottom: 3px solid #bae6fd; animation: twDrift 5s ease-in-out infinite alternate; }
+  .tw-cloud.c2 { top: 56px; right: 12px; width: 36px; height: 12px; border-bottom: 3px solid #bae6fd; animation: twDrift 7s ease-in-out infinite alternate-reverse; }
+  .tw-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 15px; z-index: 3; background-color: #65a30d; background-image: radial-gradient(circle at 6px 5px, rgba(255,255,255,.4) 2.5px, rgba(0,0,0,.1) 3.5px, transparent 4px); background-size: 14px 10px; border-top: 2px solid rgba(0,0,0,.16); }
+  .tw-shaft { position: absolute; bottom: 0; left: 50%; width: 186px; transform: translateX(-50%); display: flex; flex-direction: column-reverse; transition: transform .55s ease; z-index: 2; box-shadow: 0 0 0 2px rgba(15,23,42,.16); }
+  .tw-city-far { position: absolute; left: 0; right: 0; bottom: 15px; display: flex; align-items: flex-end; z-index: 1; }
+  .tw-bldg-far { position: relative; flex: 1 1 0; opacity: .88; border-top: 4px solid rgba(15,23,42,.18); background-image: radial-gradient(circle at 6px 7px, rgba(255,255,255,.8) 2px, rgba(15,23,42,.16) 2.5px, transparent 3.5px); background-size: 11px 13px; }
+  .tw-bldg-far:nth-child(3n)::before { content: ""; position: absolute; left: 30%; top: -11px; width: 34%; height: 10px; background: inherit; border: 2px solid rgba(15,23,42,.18); border-bottom: none; }
+  .tw-bldg-far:nth-child(4n)::after { content: ""; position: absolute; left: 58%; top: -13px; width: 3px; height: 12px; background: rgba(15,23,42,.4); }
+  .tw-city-side { position: absolute; bottom: 15px; width: 96px; display: flex; flex-direction: column-reverse; z-index: 2; }
+  .tw-city-side.tw-left { left: 2px; } .tw-city-side.tw-right { right: 2px; }
+  .tw-bldg-near { position: relative; flex: none; border-top: 5px solid rgba(15,23,42,.28); box-shadow: inset 0 -4px 0 rgba(15,23,42,.08), inset 3px 0 0 rgba(255,255,255,.25); background-image: radial-gradient(circle at 8px 9px, rgba(255,255,255,.9) 3px, rgba(15,23,42,.2) 3.5px, transparent 4.5px); background-size: 16px 17px; }
+  .tw-bldg-tag { position: absolute; top: 42px; right: 8px; z-index: 6; background: rgba(15,23,42,.8); color: #fff; font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 999px; }
+  .tw-city-side.tw-left .tw-bldg-near { box-shadow: inset 0 0 0 2px rgba(15,23,42,.3), inset 0 -4px 0 rgba(15,23,42,.1), inset 3px 0 0 rgba(255,255,255,.3); }
+  .tw-bldg-tag-l { position: absolute; top: 38px; left: 8px; z-index: 6; background: #fbbf24; color: #78350f; border: 2px solid #b45309; font-size: 12px; font-weight: 900; padding: 5px 10px; border-radius: 999px; box-shadow: 0 2px 6px rgba(120,53,15,.35); }
+  @media (max-width: 520px) { .tw-shaft { width: 148px; } .tw-city-side { width: 64px; } }
+  .tw-floor { position: relative; height: 36px; flex: none; border-top: 4px solid rgba(15,23,42,.22); background-image: radial-gradient(circle at 11px 12px, rgba(30,64,175,.5) 4px, transparent 5px); background-size: 24px 18px; background-repeat: repeat; }
+  .tw-floor-num { position: absolute; left: 6px; top: 5px; font-size: 10px; font-weight: 900; color: rgba(15,23,42,.55); }
+  .tw-floor.tw-best { box-shadow: inset 0 0 0 2px rgba(202,138,4,.6); }
+  .tw-floor.tw-best::after { content: "★ BEST"; position: absolute; right: 6px; top: 5px; font-size: 9px; font-weight: 900; color: #92400e; background: #fde68a; border: 1px solid #d97706; border-radius: 6px; padding: 1px 5px; }
+  .tw-floor-tag { position: absolute; top: 8px; left: 8px; z-index: 6; background: rgba(15,23,42,.8); color: #fff; font-size: 11px; font-weight: 900; padding: 4px 9px; border-radius: 999px; }
+  .tw-avatar { position: absolute; bottom: 36px; left: 50%; width: 36px; height: 58px; z-index: 5; transform: translateX(-50%); scale: 1.18; transform-origin: bottom center; transition: transform .28s ease; pointer-events: none; }
+  .tw-av-inner { position: relative; width: 100%; height: 100%; animation: twIdle 2.2s ease-in-out infinite; }
+  .tw-av-head { position: absolute; top: 0; left: 8px; width: 20px; height: 17px; background: #f7d117; border: 2px solid rgba(0,0,0,.28); border-radius: 3px; z-index: 3; }
+  .tw-eye { position: absolute; top: 6px; width: 3px; height: 5px; background: #1f2937; border-radius: 2px; }
+  .tw-eye-l { left: 5px; } .tw-eye-r { right: 5px; }
+  .tw-smile { position: absolute; left: 50%; top: 8px; width: 9px; height: 5px; margin-left: -4.5px; border-bottom: 2px solid #1f2937; border-radius: 0 0 8px 8px; }
+  .tw-av-torso { position: absolute; top: 19px; left: 7px; width: 22px; height: 17px; background: #0d69ac; border: 2px solid rgba(0,0,0,.28); border-radius: 2px; z-index: 2; }
+  .tw-av-arm { position: absolute; top: 19px; width: 6px; height: 16px; background: #f7d117; border: 2px solid rgba(0,0,0,.28); z-index: 1; transform-origin: top center; }
+  .tw-av-arm-l { left: 1px; } .tw-av-arm-r { right: 1px; }
+  .tw-av-leg { position: absolute; top: 38px; width: 9px; height: 16px; background: #7fbb42; border: 2px solid rgba(0,0,0,.28); z-index: 1; transform-origin: top center; }
+  .tw-av-leg-l { left: 8px; } .tw-av-leg-r { right: 8px; }
+  .tw-av-inner.tw-hop { animation: twHop .6s ease; }
+  .tw-av-inner.tw-spin { animation: twSpin .65s ease; }
+  .tw-av-inner.tw-slip { animation: twSlip .55s ease; }
+  .tw-av-inner.tw-fall { animation: twFall .95s ease forwards; }
+  .tw-hop .tw-av-arm-l { animation: twArmL .6s ease; } .tw-hop .tw-av-arm-r { animation: twArmR .6s ease; }
+  .tw-hop .tw-av-leg-l { animation: twLegL .6s ease; } .tw-hop .tw-av-leg-r { animation: twLegR .6s ease; }
+  .tw-spin .tw-av-arm-l { animation: twArmUpL .65s ease; } .tw-spin .tw-av-arm-r { animation: twArmUpR .65s ease; }
+  @keyframes twIdle { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+  @keyframes twDrift { from { transform: translateX(-8px); } to { transform: translateX(12px); } }
+  @keyframes twHop { 0% { transform: translateY(0) rotate(0deg); } 35% { transform: translateY(-30px) rotate(-4deg); } 65% { transform: translateY(-33px) rotate(3deg); } 100% { transform: translateY(0) rotate(0deg); } }
+  @keyframes twSpin { 0% { transform: translateY(0) rotateY(0deg); } 50% { transform: translateY(-36px) rotateY(360deg); } 100% { transform: translateY(0) rotateY(360deg); } }
+  @keyframes twSlip { 0%,100% { transform: translateX(0) rotate(0deg); } 25% { transform: translateX(-5px) rotate(-9deg); } 55% { transform: translateX(4px) rotate(7deg); } 80% { transform: translateX(-2px) rotate(-3deg); } }
+  @keyframes twFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 75% { transform: translateY(110px) rotate(150deg); opacity: 1; } 100% { transform: translateY(145px) rotate(195deg); opacity: 0; } }
+  @keyframes twArmL { 0%,100% { transform: rotate(0deg); } 30% { transform: rotate(-55deg); } 60% { transform: rotate(25deg); } }
+  @keyframes twArmR { 0%,100% { transform: rotate(0deg); } 30% { transform: rotate(55deg); } 60% { transform: rotate(-25deg); } }
+  @keyframes twLegL { 0%,100% { transform: rotate(0deg); } 30% { transform: rotate(38deg); } 60% { transform: rotate(-22deg); } }
+  @keyframes twLegR { 0%,100% { transform: rotate(0deg); } 30% { transform: rotate(-38deg); } 60% { transform: rotate(22deg); } }
+  @keyframes twArmUpL { 0%,100% { transform: rotate(0deg); } 45% { transform: rotate(165deg); } }
+  @keyframes twArmUpR { 0%,100% { transform: rotate(0deg); } 45% { transform: rotate(-165deg); } }
+
   .boss-entry { background: linear-gradient(135deg,#dc2626,#7f1d1d); box-shadow: 0 8px 20px rgba(220,38,38,.35); }
   .arcade-num-btn { height: 52px; border-radius: 14px; border: 2px solid #e2e8f0; background: #fff; font-size: 22px; font-weight: 800; color: #1e293b; cursor: pointer; }
   .arcade-num-btn:active { transform: scale(.94); background: #fef3c7; }
@@ -1100,7 +1156,7 @@
   .chest-big { display: block; margin: 8px auto 2px; font-size: 104px; line-height: 1.15; background: none; border: none; cursor: pointer; animation: chestBob 1.8s ease-in-out infinite; }
   @keyframes chestBob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
   .chest-big.opened { animation: none; cursor: default; }
-  @media (prefers-reduced-motion: reduce) { .chest-big { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .chest-big { animation: none; } .tw-av-inner, .tw-cloud { animation: none !important; } .tw-shaft { transition: none; } }
   /* Christmas overlay (temporary — scoped under body.christmas, flag in client script) */
   body.christmas .subj-math { background: #b91c1c; } body.christmas .subj-english { background: #15803d; } body.christmas .subj-history { background: #92400e; } body.christmas .subj-science { background: #166534; } body.christmas .subj-finance { background: #713f12; } body.christmas .subj-entre { background: #14532d; }
   body.christmas .card-add { background: #dc2626; } body.christmas .card-sub { background: #b91c1c; } body.christmas .card-mul { background: #15803d; } body.christmas .card-div { background: #16a34a; } body.christmas .card-pct { background: #d97706; } body.christmas .card-pemdas { background: #991b1b; } body.christmas .card-missing { background: #14532d; } body.christmas .card-word { background: #ca8a04; }
@@ -1154,6 +1210,7 @@
   .dev-active-badge { flex: none; font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: #4f46e5; border-radius: 999px; padding: 5px 10px; opacity: 0; transition: opacity .18s ease; }
   .dev-row.active .dev-active-badge { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .dev-switch .dev-knob, .dev-active-badge { transition: none; } }
+  .rr-avatar-btn { position: relative; font-family: inherit; padding: 0; cursor: pointer; }
   .big-action-btn, .listen-btn, .pet-buy-btn, .btn-next, .btn-green, .sound-pill, .timer-chip, .subject-card, .op-card, .review-entry-count, .bee-entry, .combo-badge, .pet-chest-btn { color: #fff !important; }
 </style></head><body>
 
@@ -1784,7 +1841,11 @@
       <div class="field-label">Hello! What is your name?</div>
       <p class="field-hint">You will only enter this once. It is saved for every quiz (change it later with the Settings button). Your name will appear in your saved results on the Rankings page after the game.</p>
       <input id="nameInput" class="text-input" aria-label="Your name" type="text" maxlength="30" placeholder="E.g. John, Mary, Anna..." autocomplete="name">
-      <div id="nameErrorEl" class="custom-error hidden">This name is already taken by another player. Please choose a different name.</div>
+      <div class="field-label" style="margin-top:12px">Password</div>
+      <p class="field-hint">Set a password once. On another device, enter your name and password to log in and continue. Usernames cannot be used by two players.</p>
+      <input id="namePassInput" class="text-input" aria-label="Password" type="password" maxlength="64" placeholder="At least 4 characters" autocomplete="new-password">
+      <p class="field-hint">Your password is sent to the eAcads server to create your account. Only a scrambled (hashed) version is stored — never your actual password.</p>
+      <div id="nameErrorEl" class="custom-error hidden">That username is taken — or the password is wrong. Check your password, or choose a different name.</div>
       <div class="modal-actions">
         <button type="button" class="btn-next" id="nameNextBtn" disabled>Next</button>
       </div>
@@ -1973,6 +2034,25 @@
     </div>
     <div id="towerPlay" class="hidden">
       <div class="bee-top"><span id="towerFloorTxt">Floor 1</span><span id="towerHearts">❤️❤️❤️</span></div>
+      <div class="tw-scene" id="towerScene" aria-hidden="true">
+        <div class="tw-sun"></div>
+        <div class="tw-cloud c1"></div>
+        <div class="tw-cloud c2"></div>
+        <div class="tw-city-far" id="towerCityFar"></div>
+        <div class="tw-city-side tw-left" id="towerCityL"></div>
+        <div class="tw-city-side tw-right" id="towerCityR"></div>
+        <div class="tw-shaft" id="towerShaft"></div>
+        <div class="tw-ground"></div>
+        <div class="tw-avatar" id="towerAvatar"><div class="tw-av-inner" id="towerAvatarInner">
+          <div class="tw-av-arm tw-av-arm-l"></div>
+          <div class="tw-av-arm tw-av-arm-r"></div>
+          <div class="tw-av-leg tw-av-leg-l"></div>
+          <div class="tw-av-leg tw-av-leg-r"></div>
+          <div class="tw-av-torso"></div>
+          <div class="tw-av-head"><span class="tw-eye tw-eye-l"></span><span class="tw-eye tw-eye-r"></span><span class="tw-smile"></span></div>
+        </div></div>
+        <div class="tw-floor-tag" id="towerFloorTag">Floor 1</div>
+      </div>
       <div class="bee-timerbar"><div class="bee-timerfill" id="towerTimerFill" style="background:#6366f1"></div></div>
       <div class="bee-q" id="towerQuestion">—</div>
       <div id="towerAnswerDisplay" class="answer-input answer-placeholder" role="textbox" aria-label="Your answer" aria-readonly="true">Your answer</div>
@@ -2021,12 +2101,12 @@
       <p class="bee-note" id="bossTitleTxt"></p>
       <div class="bee-timerbar"><div class="boss-hpfill" id="bossHpFill"></div></div>
       <p class="bee-note" id="bossHpTxt">100 / 100 HP left</p>
-      <p class="bee-note">Correct answers deal damage. Wrong answers (or running out of time) cost one of your 3 hearts. Win <strong>50 🐾</strong> for defeating this week's boss!</p>
+      <p class="bee-note">Each correct answer deals 1 HP of damage. Answer several in a row to build a streak multiplier up to x5! Wrong answers (or running out of time) cost one of your 5 hearts. Win <strong>550–1,000 🐾</strong> for defeating this week's boss! Players with 100+ sessions get the full 1,000!</p>
       <p class="bee-note" id="bossIntroMsg"></p>
       <div class="modal-actions"><button type="button" class="big-action-btn" id="bossFightBtn" style="margin-top:0"><span>Fight! ⚔️</span></button></div>
     </div>
     <div id="bossPlay" class="hidden">
-      <div class="bee-top"><span id="bossHearts">❤️❤️❤️</span><span id="bossStreakTxt"></span><span id="bossHpTxt2">🐲 100/100 HP</span></div>
+      <div class="bee-top"><span id="bossHearts">❤️❤️❤️❤️❤️</span><span id="bossStreakTxt"></span><span id="bossHpTxt2">🐲 100/100 HP</span></div>
       <div class="boss-emoji-sm" id="bossPlayEmoji">🐲</div>
       <div class="bee-timerbar"><div class="bee-timerfill" id="bossTimerFill" style="background:#dc2626"></div></div>
       <div class="bee-q" id="bossQuestion">—</div>
@@ -2094,7 +2174,26 @@
     <div class="field-label">Your name</div>
     <p class="field-hint">This name is saved in this browser and used for every quiz, so no need to enter it again.</p>
     <input id="settingsNameInput" class="text-input" aria-label="Your name" type="text" maxlength="30" placeholder="E.g. John, Mary, Anna..." autocomplete="name">
-    <div id="settingsNameErrorEl" class="custom-error hidden">This name is already taken by another player. Please choose a different name.</div>
+    <div class="field-label" style="margin-top:12px">Password</div>
+    <p class="field-hint">Needed only when changing to a new username. Leave empty to keep your current name.</p>
+    <input id="settingsPassInput" class="text-input" aria-label="Password" type="password" maxlength="64" placeholder="At least 4 characters" autocomplete="new-password">
+    <p class="field-hint">Your password is sent to the eAcads server. Only a scrambled (hashed) version is stored.</p>
+    <div id="settingsAcctStatusEl" class="field-hint">Loading account info…</div>
+    <p id="settingsNameCdEl" class="field-hint">Username can be changed once every 7 days.</p>
+    <p id="settingsPhotoCdEl" class="field-hint">Profile photo can be changed once every 7 days.</p>
+    <div class="field-label" style="margin-top:12px" id="settingsPwLabelEl">Set a password</div>
+    <p class="field-hint" id="settingsPwHintEl">Old usernames without a password can set one here. Your progress then follows your username on any device.</p>
+    <div id="settingsCurPassWrap" hidden>
+      <div class="field-label">Current password</div>
+      <input id="settingsCurPassInput" class="text-input" aria-label="Current password" type="password" maxlength="64" placeholder="Your current password" autocomplete="current-password">
+    </div>
+    <div class="field-label">New password</div>
+    <input id="settingsNewPassInput" class="text-input" aria-label="New password" type="password" maxlength="64" placeholder="At least 4 characters" autocomplete="new-password">
+    <div id="settingsPwMsgEl" class="field-hint hidden"></div>
+    <div class="modal-actions" style="margin-top:10px">
+      <button type="button" class="btn-back" id="settingsPwBtn">Set password</button>
+    </div>
+    <div id="settingsNameErrorEl" class="custom-error hidden">That username is taken — or the password is wrong. Check your password, or choose a different name.</div>
     <div class="settings-row">
       <span class="sr-label">Sound effects</span>
       <button type="button" class="sound-pill" id="settingsSoundBtn">🔊 On</button>
@@ -2186,6 +2285,17 @@
   var settingsBtn = document.getElementById("settingsBtn");
   var settingsModal = document.getElementById("settingsModal");
   var settingsNameInput = document.getElementById("settingsNameInput");
+  var settingsPassInput = document.getElementById("settingsPassInput");
+  var settingsAcctStatusEl = document.getElementById("settingsAcctStatusEl");
+  var settingsNameCdEl = document.getElementById("settingsNameCdEl");
+  var settingsPhotoCdEl = document.getElementById("settingsPhotoCdEl");
+  var settingsPwLabelEl = document.getElementById("settingsPwLabelEl");
+  var settingsPwHintEl = document.getElementById("settingsPwHintEl");
+  var settingsCurPassWrap = document.getElementById("settingsCurPassWrap");
+  var settingsCurPassInput = document.getElementById("settingsCurPassInput");
+  var settingsNewPassInput = document.getElementById("settingsNewPassInput");
+  var settingsPwMsgEl = document.getElementById("settingsPwMsgEl");
+  var settingsPwBtn = document.getElementById("settingsPwBtn");
   var settingsSaveBtn = document.getElementById("settingsSaveBtn");
   var settingsSoundBtn = document.getElementById("settingsSoundBtn");
 
@@ -2198,6 +2308,7 @@
   var settingsStep = document.getElementById("settingsStep");
   var quizStep = document.getElementById("quizStep");
   var nameInput = document.getElementById("nameInput");
+  var namePassInput = document.getElementById("namePassInput");
   var nameNextBtn = document.getElementById("nameNextBtn");
   var settingsNameLine = document.getElementById("settingsNameLine");
   var quizCountEl = document.getElementById("quizCountEl");
@@ -2252,6 +2363,191 @@
       if ((recs[i].name || "").trim().toLowerCase() === n) return true;
     }
     return false;
+  }
+  // Accounts: one-time username + password. The server stores only a salted
+  // hash; a correct password logs this device in under the same username
+  // (progress then syncs via the online rankings merge below).
+  function accountAuthRequest(username, password) {
+    return new Promise(function (resolve) {
+      var payload = JSON.stringify({ u: username, p: password });
+      try {
+        if (ranksSocketAvailable()) {
+          connectOnlineRanks();
+          if (!ranksSocket) return resolve(null);
+          var go = function () { try { ranksSocket.rpc.accountAuth(payload).then(function (reply) { resolve(typeof reply === "string" ? reply : null); }).catch(function () { resolve(null); }); } catch (e) { resolve(null); } };
+          if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(go).catch(function () { resolve(null); }); else go();
+        } else if (RANKINGS_API_URL) {
+          fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload })
+            .then(function (r) { return r.json().catch(function () { return {}; }); })
+            .then(function (j) { resolve(j && typeof j.result === "string" ? j.result : null); }).catch(function () { resolve(null); });
+        } else resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  function accountCheckAndLogin(username, password) {
+    var pw = String(password || "");
+    if (!username || !String(username).trim()) return Promise.resolve("badname");
+    if (pw.length < 4 || pw.length > 64) return Promise.resolve("weak");
+    return accountAuthRequest(String(username).trim(), pw).then(function (res) {
+      if (res === "ok" || res === "reg" || res === "badpass" || res === "badname" || res === "weak" || res === "slowdown") return res;
+      return "offline";
+    });
+  }
+  // Settings account tools (v181): status (set/change password + 7-day
+  // username/photo cooldowns), password change, and username change. The
+  // server is authoritative for cooldowns; local stamps are only a UI hint
+  // so the photo guard can answer instantly on this device.
+  var ACCT_CD_MS = 7 * 24 * 60 * 60 * 1000;
+  var acctStatusCache = { key: "", hasPw: false, exists: false, nextNameAt: 0, nextPhotoAt: 0, at: 0 };
+  function acctClientKey(name) {
+    return String(name || "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+  function fmtAcctDate(ms) {
+    try { return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); } catch (e) { return new Date(ms).toLocaleDateString(); }
+  }
+  function cacheAcctStatus(username, st) {
+    acctStatusCache = {
+      key: acctClientKey(username),
+      hasPw: !!(st && st.hasPw),
+      exists: !!(st && st.exists),
+      nextNameAt: st && +st.nextNameAt > 0 ? +st.nextNameAt : 0,
+      nextPhotoAt: st && +st.nextPhotoAt > 0 ? +st.nextPhotoAt : 0,
+      at: Date.now()
+    };
+    return acctStatusCache;
+  }
+  function accountApiRequest(rpcName, cfPath, payloadObj) {
+    return new Promise(function (resolve) {
+      var payload = JSON.stringify(payloadObj || {});
+      try {
+        if (ranksSocketAvailable()) {
+          connectOnlineRanks();
+          if (!ranksSocket) return resolve(null);
+          var go = function () { try { ranksSocket.rpc[rpcName](payload).then(function (reply) { resolve(typeof reply === "string" ? reply : (reply == null ? null : reply)); }).catch(function () { resolve(null); }); } catch (e) { resolve(null); } };
+          if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(go).catch(function () { resolve(null); }); else go();
+        } else if (RANKINGS_API_URL) {
+          fetch(RANKINGS_API_URL.replace(/\/+$/, "") + cfPath, { method: "POST", headers: { "Content-Type": "application/json" }, body: payload })
+            .then(function (r) { return r.json().catch(function () { return null; }); })
+            .then(function (j) { resolve(j || null); }).catch(function () { resolve(null); });
+        } else resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  function acctNormResult(res) {
+    if (!res) return null;
+    if (typeof res === "object") return res;
+    if (typeof res === "string") {
+      var t = res.trim();
+      if (!t) return null;
+      if (t.charAt(0) === "{") { try { var j = JSON.parse(t); if (j && typeof j === "object") return j; } catch (e) {} }
+      return { result: t };
+    }
+    return null;
+  }
+  function accountStatusRequest(username) {
+    if (!username || !String(username).trim()) return Promise.resolve(null);
+    return accountApiRequest("accountStatus", "/account/status", { u: String(username).trim() }).then(function (res) {
+      var norm = acctNormResult(res);
+      return norm && ("exists" in norm || "hasPw" in norm) ? norm : null;
+    }).catch(function () { return null; });
+  }
+  function accountChangePwRequest(username, currentPw, newPw) {
+    return accountApiRequest("accountChangePw", "/account/change-password", { u: String(username).trim(), cur: String(currentPw || ""), p: String(newPw || "") }).then(function (res) {
+      var norm = acctNormResult(res);
+      return norm && typeof norm.result === "string" ? norm.result : null;
+    }).catch(function () { return null; });
+  }
+  function accountChangeNameRequest(oldName, pw, newName) {
+    return accountApiRequest("accountChangeName", "/account/change-name", { u: String(oldName).trim(), p: String(pw || ""), nu: String(newName).trim() }).then(function (res) {
+      return acctNormResult(res);
+    }).catch(function () { return null; });
+  }
+  function acctLocalPhotoMap() {
+    try { var m = JSON.parse(localStorage.getItem("mathmaster_photo_changed") || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; }
+  }
+  function acctLocalPhotoNextAt(keyArg) {
+    var k = acctClientKey(keyArg);
+    if (!k) return 0;
+    var ts = +acctLocalPhotoMap()[k] || 0;
+    return ts && Date.now() - ts < ACCT_CD_MS ? ts + ACCT_CD_MS : 0;
+  }
+  function stampLocalPhotoChange(keyArg) {
+    var k = acctClientKey(keyArg);
+    if (!k) return;
+    try { var m = acctLocalPhotoMap(); m[k] = Date.now(); localStorage.setItem("mathmaster_photo_changed", JSON.stringify(m)); } catch (e) {}
+    if (acctStatusCache.key === k) acctStatusCache.nextPhotoAt = Date.now() + ACCT_CD_MS;
+  }
+  // After a successful username change, move this device's progress to the new
+  // name so lesson bests, photos, and timed-game records stay with the player
+  // (the server moves the account, rankings row, and boss damage too).
+  function migrateLocalName(oldName, newName) {
+    var oldKey = acctClientKey(oldName);
+    var newKey = acctClientKey(newName);
+    if (!oldKey || !newKey || oldKey === newKey) return;
+    try {
+      var loaders = [[loadEngAll, saveEngAll], [loadHistAll, saveHistAll], [loadSciAll, saveSciAll], [loadFinAll, saveFinAll], [loadEntreAll, saveEntreAll]];
+      for (var li = 0; li < loaders.length; li++) {
+        try {
+          var allL = loaders[li][0]();
+          if (allL && allL.byName && allL.byName[oldKey]) {
+            allL.byName[newKey] = mergeEngProg(allL.byName[newKey] || {}, allL.byName[oldKey]);
+            delete allL.byName[oldKey];
+            loaders[li][1](allL);
+          }
+        } catch (e) {}
+      }
+      var phM = localPhotoMap();
+      if (phM[oldKey]) { if (!phM[newKey]) phM[newKey] = phM[oldKey]; delete phM[oldKey]; try { localStorage.setItem("mathmaster_photos", JSON.stringify(phM)); } catch (e) {} }
+      var stampM = acctLocalPhotoMap();
+      if (stampM[oldKey]) { stampM[newKey] = stampM[oldKey]; delete stampM[oldKey]; try { localStorage.setItem("mathmaster_photo_changed", JSON.stringify(stampM)); } catch (e) {} }
+      var recsM = loadRecords();
+      var touchedM = false;
+      for (var ri = 0; ri < recsM.length; ri++) {
+        if (acctClientKey(recsM[ri] && recsM[ri].name) === oldKey) { recsM[ri].name = String(newName).trim(); touchedM = true; }
+      }
+      if (touchedM) saveRecords(recsM);
+      lastImportedSig = "";
+      if (acctStatusCache.key === oldKey) acctStatusCache.key = newKey;
+    } catch (e) {}
+  }
+  var lastImportedSig = "";
+  function importMyOnlineProgress(players) {
+    try {
+      var myName = savedName();
+      if (!myName || !players) return;
+      var key = String(myName).trim().toLowerCase();
+      var mine = null;
+      for (var i = 0; i < players.length; i++) { if (players[i] && players[i].key === key) { mine = players[i]; break; } }
+      if (!mine) return;
+      var sig = key + "|" + JSON.stringify([mine.eng || {}, mine.stories || {}, mine.hist || {}, mine.sci || {}, mine.fin || {}, mine.entre || {}, mine.photo || ""]);
+      if (sig === lastImportedSig) return;
+      lastImportedSig = sig;
+      function toProg(map) {
+        var out = {};
+        for (var id in (map || {})) {
+          if (!Object.prototype.hasOwnProperty.call(map, id)) continue;
+          var v = Math.max(0, Math.min(100, Math.round(+map[id] || 0)));
+          out[id] = { best: v, done: v > 0 };
+        }
+        return out;
+      }
+      function imp(map, all, saveFn) {
+        all.byName[key] = mergeEngProg(all.byName[key] || {}, toProg(map));
+        saveFn(all);
+      }
+      if (mine.eng) imp(mine.eng, loadEngAll(), saveEngAll);
+      if (mine.hist) imp(mine.hist, loadHistAll(), saveHistAll);
+      if (mine.sci) imp(mine.sci, loadSciAll(), saveSciAll);
+      if (mine.fin) imp(mine.fin, loadFinAll(), saveFinAll);
+      if (mine.entre) imp(mine.entre, loadEntreAll(), saveEntreAll);
+      if (mine.stories) saveStoryProgress(mergeEngProg(loadStoryProgress(), toProg(mine.stories)));
+      if (mine.photo && validLocalPhoto(mine.photo)) {
+        var ph = localPhotoMap();
+        ph[key] = mine.photo;
+        try { localStorage.setItem("mathmaster_photos", JSON.stringify(ph)); } catch (e) {}
+      }
+      if (typeof refreshSubjectAverages === "function") refreshSubjectAverages();
+    } catch (e) {}
   }
 
   // ---------- Storage: records ----------
@@ -2767,6 +3063,7 @@
     } else {
       // First time only: ask for a name, then remember it.
       nameInput.value = "";
+      if (namePassInput) namePassInput.value = "";
       nameNextBtn.disabled = true;
       showModalStep("name");
       setTimeout(function () { nameInput.focus(); }, 80);
@@ -2781,28 +3078,79 @@
     refreshHomeStats();
   }
 
+  function refreshNameNextBtn() {
+    nameNextBtn.disabled = !(nameInput.value.trim() !== "" && namePassInput && namePassInput.value.length >= 4);
+  }
+  function showNameError(msg) {
+    nameErrorEl.textContent = msg;
+    nameErrorEl.classList.remove("hidden");
+  }
   nameInput.addEventListener("input", function () {
-    nameNextBtn.disabled = nameInput.value.trim() === "";
+    refreshNameNextBtn();
+    nameErrorEl.classList.add("hidden");
+  });
+  if (namePassInput) namePassInput.addEventListener("input", function () {
+    refreshNameNextBtn();
     nameErrorEl.classList.add("hidden");
   });
   nameInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && nameInput.value.trim() !== "") { e.preventDefault(); goToSettings(); }
   });
+  if (namePassInput) namePassInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); goToSettings(); }
+  });
   nameNextBtn.addEventListener("click", goToSettings);
   function goToSettings() {
-    setup.name = nameInput.value.trim();
-    if (!setup.name) return;
-    if (nameTakenByOther(setup.name)) {
-      nameErrorEl.classList.remove("hidden");
+    var name = nameInput.value.trim();
+    if (!name) return;
+    if (nameTakenByOther(name)) {
+      showNameError("That name is already used by another player on this device. Please choose a different name.");
       nameInput.focus(); nameInput.select();
       return;
     }
-    nameErrorEl.classList.add("hidden");
-    soundStep();
-    settingsNameLine.textContent = "Hello, " + setup.name + "! Choose a level, number of questions, and timer.";
-    try { localStorage.setItem("mathmaster_lastname", setup.name); } catch (e) {}
-    refreshLevelLocks(setup.name);
-    showModalStep("settings");
+    var pw = namePassInput ? namePassInput.value : "";
+    if (pw.length < 4) {
+      showNameError("Please set a password with at least 4 characters.");
+      if (namePassInput) namePassInput.focus();
+      return;
+    }
+    nameNextBtn.disabled = true;
+    var oldBtnText = nameNextBtn.textContent;
+    nameNextBtn.textContent = "Checking...";
+    accountCheckAndLogin(name, pw).then(function (res) {
+      nameNextBtn.textContent = oldBtnText;
+      refreshNameNextBtn();
+      if (res === "badpass") {
+        showNameError("Wrong password for this username. Try again, or choose a different name.");
+        if (namePassInput) { namePassInput.focus(); namePassInput.select(); }
+        return;
+      }
+      if (res === "weak") {
+        showNameError("Password must be at least 4 characters.");
+        if (namePassInput) namePassInput.focus();
+        return;
+      }
+      if (res === "badname") {
+        showNameError("Please choose a different name.");
+        nameInput.focus(); nameInput.select();
+        return;
+      }
+      if (res === "slowdown") {
+        showNameError("Too many tries — please wait a minute and try again.");
+        return;
+      }
+      setup.name = name;
+      nameErrorEl.classList.add("hidden");
+      soundStep();
+      settingsNameLine.textContent = "Hello, " + setup.name + "! Choose a level, number of questions, and timer.";
+      try { localStorage.setItem("mathmaster_lastname", setup.name); } catch (e) {}
+      try { syncOnlineRanks(); } catch (e) {}
+      refreshLevelLocks(setup.name);
+      showModalStep("settings");
+    }).catch(function () {
+      nameNextBtn.textContent = oldBtnText;
+      refreshNameNextBtn();
+    });
   }
   document.getElementById("settingsBackBtn").addEventListener("click", function () {
     soundClick(); showModalStep("name");
@@ -2811,12 +3159,59 @@
   document.getElementById("modalCloseBtn").addEventListener("click", function () { soundClick(); closeQuiz(); });
 
   // ---------- Settings dialog (change the one-time saved name + sound) ----------
+  function setPwMsg(msg, ok) {
+    if (!settingsPwMsgEl) return;
+    settingsPwMsgEl.textContent = msg || "";
+    settingsPwMsgEl.style.color = ok ? "#15803d" : "#b91c1c";
+    settingsPwMsgEl.classList.toggle("hidden", !msg);
+  }
+  function applySettingsAccountStatus(username, st) {
+    var c = cacheAcctStatus(username, st);
+    var nowMs = Date.now();
+    if (settingsAcctStatusEl) settingsAcctStatusEl.textContent = c.hasPw ? "Account: password is set for " + username + "." : "Account: no password set yet for " + username + ". Set one below.";
+    if (settingsPwLabelEl) settingsPwLabelEl.textContent = c.hasPw ? "Change password" : "Set a password";
+    if (settingsPwHintEl) settingsPwHintEl.textContent = c.hasPw ? "Enter your current password and a new password to change it." : "Old usernames without a password can set one here. Your progress then follows your username on any device.";
+    if (settingsCurPassWrap) settingsCurPassWrap.hidden = !c.hasPw;
+    if (settingsPwBtn) settingsPwBtn.textContent = c.hasPw ? "Change password" : "Set password";
+    if (settingsNameCdEl) settingsNameCdEl.textContent = c.nextNameAt > nowMs ? "Username: you can change it again on " + fmtAcctDate(c.nextNameAt) + "." : "Username: you can change it now. After a change, wait 7 days before changing again.";
+    if (settingsPhotoCdEl) {
+      var photoNext = Math.max(c.nextPhotoAt || 0, acctLocalPhotoNextAt(username));
+      settingsPhotoCdEl.textContent = photoNext > nowMs ? "Profile photo: you can change it again on " + fmtAcctDate(photoNext) + "." : "Profile photo: you can change it once every 7 days in the Rankings podium.";
+    }
+  }
+  function refreshSettingsAccount() {
+    var myName = savedName();
+    if (!myName) {
+      if (settingsAcctStatusEl) settingsAcctStatusEl.textContent = "Loading account info…";
+      return;
+    }
+    if (settingsAcctStatusEl) settingsAcctStatusEl.textContent = "Checking account for " + myName + "…";
+    accountStatusRequest(myName).then(function (st) {
+      // Ignore a late reply if the saved name changed while checking.
+      if (acctClientKey(savedName()) !== acctClientKey(myName)) return;
+      if (!st) {
+        if (settingsAcctStatusEl) settingsAcctStatusEl.textContent = "You're offline — account info is unavailable right now.";
+        if (settingsPwLabelEl) settingsPwLabelEl.textContent = "Set / change password";
+        if (settingsPwBtn) settingsPwBtn.textContent = "Save password";
+        if (settingsNameCdEl) settingsNameCdEl.textContent = "Username can be changed once every 7 days.";
+        if (settingsPhotoCdEl) settingsPhotoCdEl.textContent = "Profile photo can be changed once every 7 days in the Rankings podium.";
+        return;
+      }
+      applySettingsAccountStatus(myName, st);
+    }).catch(function () { /* status fetch already resolves null on failure */ });
+  }
   function openSettings() {
     settingsNameInput.value = savedName();
+    if (settingsPassInput) settingsPassInput.value = "";
+    if (settingsCurPassInput) settingsCurPassInput.value = "";
+    if (settingsNewPassInput) settingsNewPassInput.value = "";
+    setPwMsg("", true);
     settingsSaveBtn.disabled = settingsNameInput.value.trim() === "";
+    settingsNameErrorEl.textContent = "That username is taken — or the password is wrong. Check your password, or choose a different name.";
     settingsNameErrorEl.classList.add("hidden");
     applySoundUI();
     settingsModal.classList.remove("hidden");
+    refreshSettingsAccount();
     setTimeout(function () { settingsNameInput.focus(); settingsNameInput.select(); }, 60);
   }
   function closeSettings() { settingsModal.classList.add("hidden"); }
@@ -2834,18 +3229,103 @@
   settingsSaveBtn.addEventListener("click", function () {
     var n = settingsNameInput.value.trim();
     if (!n) return;
-    if (nameTakenByOther(n)) {
+    var oldName = savedName();
+    var finishSave = function () {
+      settingsNameErrorEl.classList.add("hidden");
+      setup.name = n;
+      try { localStorage.setItem("mathmaster_lastname", n); } catch (e) {}
+      settingsNameLine.textContent = "Hello, " + n + "! Choose a level, number of questions, and timer.";
+      closeSettings();
+      try { syncOnlineRanks(); } catch (e) {}
+      refreshSubjectAverages();
+      soundStep();
+    };
+    var showSettingsError = function (msg) {
+      settingsNameErrorEl.textContent = msg;
       settingsNameErrorEl.classList.remove("hidden");
+    };
+    var changed = n.toLowerCase() !== oldName.toLowerCase();
+    if (!changed) { finishSave(); return; }
+    if (nameTakenByOther(n)) {
+      showSettingsError("That name is already used by another player on this device. Please choose a different name.");
       settingsNameInput.focus(); settingsNameInput.select();
       return;
     }
-    settingsNameErrorEl.classList.add("hidden");
-    setup.name = n;
-    try { localStorage.setItem("mathmaster_lastname", n); } catch (e) {}
-    settingsNameLine.textContent = "Hello, " + n + "! Choose a level, number of questions, and timer.";
-    closeSettings();
-    refreshSubjectAverages();
-    soundStep();
+    var myKeyNow = acctClientKey(oldName);
+    if (acctStatusCache.key === myKeyNow && acctStatusCache.nextNameAt > Date.now()) {
+      showSettingsError("You can change your username again on " + fmtAcctDate(acctStatusCache.nextNameAt) + ".");
+      return;
+    }
+    var pw = settingsPassInput ? settingsPassInput.value : "";
+    if (pw.length < 4) {
+      if (acctStatusCache.key === myKeyNow && !acctStatusCache.hasPw && acctStatusCache.at > 0) {
+        showSettingsError("Set a password for your current username first, in the Password section below. Then you can change your username.");
+        if (settingsNewPassInput) settingsNewPassInput.focus();
+      } else {
+        showSettingsError("Enter your current password to change your username.");
+        if (settingsPassInput) settingsPassInput.focus();
+      }
+      return;
+    }
+    settingsSaveBtn.disabled = true;
+    var oldSaveText = settingsSaveBtn.textContent;
+    settingsSaveBtn.textContent = "Checking...";
+    accountChangeNameRequest(oldName, pw, n).then(function (resObj) {
+      settingsSaveBtn.textContent = oldSaveText;
+      settingsSaveBtn.disabled = settingsNameInput.value.trim() === "";
+      var res = resObj && resObj.result;
+      if (res === "ok") { migrateLocalName(oldName, n); finishSave(); return; }
+      if (res === "taken") { showSettingsError("That username is taken — or the password is wrong. Check your password, or choose a different name."); return; }
+      if (res === "badpass") { showSettingsError("Wrong password for your current username. Try again."); if (settingsPassInput) { settingsPassInput.focus(); settingsPassInput.select(); } return; }
+      if (res === "cooldown") { showSettingsError("You can change your username again on " + fmtAcctDate((resObj && +resObj.nextNameAt) || acctStatusCache.nextNameAt || (Date.now() + ACCT_CD_MS)) + "."); refreshSettingsAccount(); return; }
+      if (res === "noaccount") { showSettingsError("Set a password for your current username first, in the Password section below. Then you can change your username."); if (settingsNewPassInput) settingsNewPassInput.focus(); return; }
+      if (res === "weak") { showSettingsError("Password must be at least 4 characters."); return; }
+      if (res === "badname") { showSettingsError("Please choose a different name."); return; }
+      if (res === "slowdown") { showSettingsError("Too many tries — please wait a minute and try again."); return; }
+      // Server unreachable: keep the previous local-only rename behavior.
+      migrateLocalName(oldName, n);
+      finishSave();
+    }).catch(function () {
+      settingsSaveBtn.textContent = oldSaveText;
+      settingsSaveBtn.disabled = settingsNameInput.value.trim() === "";
+    });
+  });
+  if (settingsPwBtn) settingsPwBtn.addEventListener("click", function () {
+    var myName = savedName();
+    if (!myName) { setPwMsg("Save a username first, then set your password.", false); return; }
+    var newPw = settingsNewPassInput ? settingsNewPassInput.value : "";
+    if (newPw.length < 4) { setPwMsg("Password must be at least 4 characters.", false); if (settingsNewPassInput) settingsNewPassInput.focus(); return; }
+    var knownHasPw = acctStatusCache.key === acctClientKey(myName) && acctStatusCache.at > 0 ? acctStatusCache.hasPw : null;
+    settingsPwBtn.disabled = true;
+    var oldPwBtnText = settingsPwBtn.textContent;
+    settingsPwBtn.textContent = "Checking...";
+    function donePw() {
+      settingsPwBtn.disabled = false;
+      settingsPwBtn.textContent = oldPwBtnText;
+      if (settingsCurPassInput) settingsCurPassInput.value = "";
+      if (settingsNewPassInput) settingsNewPassInput.value = "";
+    }
+    function afterOffline() { donePw(); setPwMsg("You're offline — the password was not changed. Please try again when you're online.", false); }
+    if (knownHasPw) {
+      var curPw = settingsCurPassInput ? settingsCurPassInput.value : "";
+      if (curPw.length < 4) { donePw(); setPwMsg("Enter your current password.", false); if (settingsCurPassInput) settingsCurPassInput.focus(); return; }
+      accountChangePwRequest(myName, curPw, newPw).then(function (res) {
+        if (res === "ok") { donePw(); setPwMsg("Password changed.", true); refreshSettingsAccount(); }
+        else if (res === "badpass") { donePw(); setPwMsg("Wrong current password. Try again.", false); if (settingsCurPassInput) { settingsCurPassInput.focus(); settingsCurPassInput.select(); } }
+        else if (res === "weak") { donePw(); setPwMsg("Password must be at least 4 characters.", false); }
+        else if (res === "slowdown") { donePw(); setPwMsg("Too many tries — please wait a minute and try again.", false); }
+        else { afterOffline(); }
+      }).catch(function () { afterOffline(); });
+    } else {
+      // No password yet (or not checked yet): setting one claims the username.
+      accountAuthRequest(myName, newPw).then(function (res) {
+        if (res === "reg" || res === "ok") { donePw(); setPwMsg("Password set for " + myName + ".", true); refreshSettingsAccount(); }
+        else if (res === "badpass") { donePw(); setPwMsg("That username already has a different password. Use the current password above to change it.", false); refreshSettingsAccount(); }
+        else if (res === "weak") { donePw(); setPwMsg("Password must be at least 4 characters.", false); }
+        else if (res === "slowdown") { donePw(); setPwMsg("Too many tries — please wait a minute and try again.", false); }
+        else { afterOffline(); }
+      }).catch(function () { afterOffline(); });
+    }
   });
   settingsSoundBtn.addEventListener("click", function () { setSound(!soundOn); });
 
@@ -4112,6 +4592,7 @@
     if (!payload || !payload.players) return;
     onlinePlayers = payload.players;
     onlineTotalPlayers = payload.total || payload.players.length;
+    importMyOnlineProgress(payload.players);
     if (!ranksView.classList.contains("hidden")) renderRanks();
   }
   function syncOnlineRanks() {
@@ -4203,6 +4684,7 @@
       try {
         var d = String(ev.data || "");
         if (d.indexOf("season:") === 0) { var sparts = d.slice(7).split("|"); applyGlobalSeason(sparts[0], sparts.length > 1 ? parseInt(sparts[1], 10) || 0 : 0); return; }
+        if (d.indexOf("boss:") === 0) { try { bossFetchShared(); } catch (e) {} return; }
         applyOnlinePlayers(JSON.parse(d));
       } catch (e) {}
     });
@@ -4743,7 +5225,9 @@
       var rrSuf = (rank % 100 >= 11 && rank % 100 <= 13) ? "TH" : (rank % 10 === 1 ? "ST" : rank % 10 === 2 ? "ND" : rank % 10 === 3 ? "RD" : "TH");
       html += '<div class="rank-row2' + (isMe ? " you" : "") + '" data-pkey="' + escapeHtml(pl.key || "") + '" style="background:' + rrBg + '">' +
         '<div class="rr-avg"><span class="rr-num">' + pl.score + '</span><span class="rr-lab">PTS</span></div>' +
-        '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>" +
+        (isMe
+          ? '<button type="button" class="rr-avatar rr-avatar-btn' + (rowPhoto ? " has-photo" : "") + '" data-pname="' + encodeURIComponent(pl.name || "") + '" title="' + (rowPhoto ? "Change photo" : "Add photo") + '" aria-label="' + (rowPhoto ? "Change photo" : "Add photo") + '" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + '<span class="pod-add' + (rowPhoto ? " corner" : "") + '"><span>+</span></span></button>'
+          : '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>") +
         '<div class="rr-main">' +
           '<div class="rr-name">' + escapeHtml(pl.name || "") + (isMe ? '<span class="you-badge">YOU</span>' : "") + "</div>" +
           '<div class="rr-meta">' + ((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) + (((pl.dispSessions != null ? pl.dispSessions : pl.sessions) || 0) === 1 ? " game" : " games") + (((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) > 0 ? (" • " + ((pl.dispCorrect != null ? pl.dispCorrect : pl.correct) || 0) + "/" + ((pl.dispTotal != null ? pl.dispTotal : pl.total) || 0) + " correct") : " • no timed games") + (pl.engScore !== null && pl.engScore !== undefined ? (" • English " + pl.engScore + "%") : "") + (pl.histScore !== null && pl.histScore !== undefined ? (" • History " + pl.histScore + "%") : "") + (pl.sciScore !== null && pl.sciScore !== undefined ? (" • Science " + pl.sciScore + "%") : "") + (pl.finScore !== null && pl.finScore !== undefined ? (" • Money " + pl.finScore + "%") : "") + (pl.entreScore !== null && pl.entreScore !== undefined ? (" • Business " + pl.entreScore + "%") : "") + '<span class="rr-meta-extra"> • Best ' + depEdGrade(pl.best) + " • ⭐ " + pl.stars + "</span></div>" +
@@ -4926,16 +5410,35 @@
   }
   var podPhotoInputEl = document.getElementById("podPhotoInput");
   var podPhotoTarget = "";
-  document.getElementById("topPodium").addEventListener("click", function (e) {
-    var btnEl = e.target.closest ? e.target.closest(".pod-avatar-btn") : null;
+  function podAvatarTap(e) {
+    var btnEl = e.target.closest ? e.target.closest(".pod-avatar-btn, .rr-avatar-btn") : null;
     if (!btnEl || podPhotoUploading) return;
     podPhotoTarget = decodeURIComponent(btnEl.dataset.pname || "");
     var tgtKey = podPhotoTarget.trim().toLowerCase();
     var myKey = (savedName() || "").trim().toLowerCase() || "__device";
     if (tgtKey !== myKey && !(myKey === "__device" && tgtKey === "guest player")) return;
-    podPhotoInputEl.value = "";
-    podPhotoInputEl.click();
-  });
+    function openPhotoPicker() {
+      podPhotoInputEl.value = "";
+      podPhotoInputEl.click();
+    }
+    function blockPhotoByCooldown(nextAt) {
+      showPhotoProgress(5, "Preparing photo…");
+      finishPhotoProgress(false, "Profile photo can be changed again on " + fmtAcctDate(nextAt) + ".");
+    }
+    var localNextPhoto = acctLocalPhotoNextAt(podPhotoTarget);
+    if (localNextPhoto > Date.now() && (savedName() || "").trim()) { blockPhotoByCooldown(localNextPhoto); return; }
+    if (!(savedName() || "").trim()) { openPhotoPicker(); return; }
+    accountStatusRequest(podPhotoTarget).then(function (st) {
+      if (st) {
+        var cNow = cacheAcctStatus(podPhotoTarget, st);
+        var nextAtNow = Math.max(cNow.nextPhotoAt || 0, acctLocalPhotoNextAt(podPhotoTarget));
+        if (nextAtNow > Date.now()) { blockPhotoByCooldown(nextAtNow); return; }
+      }
+      openPhotoPicker();
+    }).catch(function () { openPhotoPicker(); });
+  }
+  document.getElementById("topPodium").addEventListener("click", podAvatarTap);
+  document.getElementById("ranksList").addEventListener("click", podAvatarTap);
   podPhotoInputEl.addEventListener("change", function () {
     var fileX = podPhotoInputEl.files && podPhotoInputEl.files[0];
     if (!fileX || !podPhotoTarget || podPhotoUploading) return;
@@ -4973,6 +5476,7 @@
           try { mapX[podPhotoTarget.trim().toLowerCase()] = makePhotoX(96, 0.75); localStorage.setItem("mathmaster_photos", JSON.stringify(mapX)); savedX = true; } catch (err3) {}
         }
         if (!savedX) { failPhotoX(); return; }
+        stampLocalPhotoChange(podPhotoTarget);
         setPhotoProgress(55, "Uploading to online rankings…", "");
         renderRanks();
         startPhotoProgressCreep();
@@ -8363,7 +8867,7 @@
     else if (e.key === "Backspace") arcPressKey(mode, "back");
     else if (e.key === "Enter" && arcInput[mode] !== "") { e.preventDefault(); if (mode === "tower") twSubmit(); else bossSubmit(); }
   });
-  function arcHeartsTxt(hearts) { var s = ""; for (var i = 0; i < 3; i++) s += i < hearts ? "❤️" : "🖤"; return s; }
+  function arcHeartsTxt(hearts, max) { var m = max || 3; var s = ""; for (var i = 0; i < m; i++) s += i < hearts ? "❤️" : "🖤"; return s; }
   function arcShake(sel) { var box = document.querySelector(sel + " .modal-box"); if (!box) return; box.classList.remove("arcade-shake"); void box.offsetWidth; box.classList.add("arcade-shake"); }
 
   // ----- Endless Tower: 3 hearts, one question per floor, harder every few floors -----
@@ -8384,6 +8888,9 @@
   function twStartRun() {
     TW.floor = 1; TW.hearts = 3; TW.correct = 0; TW.reached = 1; TW.prevBest = twBestGet(); TW.playing = true; TW.locked = false;
     twShow("towerPlay");
+    twBuildShaft();
+    twLayout(true);
+    twAvatarReset();
     twNextQuestion();
     if (TW.timer) clearInterval(TW.timer);
     TW.timer = setInterval(twTick, 150);
@@ -8398,6 +8905,8 @@
     document.getElementById("towerHearts").textContent = arcHeartsTxt(TW.hearts);
     document.getElementById("towerMsg").textContent = "";
     arcSetInput("tower", "");
+    twAvatarReset();
+    twLayout(true);
   }
   function twTick() {
     if (!TW.playing || TW.locked) return;
@@ -8414,6 +8923,7 @@
       document.getElementById("towerMsg").textContent = milestone ? "🏆 " + TW.correct + " floors cleared! Keep climbing!" : "✅ Correct! Up to Floor " + TW.floor + "!";
       document.getElementById("towerFloorTxt").textContent = "Floor " + TW.floor + " • Best " + TW.prevBest;
       if (milestone) soundWin(); else soundStep();
+      twClimbAnim(milestone);
       TW.revealTimer = setTimeout(function () { TW.revealTimer = null; if (TW.playing) twNextQuestion(); }, 650);
     } else twWrong(false);
   }
@@ -8422,6 +8932,7 @@
     TW.locked = true; TW.hearts--;
     document.getElementById("towerHearts").textContent = arcHeartsTxt(TW.hearts);
     arcShake("#towerModal");
+    twSlipAnim(TW.hearts <= 0);
     document.getElementById("towerMsg").textContent = (timedOut ? "⏰ Time is up! " : "❌ Not quite. ") + "The answer was " + TW.q.answer + "." + (TW.hearts > 0 ? " " + TW.hearts + (TW.hearts === 1 ? " heart left!" : " hearts left!") : "");
     arcSetInput("tower", "");
     soundStep();
@@ -8431,6 +8942,88 @@
       if (TW.hearts <= 0) twEndRun(); else twNextQuestion();
     }, 1100);
   }
+  // ----- Tower climb animation: blocky climber rides the shaft up floor by floor -----
+  var TW_FLOOR_H = 36, TW_BASE = 1, TW_TOP = 0;
+  function twBuildShaft() {
+    var from = Math.max(1, TW.floor - 4);
+    var to = Math.max(14, TW.floor + 6);
+    TW_BASE = from; TW_TOP = to;
+    var shaft = document.getElementById("towerShaft");
+    if (!shaft) return;
+    var palette = ["#e8edf5", "#dbe4f0", "#f3e9d2", "#d9e8dc", "#e6ddf2", "#fdeeda"];
+    var html = "";
+    for (var f = from; f <= to; f++) {
+      html += '<div class="tw-floor' + (f === TW.prevBest ? " tw-best" : "") + '" style="background-color:' + palette[(f - 1) % palette.length] + '"></div>';
+    }
+    shaft.innerHTML = html;
+    twBuildCity();
+  }
+  function twBuildCity() {
+    var farEl = document.getElementById("towerCityFar");
+    var nearL = document.getElementById("towerCityL");
+    var nearR = document.getElementById("towerCityR");
+    if (!farEl || !nearL || !nearR) return;
+    var farPalette = ["#cbd5e1", "#bfdbfe", "#ddd6fe", "#fecaca", "#fde68a", "#bbf7d0", "#e2e8f0"];
+    var farHtml = "";
+    for (var i = 0; i < 12; i++) {
+      farHtml += '<div class="tw-bldg-far" style="height:' + (40 + ((i * 37 + 13) % 56)) + 'px;background-color:' + farPalette[(i * 3 + 1) % farPalette.length] + '"></div>';
+    }
+    farEl.innerHTML = farHtml;
+    var nearPalette = ["#fca5a5", "#fcd34d", "#6ee7b7", "#93c5fd", "#c4b5fd", "#f9a8d4", "#cbd5e1", "#fdba74"];
+    function nearStack(seed) {
+      var h = "";
+      for (var j = 0; j < 10; j++) {
+        h += '<div class="tw-bldg-near" style="height:' + (46 + ((j * 29 + seed * 41) % 34)) + 'px;background-color:' + nearPalette[(j * 3 + seed) % nearPalette.length] + '"></div>';
+      }
+      return h;
+    }
+    nearL.innerHTML = nearStack(1);
+    nearR.innerHTML = nearStack(4);
+  }
+  function twLayout(updateX) {
+    var shaft = document.getElementById("towerShaft");
+    if (!shaft) return;
+    var rebuilt = (TW.floor < TW_BASE || TW.floor > TW_TOP);
+    if (rebuilt) twBuildShaft();
+    if (rebuilt) shaft.style.transition = "none";
+    shaft.style.transform = "translate(-50%, " + ((TW.floor - TW_BASE) * TW_FLOOR_H) + "px)";
+    var climbY = (TW.floor - TW_BASE) * TW_FLOOR_H;
+    var farCity = document.getElementById("towerCityFar");
+    if (farCity) farCity.style.transform = "translateY(" + Math.min(climbY * 0.22, 42) + "px)";
+    var nearY = climbY * 0.5;
+    var cityL = document.getElementById("towerCityL");
+    if (cityL) cityL.style.transform = "translateY(" + nearY + "px)";
+    var cityR = document.getElementById("towerCityR");
+    if (cityR) cityR.style.transform = "translateY(" + nearY + "px)";
+    if (rebuilt) { void shaft.offsetWidth; shaft.style.transition = ""; }
+    if (updateX !== false) {
+      var av = document.getElementById("towerAvatar");
+      if (av) av.style.transform = "translateX(calc(-50% + " + (((TW.floor % 3) - 1) * 26) + "px))";
+    }
+    var tag = document.getElementById("towerFloorTag");
+    if (tag) tag.textContent = "Floor " + TW.floor;
+  }
+  function twAvatarReset() {
+    var inner = document.getElementById("towerAvatarInner");
+    if (inner) inner.classList.remove("tw-hop", "tw-slip", "tw-fall", "tw-spin");
+  }
+  function twClimbAnim(spin) {
+    var inner = document.getElementById("towerAvatarInner");
+    twLayout(false);
+    if (!inner) return;
+    inner.classList.remove("tw-hop", "tw-slip", "tw-fall", "tw-spin");
+    void inner.offsetWidth;
+    inner.classList.add(spin ? "tw-spin" : "tw-hop");
+    setTimeout(function () { twLayout(true); }, 300);
+  }
+  function twSlipAnim(fall) {
+    var inner = document.getElementById("towerAvatarInner");
+    if (!inner) return;
+    inner.classList.remove("tw-hop", "tw-slip", "tw-fall", "tw-spin");
+    void inner.offsetWidth;
+    inner.classList.add(fall ? "tw-fall" : "tw-slip");
+  }
+
   function twEndRun() {
     TW.playing = false; twStopTimers();
     var newBest = TW.reached > TW.prevBest;
@@ -8443,7 +9036,7 @@
     if (newBest && TW.correct > 0) launchConfetti();
   }
 
-  // ----- Weekly Boss Battle: HP persists all week (device-local, like the streak) -----
+  // ----- Weekly Boss Battle: ONE shared HP pool for everyone (server state; local fallback offline) -----
   var BOSS_LIST = [
     { emoji: "🐲", name: "Pyro the Dragon", title: "Breathes fire at every wrong answer!", level: "beginner", dmg: 8 },
     { emoji: "🦑", name: "Kraken of Division", title: "Eight arms — and very little patience!", level: "intermediate", dmg: 10 },
@@ -8451,7 +9044,8 @@
     { emoji: "👾", name: "Glitch King", title: "Corrupts timers himself. Rude!", level: "intermediate", dmg: 10 }
   ];
   var BOSS_TIME_MS = 20000;
-  var BOSS = { playing: false, locked: false, hearts: 3, streak: 0, q: null, deadline: 0, timer: null, revealTimer: null, hp: 100, defeated: false };
+  var BOSS = { playing: false, locked: false, hearts: 5, streak: 0, q: null, deadline: 0, timer: null, revealTimer: null, hp: 100, defeated: false, shared: false, myDmg: 0, fighters: 0, maxHp: 100, victoryShown: false };
+  var BOSS_SHARED_MAX = 5000, BOSS_LOCAL_MAX = 100;
   function bossWeekKey(d) {
     var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
@@ -8467,18 +9061,84 @@
     var wk = bossWeekKey(new Date());
     var s = null;
     try { s = JSON.parse(localStorage.getItem("mathmaster_boss") || "null"); } catch (e) {}
-    if (!s || s.week !== wk) s = { week: wk, hp: 100, defeated: false };
-    BOSS.hp = Math.max(0, Math.min(100, s.hp == null ? 100 : +s.hp));
-    BOSS.defeated = !!s.defeated;
+    if (!s || s.week !== wk) s = { week: wk, hp: BOSS_LOCAL_MAX, defeated: false };
+    if (!BOSS.shared) {
+      BOSS.hp = Math.max(0, Math.min(BOSS.maxHp || BOSS_LOCAL_MAX, s.hp == null ? BOSS_LOCAL_MAX : +s.hp));
+      BOSS.defeated = !!s.defeated;
+    }
     return s;
   }
   function bossSave() { try { localStorage.setItem("mathmaster_boss", JSON.stringify({ week: bossWeekKey(new Date()), hp: BOSS.hp, defeated: BOSS.defeated })); } catch (e) {} }
+  function bossPlayerKey() { var n = ""; try { n = savedName(); } catch (e) {} n = String(n || "").trim().toLowerCase(); return /^[a-z0-9_ -]{1,45}$/.test(n) ? n : "__device"; }
+  function bossClaimed() { try { return localStorage.getItem("mathmaster_boss_claim") === bossWeekKey(new Date()); } catch (e) { return false; } }
+  function bossMarkClaimed() { try { localStorage.setItem("mathmaster_boss_claim", bossWeekKey(new Date())); } catch (e) {} }
+  function bossSessionCount() {
+    var n = ""; try { n = savedName(); } catch (e) {}
+    n = String(n || "").trim().toLowerCase();
+    if (!n) return 0;
+    var recs = []; try { recs = loadRecords(); } catch (e) {}
+    if (!Array.isArray(recs)) return 0;
+    var c = 0;
+    for (var i = 0; i < recs.length; i++) { if (recs[i] && String(recs[i].name || "").trim().toLowerCase() === n) c++; }
+    return c;
+  }
+  function bossRewardCoins() { return bossSessionCount() >= 100 ? 1000 : 550; }
+  function bossApplyShared(st) {
+    if (!st || typeof st.hp !== "number" || st.week !== bossWeekKey(new Date())) return false;
+    BOSS.shared = true; BOSS.maxHp = BOSS_SHARED_MAX;
+    BOSS.hp = Math.max(0, Math.min(BOSS_SHARED_MAX, st.hp));
+    BOSS.myDmg = st.mine || 0; BOSS.fighters = st.fighters || 0; BOSS.defeated = BOSS.hp <= 0;
+    try { localStorage.setItem("mathmaster_boss", JSON.stringify({ week: st.week, hp: BOSS.hp, defeated: BOSS.defeated })); } catch (e) {}
+    return true;
+  }
+  function bossRenderHp() {
+    var b = bossCurrent();
+    var hpEl = document.getElementById("bossHpTxt"); if (hpEl) hpEl.textContent = BOSS.hp + " / " + BOSS.maxHp + " HP left";
+    var fill = document.getElementById("bossHpFill"); if (fill) fill.style.transform = "scaleX(" + (BOSS.hp / BOSS.maxHp) + ")";
+    var hp2 = document.getElementById("bossHpTxt2"); if (hp2) hp2.textContent = b.emoji + " " + BOSS.hp + "/" + BOSS.maxHp + " HP";
+  }
+  function bossFetchShared() {
+    var week = bossWeekKey(new Date()), key = bossPlayerKey();
+    return new Promise(function (resolve) {
+      try {
+        if (ranksSocketAvailable()) {
+          connectOnlineRanks();
+          if (!ranksSocket) return resolve(null);
+          var go = function () { try { ranksSocket.rpc.getBoss(week + "|" + key).then(function (reply) { try { resolve(JSON.parse(String(reply))); } catch (e) { resolve(null); } }).catch(function () { resolve(null); }); } catch (e) { resolve(null); } };
+          if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(go).catch(function () { resolve(null); }); else go();
+        } else if (RANKINGS_API_URL) {
+          fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/boss?week=" + encodeURIComponent(week) + "&key=" + encodeURIComponent(key))
+            .then(function (r) { if (!r.ok) throw new Error("boss api " + r.status); return r.json(); })
+            .then(function (st) { resolve(st); }).catch(function () { resolve(null); });
+        } else resolve(null);
+      } catch (e) { resolve(null); }
+    }).then(function (st) { if (bossApplyShared(st)) { bossRenderHp(); bossRefreshEntry(); } return st; });
+  }
+  function bossSendDamage(dmg) {
+    var week = bossWeekKey(new Date()), key = bossPlayerKey();
+    return new Promise(function (resolve) {
+      try {
+        if (ranksSocketAvailable()) {
+          connectOnlineRanks();
+          if (!ranksSocket) return resolve(null);
+          var go = function () { try { ranksSocket.rpc.bossDamage(JSON.stringify({ week: week, dmg: dmg, key: key })).then(function (reply) { try { resolve(JSON.parse(String(reply))); } catch (e) { resolve(null); } }).catch(function () { resolve(null); }); } catch (e) { resolve(null); } };
+          if (ranksSocket.opened && ranksSocket.opened.then) ranksSocket.opened.then(go).catch(function () { resolve(null); }); else go();
+        } else if (RANKINGS_API_URL) {
+          fetch(RANKINGS_API_URL.replace(/\/+$/, "") + "/boss/damage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ week: week, dmg: dmg, key: key }) })
+            .then(function (r) { if (!r.ok) throw new Error("boss api " + r.status); return r.json(); })
+            .then(function (st) { resolve(st); }).catch(function () { resolve(null); });
+        } else resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
   function bossShow(screen) { ["bossIntro", "bossPlay", "bossResult"].forEach(function (id) { document.getElementById(id).classList.toggle("hidden", id !== screen); }); }
   function bossStopTimers() { if (BOSS.timer) { clearInterval(BOSS.timer); BOSS.timer = null; } if (BOSS.revealTimer) { clearTimeout(BOSS.revealTimer); BOSS.revealTimer = null; } }
   function bossRefreshEntry() {
     var b = bossCurrent();
     var el = document.getElementById("bossEntrySub");
-    if (el) el.textContent = "This week: " + b.emoji + " " + b.name + " — win 50 🐾!";
+    if (el) el.textContent = BOSS.shared
+      ? "This week: " + b.emoji + " " + b.name + " — shared HP " + BOSS.hp + "/" + BOSS.maxHp + " left!" + (BOSS.defeated ? " 🎉" : " — win up to 1,000 🐾!")
+      : "This week: " + b.emoji + " " + b.name + " — win up to 1,000 🐾!";
   }
   function bossRefreshIntro(msg) {
     var b = bossCurrent();
@@ -8486,19 +9146,27 @@
     document.getElementById("bossEmoji").textContent = b.emoji;
     document.getElementById("bossNameTxt").textContent = b.name;
     document.getElementById("bossTitleTxt").textContent = b.title + " Questions are " + b.level + " level.";
-    document.getElementById("bossHpFill").style.transform = "scaleX(" + (BOSS.hp / 100) + ")";
-    document.getElementById("bossHpTxt").textContent = BOSS.hp + " / 100 HP left";
+    document.getElementById("bossHpFill").style.transform = "scaleX(" + (BOSS.hp / BOSS.maxHp) + ")";
+    document.getElementById("bossHpTxt").textContent = BOSS.hp + " / " + BOSS.maxHp + " HP left";
     var btn = document.getElementById("bossFightBtn");
     if (BOSS.defeated) { btn.disabled = true; btn.querySelector("span").textContent = "Defeated ✓ — a new boss comes next week!"; }
-    else { btn.disabled = false; btn.querySelector("span").textContent = BOSS.hp < 100 ? "Continue Battle ⚔️" : "Fight! ⚔️"; }
-    document.getElementById("bossIntroMsg").textContent = msg || (BOSS.defeated ? "You already beat this week's boss. Great job!" : BOSS.hp < 100 ? "Your damage is saved — the boss is still hurt!" : "");
+    else { btn.disabled = false; btn.querySelector("span").textContent = BOSS.hp < BOSS.maxHp ? "Continue Battle ⚔️" : "Fight! ⚔️"; }
+    document.getElementById("bossIntroMsg").textContent = msg || (BOSS.defeated
+      ? (BOSS.shared ? "Everyone beat the boss together! 🎉" + (BOSS.myDmg > 0 ? " You helped deal " + BOSS.myDmg + " damage!" : " Thanks to everyone who fought!") : "You already beat this week's boss. Great job!")
+      : BOSS.hp < BOSS.maxHp
+        ? (BOSS.shared ? "One shared HP for everyone — every hit helps the whole team!" + (BOSS.myDmg > 0 ? " You dealt " + BOSS.myDmg + " damage this week." : "") : "Your damage is saved — the boss is still hurt!")
+        : (BOSS.shared ? "One shared HP for everyone — fight together and take the boss down!" : ""));
+    if (!BOSS._introFetching) {
+      BOSS._introFetching = true;
+      bossFetchShared().then(function (st) { BOSS._introFetching = false; if (st) bossRefreshIntro(msg); });
+    }
   }
   function bossOpen() { bossRefreshIntro(""); bossShow("bossIntro"); document.getElementById("bossModal").classList.remove("hidden"); }
   function bossClose() { bossStopTimers(); BOSS.playing = false; document.getElementById("bossModal").classList.add("hidden"); }
   function bossStartFight() {
     bossLoad();
     if (BOSS.defeated) return;
-    BOSS.hearts = 3; BOSS.streak = 0; BOSS.playing = true; BOSS.locked = false;
+    BOSS.hearts = 5; BOSS.streak = 0; BOSS.playing = true; BOSS.locked = false; BOSS.victoryShown = false;
     bossShow("bossPlay");
     document.getElementById("bossPlayEmoji").textContent = bossCurrent().emoji;
     bossNextQuestion();
@@ -8507,13 +9175,14 @@
   }
   function bossNextQuestion() {
     var b = bossCurrent();
+    if (BOSS.shared) bossFetchShared();
     BOSS.q = arcPickQuestion(b.level, true);
     BOSS.deadline = Date.now() + BOSS_TIME_MS;
     BOSS.locked = false;
     document.getElementById("bossQuestion").textContent = arcQuestionText(BOSS.q);
-    document.getElementById("bossHearts").textContent = arcHeartsTxt(BOSS.hearts);
-    document.getElementById("bossHpTxt2").textContent = b.emoji + " " + BOSS.hp + "/100 HP";
-    document.getElementById("bossStreakTxt").textContent = BOSS.streak >= 2 ? "🔥 Streak x" + BOSS.streak : "";
+    document.getElementById("bossHearts").textContent = arcHeartsTxt(BOSS.hearts, 5);
+    document.getElementById("bossHpTxt2").textContent = b.emoji + " " + BOSS.hp + "/" + BOSS.maxHp + " HP";
+    document.getElementById("bossStreakTxt").textContent = BOSS.streak >= 2 ? "🔥 Streak x" + Math.min(BOSS.streak, 5) : "";
     document.getElementById("bossMsg").textContent = "";
     arcSetInput("boss", "");
   }
@@ -8530,16 +9199,33 @@
     if (parseInt(arcInput.boss, 10) === BOSS.q.answer) {
       BOSS.locked = true;
       BOSS.streak++;
-      var bonus = BOSS.streak >= 5 ? 4 : BOSS.streak >= 3 ? 2 : 0;
-      var dmg = b.dmg + bonus;
+      var mult = Math.min(BOSS.streak, 5);
+      var dmg = mult;
+      if (BOSS.shared) {
+        BOSS.hp = Math.max(0, BOSS.hp - dmg); BOSS.myDmg += dmg;
+        bossHitAnim(); bossRenderHp();
+        document.getElementById("bossStreakTxt").textContent = BOSS.streak >= 2 ? "🔥 Streak x" + Math.min(BOSS.streak, 5) : "";
+        arcSetInput("boss", "");
+        document.getElementById("bossMsg").textContent = "💥 Hit! -" + dmg + " HP" + (mult > 1 ? " (x" + mult + " streak!)" : "") + " — " + BOSS.hp + " HP left!";
+        soundStep();
+        if (BOSS.hp > 0) BOSS.revealTimer = setTimeout(function () { if (BOSS.playing) bossNextQuestion(); }, 700);
+        bossSendDamage(dmg).then(function (st) {
+          if (st && bossApplyShared(st)) { bossRenderHp(); }
+          else { BOSS.shared = false; BOSS.maxHp = Math.max(BOSS_LOCAL_MAX, BOSS.hp); bossSave(); bossRenderHp(); }
+          if ((BOSS.hp <= 0 || BOSS.defeated) && BOSS.playing) bossVictory();
+          else if (BOSS.playing) document.getElementById("bossMsg").textContent = "💥 Hit! -" + dmg + " HP" + (mult > 1 ? " (x" + mult + " streak!)" : "") + " — " + BOSS.hp + " HP left!";
+        });
+        if (BOSS.hp <= 0) bossVictory();
+        return;
+      }
       BOSS.hp = Math.max(0, BOSS.hp - dmg);
       bossSave();
       bossHitAnim();
-      document.getElementById("bossHpTxt2").textContent = b.emoji + " " + BOSS.hp + "/100 HP";
-      document.getElementById("bossStreakTxt").textContent = BOSS.streak >= 2 ? "🔥 Streak x" + BOSS.streak : "";
+      document.getElementById("bossHpTxt2").textContent = b.emoji + " " + BOSS.hp + "/" + BOSS.maxHp + " HP";
+      document.getElementById("bossStreakTxt").textContent = BOSS.streak >= 2 ? "🔥 Streak x" + Math.min(BOSS.streak, 5) : "";
       arcSetInput("boss", "");
       if (BOSS.hp <= 0) { bossVictory(); return; }
-      document.getElementById("bossMsg").textContent = "💥 Hit! -" + dmg + " HP" + (bonus ? " (streak bonus!)" : "") + " — " + BOSS.hp + " HP left!";
+      document.getElementById("bossMsg").textContent = "💥 Hit! -" + dmg + " HP" + (mult > 1 ? " (x" + mult + " streak!)" : "") + " — " + BOSS.hp + " HP left!";
       soundStep();
       BOSS.revealTimer = setTimeout(function () { BOSS.revealTimer = null; if (BOSS.playing) bossNextQuestion(); }, 700);
     } else bossWrong(false);
@@ -8548,7 +9234,7 @@
     if (!BOSS.playing || BOSS.locked) return;
     var b = bossCurrent();
     BOSS.locked = true; BOSS.hearts--; BOSS.streak = 0;
-    document.getElementById("bossHearts").textContent = arcHeartsTxt(BOSS.hearts);
+    document.getElementById("bossHearts").textContent = arcHeartsTxt(BOSS.hearts, 5);
     document.getElementById("bossStreakTxt").textContent = "";
     arcShake("#bossModal");
     document.getElementById("bossMsg").textContent = (timedOut ? "⏰ Too slow! " : "❌ Ouch! ") + b.name + " attacks! The answer was " + BOSS.q.answer + ".";
@@ -8565,11 +9251,17 @@
     }, 1150);
   }
   function bossVictory() {
+    if (BOSS.victoryShown) return;
+    BOSS.victoryShown = true;
     BOSS.playing = false; BOSS.defeated = true; bossSave(); bossStopTimers();
-    addPetCoins(50);
+    var claimedNow = false;
+    var reward = bossRewardCoins();
+    if (!bossClaimed() && (!BOSS.shared || BOSS.myDmg > 0)) { addPetCoins(reward); bossMarkClaimed(); claimedNow = true; }
     var b = bossCurrent();
-    document.getElementById("bossResultTitle").textContent = "🏆 You beat " + b.name + "!";
-    document.getElementById("bossResultLine").innerHTML = "The boss is defeated!<br>🐾 <strong>+50 Paw Coins</strong> — come back next week for a new boss!";
+    document.getElementById("bossResultTitle").textContent = BOSS.shared ? "🏆 " + b.name + " is down — teamwork wins!" : "🏆 You beat " + b.name + "!";
+    document.getElementById("bossResultLine").innerHTML = claimedNow
+      ? (BOSS.shared ? "Everyone's hits took the boss down together!<br>🐾 <strong>+" + reward + " Paw Coins</strong> — come back next week for a new boss!" : "The boss is defeated!<br>🐾 <strong>+" + reward + " Paw Coins</strong> — come back next week for a new boss!")
+      : "The boss is defeated!<br>Come back next week for a new boss!";
     bossShow("bossResult");
     soundWin(); launchConfetti();
   }
@@ -8632,6 +9324,7 @@
   document.getElementById("chestDoneBtn").addEventListener("click", function () { soundClick(); chestCloseModal(); });
   document.getElementById("chestModal").addEventListener("click", function (e) { if (e.target === document.getElementById("chestModal")) chestCloseModal(); });
   bossRefreshEntry();
+  bossFetchShared();
 
   // ----- Seasonal themes (developer-triggered — only one active at a time) -----
   // Trigger via the Developer link in the footer, or open ?season=christmas|newyear|valentine|anniversary|off

@@ -21,6 +21,7 @@ var sciColumnEnsured = false;
 var finColumnEnsured = false;
 var entreColumnEnsured = false;
 var lesColumnsEnsured = false;
+var accountsColsEnsured = false;
 function validPhoto(v) {
   if (typeof v !== "string" || v.length > MAX_PHOTO_LEN) return "";
   if (v.indexOf("data:image/jpeg;base64,") !== 0) return "";
@@ -70,6 +71,196 @@ async function seasonSet(env, body) {
   await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("season_theme", t).run();
   await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("season_theme_expires", exp > 0 ? String(exp) : "").run();
   return { theme: t, expires: exp > 0 ? exp : null };
+}
+
+// ---------- Shared Weekly Boss: one HP pool for everyone (meta boss_state) ----------
+var BOSS_MAX_HP_W = 5000;
+function bossMondayOkW(wk) {
+  if (typeof wk !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(wk)) return false;
+  var p = wk.split("-").map(Number);
+  var monday = Date.UTC(p[0], p[1] - 1, p[2]);
+  if (isNaN(monday) || new Date(monday).getUTCDay() !== 1) return false;
+  var nowDay = Math.floor(Date.now() / 86400000) * 86400000;
+  var diff = (nowDay - monday) / 86400000;
+  return diff >= -1 && diff <= 8;
+}
+function bossWeekIdxW(wk) {
+  var p = wk.split("-").map(Number);
+  var idx = Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(2026, 11, 21)) / 604800000);
+  return idx < 0 ? 0 : idx;
+}
+function bossKeyOkW(raw) {
+  return (typeof raw === "string" && /^[a-z0-9_ -]{1,45}$/.test(raw)) ? raw : "__device";
+}
+async function bossLoadW(env, week) {
+  await ensureBeeTables(env);
+  var res = await env.DB.prepare("SELECT value FROM meta WHERE key = ?").bind("boss_state").all();
+  var st = null;
+  try { st = JSON.parse(res.results && res.results[0] ? String(res.results[0].value) : "null"); } catch (e) { st = null; }
+  if (!st || st.week !== week || typeof st.hp !== "number") st = { week: week, hp: BOSS_MAX_HP_W, parts: {} };
+  if (!st.parts || typeof st.parts !== "object") st.parts = {};
+  return st;
+}
+async function bossSaveW(env, st) {
+  await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("boss_state", JSON.stringify(st)).run();
+}
+function bossPubW(st, key) {
+  var hp = Math.max(0, Math.min(BOSS_MAX_HP_W, Math.floor(st.hp) || 0));
+  return {
+    week: st.week, idx: bossWeekIdxW(st.week), hp: hp, maxHp: BOSS_MAX_HP_W,
+    defeated: hp <= 0, fighters: Object.keys(st.parts).length,
+    mine: key && st.parts[key] ? Math.floor(st.parts[key]) || 0 : 0
+  };
+}
+async function bossGetW(env, week, key) {
+  if (!bossMondayOkW(week)) return { error: "bad_week", status: 400 };
+  var st = await bossLoadW(env, week);
+  return bossPubW(st, bossKeyOkW(key));
+}
+async function bossDamageW(env, body) {
+  var o = body && typeof body === "object" ? body : {};
+  var week = String(o.week || "");
+  if (!bossMondayOkW(week)) return { error: "bad_week", status: 400 };
+  var dmg = Math.floor(Number(o.dmg));
+  if (!(dmg >= 1 && dmg <= 5)) return { error: "bad_dmg", status: 400 };
+  var key = bossKeyOkW(o.key);
+  var st = await bossLoadW(env, week);
+  var applied = 0;
+  if (st.hp > 0) {
+    applied = Math.min(dmg, Math.floor(st.hp));
+    st.hp -= applied;
+    st.parts[key] = (Math.floor(st.parts[key]) || 0) + applied;
+    await bossSaveW(env, st);
+  }
+  var out = bossPubW(st, key);
+  out.applied = applied;
+  return out;
+}
+
+// ---------- Accounts: one-time username + password (salted SHA-256, never plaintext) ----------
+var ACCT_CD_MS_W = 7 * 24 * 60 * 60 * 1000;
+var acctRateW = new Map();
+function acctKeyOkW(name) {
+  var n = String(name || "").replace(/\s+/g, " ").trim().slice(0, 40).toLowerCase();
+  return /^[a-z0-9_ -]{1,45}$/.test(n) ? n : "";
+}
+async function acctHashHexW(salt, pw) {
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pw));
+  var bytes = new Uint8Array(buf);
+  var hex = "";
+  for (var i = 0; i < bytes.length; i++) { var h = bytes[i].toString(16); hex += h.length < 2 ? "0" + h : h; }
+  return hex;
+}
+async function accountAuthW(env, body, ipKey) {
+  var o = body && typeof body === "object" ? body : {};
+  var key = acctKeyOkW(o.u);
+  if (!key) return { result: "badname", status: 400 };
+  var pw = o.p;
+  if (typeof pw !== "string" || pw.length < 4 || pw.length > 64) return { result: "weak", status: 400 };
+  // basic rate limit: max 10 attempts per minute per IP+username (best effort, per-isolate)
+  var rKey = String(ipKey || "unknown") + "|" + key;
+  var now = Date.now();
+  var rec = acctRateW.get(rKey);
+  if (rec && now - rec.t < 60000 && rec.n >= 10) return { result: "slowdown", status: 429 };
+  if (!rec || now - rec.t >= 60000) acctRateW.set(rKey, { n: 1, t: now }); else rec.n++;
+  if (acctRateW.size > 5000) acctRateW.clear();
+  await ensureBeeTables(env);
+  var res = await env.DB.prepare("SELECT salt, hash, lc, lp FROM accounts WHERE key = ?").bind(key).all();
+  var row = res.results && res.results[0] ? res.results[0] : null;
+  if (row && typeof row.hash === "string" && row.hash) {
+    var h = await acctHashHexW(String(row.salt || ""), pw);
+    return { result: h === String(row.hash) ? "ok" : "badpass" };
+  }
+  var salt = crypto.randomUUID();
+  var hash = await acctHashHexW(salt, pw);
+  await env.DB.prepare("INSERT INTO accounts (key, salt, hash, lc, lp) VALUES (?, ?, ?, ?, ?) ON CONFLICT(key) DO NOTHING").bind(key, salt, hash, 0, 0).run();
+  return { result: "reg" };
+}
+function acctNextW(ts) {
+  var t = typeof ts === "number" && isFinite(ts) ? Math.floor(ts) : 0;
+  if (!t || t < 0) t = 0;
+  var next = t + ACCT_CD_MS_W;
+  return t && Date.now() < next ? next : 0;
+}
+function acctRateHitW(ipKey, key, purpose) {
+  var rKey = String(ipKey || "unknown") + "|" + (purpose || "acct") + "|" + key;
+  var now = Date.now();
+  var rec = acctRateW.get(rKey);
+  if (rec && now - rec.t < 60000 && rec.n >= 10) return true;
+  if (!rec || now - rec.t >= 60000) acctRateW.set(rKey, { n: 1, t: now }); else rec.n++;
+  if (acctRateW.size > 5000) acctRateW.clear();
+  return false;
+}
+async function accountStatusW(env, body) {
+  var o = body && typeof body === "object" ? body : {};
+  var key = acctKeyOkW(o.u);
+  if (!key) return { exists: false, hasPw: false, nextNameAt: 0, nextPhotoAt: 0 };
+  await ensureBeeTables(env);
+  var res = await env.DB.prepare("SELECT salt, hash, lc, lp FROM accounts WHERE key = ?").bind(key).all();
+  var row = res.results && res.results[0] ? res.results[0] : null;
+  var hasPw = !!(row && typeof row.hash === "string" && row.hash);
+  return { exists: hasPw, hasPw: hasPw, nextNameAt: acctNextW(row ? row.lc : 0), nextPhotoAt: acctNextW(row ? row.lp : 0) };
+}
+async function accountChangePwW(env, body, ipKey) {
+  var o = body && typeof body === "object" ? body : {};
+  var key = acctKeyOkW(o.u);
+  if (!key) return { result: "badname", status: 400 };
+  var npw = o.p;
+  if (typeof npw !== "string" || npw.length < 4 || npw.length > 64) return { result: "weak", status: 400 };
+  if (acctRateHitW(ipKey, key, "pw")) return { result: "slowdown", status: 429 };
+  await ensureBeeTables(env);
+  var res = await env.DB.prepare("SELECT salt, hash, lc, lp FROM accounts WHERE key = ?").bind(key).all();
+  var row = res.results && res.results[0] ? res.results[0] : null;
+  if (!row || typeof row.hash !== "string" || !row.hash) return { result: "noaccount", status: 400 };
+  var cur = o.cur;
+  if (typeof cur !== "string" || !cur) return { result: "badpass" };
+  var h = await acctHashHexW(String(row.salt || ""), cur);
+  if (h !== String(row.hash)) return { result: "badpass" };
+  var salt = crypto.randomUUID();
+  var hash = await acctHashHexW(salt, npw);
+  await env.DB.prepare("UPDATE accounts SET salt = ?, hash = ? WHERE key = ?").bind(salt, hash, key).run();
+  return { result: "ok" };
+}
+async function accountChangeNameW(env, body, ipKey) {
+  var o = body && typeof body === "object" ? body : {};
+  var oldKey = acctKeyOkW(o.u);
+  var dispNew = String(o.nu || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  var newKey = acctKeyOkW(dispNew);
+  if (!oldKey || !newKey) return { result: "badname", status: 400 };
+  if (oldKey === newKey) return { result: "same" };
+  if (acctRateHitW(ipKey, oldKey, "name")) return { result: "slowdown", status: 429 };
+  await ensureBeeTables(env);
+  var res = await env.DB.prepare("SELECT salt, hash, lc, lp FROM accounts WHERE key = ?").bind(oldKey).all();
+  var row = res.results && res.results[0] ? res.results[0] : null;
+  if (!row || typeof row.hash !== "string" || !row.hash) return { result: "noaccount", status: 400 };
+  var pw = o.p;
+  if (typeof pw !== "string" || !pw) return { result: "badpass" };
+  var h = await acctHashHexW(String(row.salt || ""), pw);
+  if (h !== String(row.hash)) return { result: "badpass" };
+  var now = Date.now();
+  var lc = typeof row.lc === "number" ? Math.floor(row.lc) : 0;
+  if (lc && now - lc < ACCT_CD_MS_W) return { result: "cooldown", nextNameAt: lc + ACCT_CD_MS_W };
+  var nres = await env.DB.prepare("SELECT salt, hash, lc, lp FROM accounts WHERE key = ?").bind(newKey).all();
+  var nrow = nres.results && nres.results[0] ? nres.results[0] : null;
+  if (nrow && typeof nrow.hash === "string" && nrow.hash) return { result: "taken" };
+  var pTaken = false;
+  try {
+    var pres = await env.DB.prepare("SELECT key FROM players WHERE key = ?").bind(newKey).all();
+    pTaken = !!(pres.results && pres.results[0]);
+  } catch (e) { pTaken = false; }
+  if (pTaken) return { result: "taken" };
+  // Move the account, rankings player, and weekly-boss damage to the new key.
+  await env.DB.prepare("UPDATE accounts SET key = ?, lc = ? WHERE key = ?").bind(newKey, now, oldKey).run();
+  try { await env.DB.prepare("UPDATE players SET key = ?, name = ? WHERE key = ?").bind(newKey, dispNew, oldKey).run(); } catch (e) {}
+  var bres = await env.DB.prepare("SELECT value FROM meta WHERE key = ?").bind("boss_state").all();
+  var bst = null;
+  try { bst = JSON.parse(bres.results && bres.results[0] ? String(bres.results[0].value) : "null"); } catch (e) { bst = null; }
+  if (bst && bst.parts && typeof bst.parts === "object" && bst.parts[oldKey]) {
+    bst.parts[newKey] = (Math.floor(bst.parts[newKey]) || 0) + (Math.floor(bst.parts[oldKey]) || 0);
+    delete bst.parts[oldKey];
+    await env.DB.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)").bind("boss_state", JSON.stringify(bst)).run();
+  }
+  return { result: "ok", key: newKey };
 }
 
 var CORS = {
@@ -259,6 +450,7 @@ async function syncPlayers(env, snap) {
   var rows = await loadPlayers(env);
   var byKey = {};
   for (var i = 0; i < rows.length; i++) byKey[rows[i].key] = rows[i];
+  await ensureBeeTables(env);
   var count = rows.length;
   var list = snap.players.slice(0, MAX_SYNC_PLAYERS);
   var now = Date.now();
@@ -334,7 +526,18 @@ async function syncPlayers(env, snap) {
     old.sci = JSON.stringify(sci);
     old.fin = JSON.stringify(fin);
     old.entre = JSON.stringify(entre);
-    if (incPhoto) old.photo = incPhoto;
+    if (incPhoto && incPhoto !== (old.photo || "")) {
+      // Profile photo can change once every 7 days per account (server-enforced).
+      var photoApplied = true;
+      try {
+        var apres = await env.DB.prepare("SELECT lp FROM accounts WHERE key = ?").bind(key).all();
+        var arow = apres.results && apres.results[0] ? apres.results[0] : null;
+        var lpv = arow && typeof arow.lp === "number" ? Math.floor(arow.lp) : 0;
+        if (arow && lpv && now - lpv < ACCT_CD_MS_W) photoApplied = false;
+        else if (arow) await env.DB.prepare("UPDATE accounts SET lp = ? WHERE key = ?").bind(now, key).run();
+      } catch (e) { photoApplied = true; }
+      if (photoApplied) old.photo = incPhoto;
+    } else if (incPhoto) old.photo = incPhoto;
     old.updated = now;
     await env.DB.prepare(
       "INSERT INTO players (key,name,sessions,timed_correct,timed_total,adj_correct,stars,score,best,eng,stories,hist,sci,fin,entre,photo,updated,les_games,les_correct,les_total,les_points,les_stars) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) " +
@@ -351,6 +554,12 @@ async function ensureBeeTables(env) {
   if (beeTablesEnsured) return;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS races (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS accounts (key TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, lc INTEGER NOT NULL DEFAULT 0, lp INTEGER NOT NULL DEFAULT 0)").run();
+  if (!accountsColsEnsured) {
+    try { await env.DB.prepare("ALTER TABLE accounts ADD COLUMN lc INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
+    try { await env.DB.prepare("ALTER TABLE accounts ADD COLUMN lp INTEGER NOT NULL DEFAULT 0").run(); } catch (e) {}
+    accountsColsEnsured = true;
+  }
   beeTablesEnsured = true;
 }
 function beeRand(n) { return Math.floor(Math.random() * n); }
@@ -566,6 +775,61 @@ export default {
         var bbody = {};
         try { bbody = JSON.parse(btext || "{}"); } catch (e) { bbody = {}; }
         return jsonRes(await beeHandle(env, path.slice(5), bbody));
+      }
+      if (path === "/account" && request.method === "POST") {
+        var atext = await request.text();
+        if (atext.length > 10000) return jsonRes({ error: "too large" }, 413);
+        var abody = {};
+        try { abody = JSON.parse(atext || "{}"); } catch (e) { abody = {}; }
+        var ares = await accountAuthW(env, abody, request.headers.get("CF-Connecting-IP") || "unknown");
+        var astatus = ares.status || 200;
+        delete ares.status;
+        return jsonRes(ares, astatus);
+      }
+      if (path === "/account/status" && request.method === "POST") {
+        var astext = await request.text();
+        if (astext.length > 10000) return jsonRes({ error: "too large" }, 413);
+        var asbody = {};
+        try { asbody = JSON.parse(astext || "{}"); } catch (e) { asbody = {}; }
+        return jsonRes(await accountStatusW(env, asbody));
+      }
+      if (path === "/account/change-password" && request.method === "POST") {
+        var aptext = await request.text();
+        if (aptext.length > 10000) return jsonRes({ error: "too large" }, 413);
+        var apbody = {};
+        try { apbody = JSON.parse(aptext || "{}"); } catch (e) { apbody = {}; }
+        var apres2 = await accountChangePwW(env, apbody, request.headers.get("CF-Connecting-IP") || "unknown");
+        var apstatus = apres2.status || 200;
+        delete apres2.status;
+        return jsonRes(apres2, apstatus);
+      }
+      if (path === "/account/change-name" && request.method === "POST") {
+        var antext = await request.text();
+        if (antext.length > 10000) return jsonRes({ error: "too large" }, 413);
+        var anbody = {};
+        try { anbody = JSON.parse(antext || "{}"); } catch (e) { anbody = {}; }
+        var anres = await accountChangeNameW(env, anbody, request.headers.get("CF-Connecting-IP") || "unknown");
+        var anstatus = anres.status || 200;
+        delete anres.status;
+        return jsonRes(anres, anstatus);
+      }
+      if (path === "/boss" && request.method === "GET") {
+        var bweek = url.searchParams.get("week") || "";
+        var bkey = url.searchParams.get("key") || "";
+        var bres = await bossGetW(env, bweek, bkey);
+        var bstatus = bres.status || 200;
+        delete bres.status;
+        return jsonRes(bres, bstatus);
+      }
+      if (path === "/boss/damage" && request.method === "POST") {
+        var btext2 = await request.text();
+        if (btext2.length > 10000) return jsonRes({ error: "too large" }, 413);
+        var bbody2 = {};
+        try { bbody2 = JSON.parse(btext2 || "{}"); } catch (e) { bbody2 = {}; }
+        var dbres = await bossDamageW(env, bbody2);
+        var dbstatus = dbres.status || 200;
+        delete dbres.status;
+        return jsonRes(dbres, dbstatus);
       }
       if (path === "/") {
         return jsonRes({ ok: true, service: "eAcads rankings" });
