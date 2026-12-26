@@ -2181,6 +2181,11 @@
     <div id="settingsAcctStatusEl" class="field-hint">Loading account info…</div>
     <p id="settingsNameCdEl" class="field-hint">Username can be changed once every 7 days.</p>
     <p id="settingsPhotoCdEl" class="field-hint">Profile photo can be changed once every 7 days.</p>
+    <div class="settings-row" style="margin-top:6px">
+      <span class="sr-label" style="display:flex;align-items:center;gap:10px"><span id="settingsPhotoPreviewEl" style="display:inline-grid;place-items:center;width:48px;height:48px;border-radius:13px;color:#fff;font-weight:900;font-size:21px;overflow:hidden;flex:none;border:2px solid rgba(255,255,255,.65)">?</span><span>Profile photo</span></span>
+      <button type="button" class="btn-back" id="settingsPhotoBtn">Add photo</button>
+    </div>
+    <div id="settingsPhotoMsgEl" class="field-hint hidden"></div>
     <div class="field-label" style="margin-top:12px" id="settingsPwLabelEl">Set a password</div>
     <p class="field-hint" id="settingsPwHintEl">Old usernames without a password can set one here. Your progress then follows your username on any device.</p>
     <div id="settingsCurPassWrap" hidden>
@@ -2199,6 +2204,8 @@
       <button type="button" class="sound-pill" id="settingsSoundBtn">🔊 On</button>
     </div>
     <div id="devSettingsSection" class="dev-settings-section" hidden>
+      <div class="field-label">App Version</div>
+      <p class="field-hint" id="devVersionEl">Current version: v184</p>
       <div class="field-label">Seasonal Themes</div>
       <p class="field-hint">Developer only. One theme at a time — turning one on switches the others off.</p>
       <div class="dev-row" data-season-row="auto">
@@ -2296,6 +2303,9 @@
   var settingsNewPassInput = document.getElementById("settingsNewPassInput");
   var settingsPwMsgEl = document.getElementById("settingsPwMsgEl");
   var settingsPwBtn = document.getElementById("settingsPwBtn");
+  var settingsPhotoPreviewEl = document.getElementById("settingsPhotoPreviewEl");
+  var settingsPhotoBtn = document.getElementById("settingsPhotoBtn");
+  var settingsPhotoMsgEl = document.getElementById("settingsPhotoMsgEl");
   var settingsSaveBtn = document.getElementById("settingsSaveBtn");
   var settingsSoundBtn = document.getElementById("settingsSoundBtn");
 
@@ -3176,7 +3186,7 @@
     if (settingsNameCdEl) settingsNameCdEl.textContent = c.nextNameAt > nowMs ? "Username: you can change it again on " + fmtAcctDate(c.nextNameAt) + "." : "Username: you can change it now. After a change, wait 7 days before changing again.";
     if (settingsPhotoCdEl) {
       var photoNext = Math.max(c.nextPhotoAt || 0, acctLocalPhotoNextAt(username));
-      settingsPhotoCdEl.textContent = photoNext > nowMs ? "Profile photo: you can change it again on " + fmtAcctDate(photoNext) + "." : "Profile photo: you can change it once every 7 days in the Rankings podium.";
+      settingsPhotoCdEl.textContent = photoNext > nowMs ? "Profile photo: you can change it again on " + fmtAcctDate(photoNext) + "." : "Profile photo: you can change it once every 7 days.";
     }
   }
   function refreshSettingsAccount() {
@@ -3194,12 +3204,48 @@
         if (settingsPwLabelEl) settingsPwLabelEl.textContent = "Set / change password";
         if (settingsPwBtn) settingsPwBtn.textContent = "Save password";
         if (settingsNameCdEl) settingsNameCdEl.textContent = "Username can be changed once every 7 days.";
-        if (settingsPhotoCdEl) settingsPhotoCdEl.textContent = "Profile photo can be changed once every 7 days in the Rankings podium.";
+        if (settingsPhotoCdEl) settingsPhotoCdEl.textContent = "Profile photo can be changed once every 7 days.";
         return;
       }
       applySettingsAccountStatus(myName, st);
     }).catch(function () { /* status fetch already resolves null on failure */ });
   }
+  function setSettingsPhotoMsg(msg, ok) {
+    if (!settingsPhotoMsgEl) return;
+    settingsPhotoMsgEl.textContent = msg || "";
+    settingsPhotoMsgEl.style.color = ok ? "#15803d" : "#b91c1c";
+    settingsPhotoMsgEl.classList.toggle("hidden", !msg);
+  }
+  function refreshSettingsPhotoPreview() {
+    if (!settingsPhotoPreviewEl) return;
+    var myName = savedName();
+    var photo = "";
+    try { photo = validLocalPhoto(localPhotoMap()[acctClientKey(myName)]); } catch (e) { photo = ""; }
+    settingsPhotoPreviewEl.style.background = avatarColor(myName || "?");
+    settingsPhotoPreviewEl.innerHTML = photo ? '<img src="' + photo + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block">' : escapeHtml(((myName || "?").charAt(0) || "?").toUpperCase());
+    if (settingsPhotoBtn) settingsPhotoBtn.textContent = photo ? "Change photo" : "Add photo";
+    if (settingsPhotoCdEl) {
+      var nxtP = acctLocalPhotoNextAt(myName);
+      settingsPhotoCdEl.textContent = nxtP > Date.now() ? "Profile photo: you can change it again on " + fmtAcctDate(nxtP) + "." : "Profile photo: you can change it once every 7 days.";
+    }
+  }
+  if (settingsPhotoBtn) settingsPhotoBtn.addEventListener("click", function () {
+    if (podPhotoUploading) return;
+    var myName = savedName();
+    if (!myName) { setSettingsPhotoMsg("Save a username first, then add your photo.", false); return; }
+    podPhotoTarget = myName;
+    var localNextP = acctLocalPhotoNextAt(myName);
+    if (localNextP > Date.now()) { setSettingsPhotoMsg("Profile photo can be changed again on " + fmtAcctDate(localNextP) + ".", false); return; }
+    accountStatusRequest(myName).then(function (st) {
+      if (st) {
+        var cNowP = cacheAcctStatus(myName, st);
+        var nextAtP = Math.max(cNowP.nextPhotoAt || 0, acctLocalPhotoNextAt(myName));
+        if (nextAtP > Date.now()) { setSettingsPhotoMsg("Profile photo can be changed again on " + fmtAcctDate(nextAtP) + ".", false); return; }
+      }
+      podPhotoInputEl.value = "";
+      podPhotoInputEl.click();
+    }).catch(function () { podPhotoInputEl.value = ""; podPhotoInputEl.click(); });
+  });
   function openSettings() {
     settingsNameInput.value = savedName();
     if (settingsPassInput) settingsPassInput.value = "";
@@ -3212,6 +3258,7 @@
     applySoundUI();
     settingsModal.classList.remove("hidden");
     refreshSettingsAccount();
+    refreshSettingsPhotoPreview();
     setTimeout(function () { settingsNameInput.focus(); settingsNameInput.select(); }, 60);
   }
   function closeSettings() { settingsModal.classList.add("hidden"); }
@@ -5226,7 +5273,7 @@
       html += '<div class="rank-row2' + (isMe ? " you" : "") + '" data-pkey="' + escapeHtml(pl.key || "") + '" style="background:' + rrBg + '">' +
         '<div class="rr-avg"><span class="rr-num">' + pl.score + '</span><span class="rr-lab">PTS</span></div>' +
         (isMe
-          ? '<button type="button" class="rr-avatar rr-avatar-btn' + (rowPhoto ? " has-photo" : "") + '" data-pname="' + encodeURIComponent(pl.name || "") + '" title="' + (rowPhoto ? "Change photo" : "Add photo") + '" aria-label="' + (rowPhoto ? "Change photo" : "Add photo") + '" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + '<span class="pod-add' + (rowPhoto ? " corner" : "") + '"><span>+</span></span></button>'
+          ? '<button type="button" class="rr-avatar rr-avatar-btn' + (rowPhoto ? " has-photo" : "") + '" data-pname="' + encodeURIComponent(pl.name || "") + '" title="' + (rowPhoto ? "Change photo" : "Add photo") + '" aria-label="' + (rowPhoto ? "Change photo" : "Add photo") + '" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + (rowPhoto ? "" : '<span class="pod-add"><span>+</span></span>') + '</button>'
           : '<div class="rr-avatar" style="background:' + avatarColor(pl.name || "") + '">' + (rowPhoto ? '<img src="' + rowPhoto + '" alt="">' : escapeHtml((pl.name || "?").charAt(0).toUpperCase())) + "</div>") +
         '<div class="rr-main">' +
           '<div class="rr-name">' + escapeHtml(pl.name || "") + (isMe ? '<span class="you-badge">YOU</span>' : "") + "</div>" +
@@ -5477,6 +5524,7 @@
         }
         if (!savedX) { failPhotoX(); return; }
         stampLocalPhotoChange(podPhotoTarget);
+        try { refreshSettingsPhotoPreview(); } catch (e) {}
         setPhotoProgress(55, "Uploading to online rankings…", "");
         renderRanks();
         startPhotoProgressCreep();
